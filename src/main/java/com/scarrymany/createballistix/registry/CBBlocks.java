@@ -10,6 +10,7 @@ import com.scarrymany.createballistix.content.decor.LaunchPlatingBlock;
 import com.scarrymany.createballistix.content.defence.AirDefenceConsoleBlock;
 import com.scarrymany.createballistix.content.defence.InterceptorLauncherBlock;
 import com.scarrymany.createballistix.content.drone.DroneDockBlock;
+import com.scarrymany.createballistix.content.drone.DroneJammerBlock;
 import com.scarrymany.createballistix.content.launch.BlastDeflectorBlock;
 import com.scarrymany.createballistix.content.launch.LaunchClampBlock;
 import com.scarrymany.createballistix.content.launch.LaunchControllerBlock;
@@ -387,6 +388,14 @@ public final class CBBlocks {
 		.block("air_defence_console", AirDefenceConsoleBlock::new)
 		.initialProperties(SharedProperties::softMetal)
 		.properties(p -> p.mapColor(MapColor.TERRACOTTA_YELLOW).noOcclusion().lightLevel(s -> 3))
+		.transform(pickaxeOnly())
+		.simpleItem()
+		.register();
+
+	public static final BlockEntry<DroneJammerBlock> DRONE_JAMMER = REGISTRATE
+		.block("drone_jammer", DroneJammerBlock::new)
+		.initialProperties(SharedProperties::softMetal)
+		.properties(p -> p.mapColor(MapColor.COLOR_GRAY).noOcclusion())
 		.transform(pickaxeOnly())
 		.simpleItem()
 		.register();

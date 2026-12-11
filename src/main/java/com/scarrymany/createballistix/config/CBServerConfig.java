@@ -33,7 +33,8 @@ public class CBServerConfig {
 	public final IntValue defenceLinkRange, defenceZoneDefault, launcherMinRpm, launcherReach, interceptorLifetime;
 	public final IntValue lateInterceptAltitude;
 	public final DoubleValue interceptorSpeed, interceptorTurnDeg, interceptorFuse, decoyChance, lateDetonationChance;
-	public final DoubleValue launcherStress;
+	public final DoubleValue launcherStress, jammerStress;
+	public final IntValue jammerMinRpm, jammerMaxRange;
 	// --- explosions ---
 	public final IntValue explosionRays, blockBudgetPerTick, maxFallingDebris;
 	public final DoubleValue fallingDebrisChance, shockwaveSpeed, coverFactor, glassBreakFactor, shrapnelScale;
@@ -51,6 +52,8 @@ public class CBServerConfig {
 			.defineInRange("droneDock", 4.0, 0, 1024);
 		launcherStress = b.comment("Drawn by an Interceptor Launcher, whose shaft turns the turret")
 			.defineInRange("interceptorLauncher", 6.0, 0, 1024);
+		jammerStress = b.comment("Drawn by a Drone Jammer, whose shaft drives its generator")
+			.defineInRange("droneJammer", 8.0, 0, 1024);
 		b.pop();
 
 		b.push("machines");
@@ -125,6 +128,10 @@ public class CBServerConfig {
 			.defineInRange("zoneRadius", 96, 8, 1024);
 		launcherMinRpm = b.comment("Slowest shaft that still turns a launcher's turret")
 			.defineInRange("launcherMinRpm", 16, 1, 256);
+		jammerMinRpm = b.comment("Slowest shaft that still drives a Drone Jammer")
+			.defineInRange("jammerMinRpm", 32, 1, 256);
+		jammerMaxRange = b.comment("Radius a Drone Jammer covers at full speed (256 RPM), in blocks; it covers a "
+			+ "quarter of that at its slowest").defineInRange("jammerMaxRange", 64, 4, 512);
 		launcherReach = b.comment("Farthest a launcher fires at a target, in blocks")
 			.defineInRange("launcherReach", 224, 16, 1024);
 		interceptorSpeed = b.comment("Top speed of an interceptor, blocks per tick")

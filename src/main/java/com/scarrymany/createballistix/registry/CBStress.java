@@ -16,5 +16,6 @@ public class CBStress {
 		BlockStressValues.IMPACTS.register(CBBlocks.WARNING_SIREN.get(), () -> 1.0);
 		BlockStressValues.IMPACTS.register(CBBlocks.DRONE_DOCK.get(), () -> CBConfigs.server().dockStress.get());
 		BlockStressValues.IMPACTS.register(CBBlocks.INTERCEPTOR_LAUNCHER.get(), () -> CBConfigs.server().launcherStress.get());
+		BlockStressValues.IMPACTS.register(CBBlocks.DRONE_JAMMER.get(), () -> CBConfigs.server().jammerStress.get());
 	}
 }

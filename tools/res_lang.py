@@ -67,6 +67,7 @@ BLOCKS = [
 	("interceptor_launcher", "Interceptor Launcher", "Пусковая установка перехватчиков",
 		"Пускова установка перехоплювачів"),
 	("air_defence_console", "Air Defence Console", "Пульт ПВО", "Пульт ППО"),
+	("drone_jammer", "Drone Jammer", "Глушилка дронов", "Глушилка дронів"),
 	("rocket_fuel", "Rocket Fuel", "Ракетное топливо", "Ракетне паливо"),
 	("propellant_slurry", "Propellant Slurry", "Топливная масса", "Паливна маса"),
 ]
@@ -454,6 +455,10 @@ MOD = [
 	("gui.goggles.interceptor_launcher", "Interceptor Launcher:", "Пусковая установка перехватчиков:",
 		"Пускова установка перехоплювачів:"),
 	("gui.goggles.air_defence", "Air Defence Console:", "Пульт ПВО:", "Пульт ППО:"),
+	("gui.goggles.drone_jammer", "Drone Jammer:", "Глушилка дронов:", "Глушилка дронів:"),
+	("jammer.range", "Jamming drones within %s blocks", "Глушит дроны в радиусе %s блоков",
+		"Глушить дрони в радіусі %s блоків"),
+	("jammer.off", "Switched off by redstone", "Выключена редстоун-сигналом", "Вимкнена редстоун-сигналом"),
 	("launcher.loaded", "Loaded: %s / %s", "Заряжено: %s / %s", "Заряджено: %s / %s"),
 	("launcher.safe", "On safe: redstone signal", "На предохранителе: редстоун-сигнал",
 		"На запобіжнику: редстоун-сигнал"),
@@ -728,6 +733,19 @@ TOOLTIPS = {
 			[("Під час обертання", "Потрібен вал _знизу_: що швидше, то швидше повертається турель."),
 				("Якщо застосувати перехоплювач", "Заряджає його. Заряджають і _лійки_."),
 				("При редстоун-сигналі", "Ставить на _запобіжник_: вогонь не веде.")])),
+	"drone_jammer": (
+		("Floods the _drone channels_ around it with noise. A drone close in loses its _link_ and flies home; "
+			"further out its picture breaks up.",
+			[("When powered", "Needs a shaft from _below_: faster rotation covers a _wider_ area."),
+				("When powered by redstone", "Switches it _off_, so your own drones can fly.")]),
+		("Забивает шумом _каналы дронов_ вокруг. Дрон вблизи теряет _связь_ и летит домой, дальше у него "
+			"_рассыпается_ картинка.",
+			[("При вращении", "Нужен вал _снизу_: чем быстрее, тем _шире_ зона."),
+				("При редстоун-сигнале", "_Выключается_, чтобы могли летать свои дроны.")]),
+		("Забиває шумом _канали дронів_ навколо. Дрон поблизу втрачає _зв'язок_ і летить додому, далі в нього "
+			"_розсипається_ картинка.",
+			[("Під час обертання", "Потрібен вал _знизу_: що швидше, то _ширша_ зона."),
+				("При редстоун-сигналі", "_Вимикається_, щоб могли літати свої дрони.")])),
 	"decoy_dispenser": (
 		("A rocket segment that fires _flares_ when an _Interceptor_ closes in. It goes where _fins_ go.",
 			[("In flight", "Three flares; each can pull an interceptor away.")]),

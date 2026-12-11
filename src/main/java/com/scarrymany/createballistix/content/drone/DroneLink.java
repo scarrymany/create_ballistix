@@ -19,6 +19,11 @@ public final class DroneLink {
 	/** Fraction that gets through one block of water. */
 	private static final float WATER_PASS = 0.55f;
 	private static final int MAX_SAMPLES = 512;
+	/**
+	 * Noise a jammer puts into a drone right next to it; with 1.5 a drone loses its link inside about the inner 60%
+	 * of the jammer's radius and gets a broken-up picture further out.
+	 */
+	private static final float JAM_POWER = 1.5f;
 
 	/**
 	 * Link quality 0..1 from {@code from} to {@code to}: falls with the square of the distance to nothing at
@@ -29,7 +34,21 @@ public final class DroneLink {
 		if (distance >= range)
 			return 0;
 		double f = distance / range;
-		return (float) ((1 - f * f) * obstruction(level, from, to, distance));
+		float jam = jamming(level, to);
+		if (jam >= 1)
+			return 0;
+		return (float) ((1 - f * f) * (1 - jam) * obstruction(level, from, to, distance));
+	}
+
+	/** Noise from Drone Jammers reaching a drone at {@code at}: 0 is none, 1 or more cuts the link. */
+	public static float jamming(Level level, Vec3 at) {
+		float sum = 0;
+		for (DroneJammerBlockEntity jammer : DroneJammerBlockEntity.in(level)) {
+			double r = jammer.currentRange();
+			if (r > 0)
+				sum += JAM_POWER * strength(jammer.center().distanceTo(at), r);
+		}
+		return sum;
 	}
 
 	/** Strength of a transmitter at {@code distance}, before obstruction; used for interference. */

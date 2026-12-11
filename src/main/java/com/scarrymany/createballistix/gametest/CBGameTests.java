@@ -15,6 +15,7 @@ import com.scarrymany.createballistix.content.drone.DroneLink;
 import com.scarrymany.createballistix.content.drone.DroneMode;
 import com.scarrymany.createballistix.content.explosion.BallistixExplosion;
 import com.scarrymany.createballistix.content.explosion.Shrapnel;
+import com.scarrymany.createballistix.content.drone.DroneJammerBlockEntity;
 import com.scarrymany.createballistix.content.launch.LaunchPadBlock;
 import com.scarrymany.createballistix.content.launch.LaunchSite;
 import com.scarrymany.createballistix.content.launch.PadPart;
@@ -373,6 +374,17 @@ public class CBGameTests {
 		h.assertTrue(close.subtract(new Vec3(0.01, 0, 1).normalize()).length() < 1e-9, "a small turn is taken whole");
 		Vec3 back = InterceptorEntity.turn(dir, new Vec3(0, 0, -1), max);
 		h.assertTrue(Math.abs(back.length() - 1) < 1e-9 && back.z < 1, "a full reversal still turns, got " + back);
+		h.succeed();
+	}
+
+	@GameTest(template = PLATFORM)
+	public static void jammerRangeGrowsWithSpeed(GameTestHelper h) {
+		h.assertTrue(DroneJammerBlockEntity.range(16, 32, 64) == 0, "below the slowest speed it jams nothing");
+		h.assertTrue(DroneJammerBlockEntity.range(32, 32, 64) == 16, "at the slowest speed it covers a quarter");
+		h.assertTrue(DroneJammerBlockEntity.range(256, 32, 64) == 64, "at full speed it covers the whole radius");
+		h.assertTrue(DroneJammerBlockEntity.range(-256, 32, 64) == 64, "the direction of rotation does not matter");
+		double mid = DroneJammerBlockEntity.range(144, 32, 64);
+		h.assertTrue(mid > 16 && mid < 64, "in between it grows, got " + mid);
 		h.succeed();
 	}
 

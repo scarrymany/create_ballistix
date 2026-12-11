@@ -48,7 +48,7 @@ SIMPLE_BLOCKS = ["bauxite", "raw_wolframite_block", "tungsten_block", "duralumin
                  "liquid_fuel_tank", "liquid_rocket_engine", "fin_section", "stage_separator", "launch_rail",
                  "umbilical_mast", "launch_controller", "targeting_computer", "blast_deflector", "silo_hatch",
                  "radar_dish", "telemetry_receiver", "launch_clamp", "warning_siren", "drone_dock",
-                 "decoy_dispenser", "interceptor_launcher", "air_defence_console"]
+                 "decoy_dispenser", "interceptor_launcher", "air_defence_console", "drone_jammer"]
 
 
 def loot():
@@ -87,7 +87,7 @@ WARHEADS = ["he_warhead", "incendiary_warhead", "cluster_warhead", "bunker_buste
 MACHINES = ["propellant_caster", "curing_chamber", "nozzle_lathe", "launch_rail", "umbilical_mast",
             "launch_controller", "targeting_computer", "blast_deflector", "silo_hatch", "radar_dish",
             "telemetry_receiver", "launch_clamp", "warning_siren", "drone_dock", "interceptor_launcher",
-            "air_defence_console"]
+            "air_defence_console", "drone_jammer"]
 ALL_BLOCKS = (["wolframite_ore", "deepslate_wolframite_ore", "nitre_ore", "bauxite", "raw_wolframite_block",
                "tungsten_block", "duralumin_block", "cut_bauxite", "cut_bauxite_bricks", "polished_cut_bauxite",
                "duralumin_casing", "tungsten_casing", "duralumin_framed_glass", "launch_plating", "launch_pad",
@@ -428,6 +428,9 @@ def recipes():
     shaped("mechanical_crafting/air_defence_console", ["EDE", "LGL", " B "],
            {"E": "create:electron_tube", "D": "create:display_board", "L": "create:redstone_link",
             "G": "guidance_circuit", "B": "create:brass_casing"}, "air_defence_console", mechanical=True)
+    shaped("mechanical_crafting/drone_jammer", [" Z Z ", "ZETEZ", " CBC "],
+           {"Z": "create:zinc_ingot", "E": "create:electron_tube", "T": "create:transmitter",
+            "C": "create:copper_sheet", "B": "create:andesite_casing"}, "drone_jammer", mechanical=True)
     shaped("crafting/interceptor", [" G ", "TNT", " R "],
            {"G": "guidance_circuit", "T": "minecraft:tnt", "N": S, "R": "rocket_nozzle"}, "interceptor", 4)
     processing("create:deploying", "deploying/decoy_dispenser", [I(C), I("minecraft:firework_rocket")],

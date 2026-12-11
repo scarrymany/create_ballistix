@@ -8,6 +8,7 @@ import com.scarrymany.createballistix.content.defence.AirDefenceConsoleBlockEnti
 import com.scarrymany.createballistix.content.defence.InterceptorLauncherBlockEntity;
 
 import com.scarrymany.createballistix.client.render.DroneDockRenderer;
+import com.scarrymany.createballistix.client.render.DroneJammerRenderer;
 import com.scarrymany.createballistix.client.render.LaunchClampRenderer;
 import com.scarrymany.createballistix.client.render.RadarDishRenderer;
 import com.scarrymany.createballistix.client.render.SiloHatchRenderer;
@@ -15,6 +16,7 @@ import com.scarrymany.createballistix.client.render.TelemetryReceiverRenderer;
 import com.scarrymany.createballistix.client.render.UmbilicalMastRenderer;
 import com.scarrymany.createballistix.client.render.WarningSirenRenderer;
 import com.scarrymany.createballistix.content.drone.DroneDockBlockEntity;
+import com.scarrymany.createballistix.content.drone.DroneJammerBlockEntity;
 import com.scarrymany.createballistix.content.launch.LaunchClampBlockEntity;
 import com.scarrymany.createballistix.content.launch.LaunchControllerBlockEntity;
 import com.scarrymany.createballistix.content.launch.RadarDishBlockEntity;
@@ -156,6 +158,13 @@ public class CBBlockEntities {
 		.blockEntity("air_defence_console", AirDefenceConsoleBlockEntity::new)
 		.validBlocks(CBBlocks.AIR_DEFENCE_CONSOLE)
 		.renderer(() -> AirDefenceConsoleRenderer::new)
+		.register();
+
+	public static final BlockEntityEntry<DroneJammerBlockEntity> DRONE_JAMMER = REGISTRATE
+		.blockEntity("drone_jammer", DroneJammerBlockEntity::new)
+		.visual(() -> DroneJammerRenderer::visual, false)
+		.validBlocks(CBBlocks.DRONE_JAMMER)
+		.renderer(() -> DroneJammerRenderer::new)
 		.register();
 
 	public static void register() {}

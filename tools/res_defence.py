@@ -130,6 +130,31 @@ def decoy_dispenser():
     return {"block/decoy_dispenser": model(segment_textures({"copper": COPPER}), els)}
 
 
+# ---------------------------------------------------------------- drone jammer
+
+def jammer():
+    """Drone Jammer: the launcher's andesite plinth (a gearbox face takes the shaft from below), a dark transmitter
+    cabinet with a lamp strip and a copper vent on the front, an iron deck, a copper emitter dome and four zinc whip
+    antennas at the corners."""
+    t = {"casing": ANDESITE, "gearbox": GEARBOX, "dark": DARK, "iron": IRON, "iron_top": IRON_TOP, "zinc": ZINC,
+         "copper": COPPER, "red": RED, "lime": LIME, "amber": ORANGE, "particle": ANDESITE}
+    els = [bx((1, 0, 1), (15, 6, 15), {"down": "#gearbox", "up": "#casing", **{f: "#casing" for f in SIDES}},
+              cull=FLOOR),
+           bx((3, 6, 3), (13, 11, 13), "#dark", faces=but("down", "up")),
+           bx((2, 11, 2), (14, 12, 14), {"up": "#iron_top", **{f: "#iron" for f in SIDES}, "down": "#iron"}),
+           # front: three lamps and a copper vent under them
+           bx((4.5, 9, 13), (5.5, 10, 13.5), "#lime", faces=but("north")),
+           bx((6.5, 9, 13), (7.5, 10, 13.5), "#amber", faces=but("north")),
+           bx((8.5, 9, 13), (9.5, 10, 13.5), "#red", faces=but("north")),
+           bx((4.5, 7, 13), (11.5, 8, 13.5), "#copper", faces=but("north")),
+           # emitter dome
+           bx((6, 12, 6), (10, 13.5, 10), "#copper", faces=but("down")),
+           bx((7, 13.5, 7), (9, 14, 9), "#dark", faces=but("down"))]
+    for x, z in ((3, 3), (12, 3), (3, 12), (12, 12)):
+        els.append(bx((x, 12, z), (x + 1, 16, z + 1), "#zinc", faces=but("down")))
+    return {"block/drone_jammer": model(t, els)}
+
+
 # ---------------------------------------------------------------- scrap
 
 def scrap():
@@ -146,7 +171,7 @@ def scrap():
 
 def all_models():
     out = {}
-    for f in (interceptor, launcher, console, decoy_dispenser, scrap):
+    for f in (interceptor, launcher, console, decoy_dispenser, jammer, scrap):
         out.update(f())
     return out
 
@@ -158,3 +183,5 @@ def states(put_state, put_model):
     put_state("air_defence_console", variants({f"facing={f}": entry(b("air_defence_console"), y=y_south(f))
                                                for f in HORIZONTAL}))
     put_model("item/air_defence_console", {"parent": b("air_defence_console")})
+    put_state("drone_jammer", variants({"": entry(b("drone_jammer"))}))
+    put_model("item/drone_jammer", {"parent": b("drone_jammer")})
