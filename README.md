@@ -48,7 +48,7 @@ In game, hold **W** over any Ballistix item to open its Ponder scene. The [gamep
 ## Dependencies
 
 <div align="center">
-<img src="docs/assets/dependencies.gif" width="100%" alt="Required: Minecraft 1.21.1, NeoForge 21.1.219+, Create 6.0.10+ with Ponder and Flywheel. Optional: JEI, EMI, Jade, CC: Tweaked">
+<img src="docs/assets/dependencies.gif" width="100%" alt="Dependencies as a Create drivetrain: the brass gears of the required mods, Minecraft 1.21.1, NeoForge 21.1.219+ and Create 6.0.10+ (bundles Ponder and Flywheel), mesh one by one and turn the copper Create: Ballistix gear, then the steel gears of the optional mods JEI, EMI, Jade and CC: Tweaked hook onto it">
 </div>
 
 | Mod | Version | | What Ballistix uses it for |
