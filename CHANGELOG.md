@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.2.0 - unreleased (written blind, not yet built or played)
+## 1.2.0 - 2026-12-11
 
 ### Added
 - Air defence. The **Air Defence Console** links to Radar Dishes and Interceptor Launchers within 16 blocks, shows

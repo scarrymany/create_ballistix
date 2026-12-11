@@ -111,7 +111,11 @@ in game. Tune these first, in this order (numbers are in the files named):
 ## 7. Update 1.2.0 (branch `claude/update-1.2.0`)
 Written in the sandbox again, without Minecraft: every changed Java file passes a parse-only `javac`, every Create,
 NeoForge and own symbol it calls was looked up in the sources, the models were checked by `tools/check_models.py`
-and by preview. It has **not been compiled**. GameTests: 22 in `CBGameTests` (10 new).
+and by preview. GameTests: 21 in `CBGameTests` (9 new).
+
+First built on the PC on 2026-12-11: `gradlew build` passed without changes, all 21 GameTests pass,
+the dedicated server starts and the client reaches the title screen with no Ballistix resource or mixin errors.
+The in-game checklist below has not been played through yet.
 
 ### Why it was not built in the sandbox
 The sandbox can reach Maven Central and the Gradle plugin portal, but not `maven.neoforged.net`,
