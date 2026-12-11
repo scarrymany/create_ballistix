@@ -121,6 +121,16 @@ def guis():
         rect(img, 18, y, 247, y + 17, R.dur[2] if slot % 2 else R.dur[3])
     screen_area(img, 6, 24, 15, 174)
     reg("gui/targeting_computer", img)
+    img = gui_panel(256, 200)
+    screen_area(img, 8, 23, 165, 180)  # sky map
+    rect(img, 172, 23, 248, 113, R.dur[2])  # track list
+    frame(img, 171, 22, 249, 114, R.dur[1], R.dur[5])
+    for row in range(1, 8):
+        hline(img, 173, 247, 23 + row * 11, R.dur[3])
+    rect(img, 191, 140, 229, 155, R.dur[2])  # zone readout
+    frame(img, 190, 139, 230, 156, R.dur[1], R.dur[5])
+    hazard(img, 172, 180, 248, 182)
+    reg("gui/air_defence_console", img)
 
 
 def scope():

@@ -561,3 +561,8 @@ def build():
         put_model(path, m)
     put_state("drone_dock", variants({"": entry(b("drone_dock"))}))
     item_from_block("drone_dock")
+    # air defence (tools/res_defence.py)
+    import res_defence
+    for path, m in res_defence.all_models().items():
+        put_model(path, m)
+    res_defence.states(put_state, put_model)

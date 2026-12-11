@@ -33,6 +33,8 @@
     "create_ballistix:launch_clamp",
     "create_ballistix:warning_siren",
     "create_ballistix:drone_dock",
+    "create_ballistix:interceptor_launcher",
+    "create_ballistix:air_defence_console",
     "create_ballistix:nose_cone",
     "create_ballistix:guidance_module",
     "create_ballistix:he_warhead",
@@ -44,6 +46,7 @@
     "create_ballistix:liquid_rocket_engine",
     "create_ballistix:solid_rocket_motor",
     "create_ballistix:fin_section",
-    "create_ballistix:stage_separator"
+    "create_ballistix:stage_separator",
+    "create_ballistix:decoy_dispenser"
   ]
 }

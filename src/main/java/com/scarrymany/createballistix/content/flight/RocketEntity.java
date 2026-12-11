@@ -12,6 +12,8 @@ import org.joml.Vector3f;
 import com.scarrymany.createballistix.client.CBClientHooks;
 import com.scarrymany.createballistix.config.CBConfigs;
 import com.scarrymany.createballistix.config.CBServerConfig;
+import com.scarrymany.createballistix.content.defence.DecoyFlareEntity;
+import com.scarrymany.createballistix.content.defence.RocketDebrisEntity;
 import com.scarrymany.createballistix.content.explosion.BallistixExplosion;
 import com.scarrymany.createballistix.content.launch.LaunchClampBlockEntity;
 import com.scarrymany.createballistix.content.rocket.RocketBlueprint;
@@ -29,6 +31,7 @@ import com.scarrymany.createballistix.physics.StageBurn;
 import com.scarrymany.createballistix.registry.CBEntities;
 import com.scarrymany.createballistix.registry.CBGameRules;
 import com.scarrymany.createballistix.registry.CBSounds;
+import com.scarrymany.createballistix.network.InterceptFxPacket;
 import com.scarrymany.createballistix.util.DVecs;
 
 import net.createmod.catnip.platform.CatnipServices;
@@ -64,6 +67,7 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * A rocket in flight. The server runs {@link FlightModel} every tick and is authoritative; clients receive position
@@ -86,6 +90,10 @@ public class RocketEntity extends Entity implements IEntityWithComplexSpawn {
 	private static final int MAX_LIFETIME = 6000;
 	private static final int TELEMETRY_INTERVAL = 5;
 	private static final double WATER_DENSITY = 0.6;
+	/** Flares one decoy dispenser carries. */
+	public static final int FLARES_PER_DISPENSER = 3;
+	/** Ticks between two flares while an interceptor closes in. */
+	private static final int FLARE_INTERVAL = 6;
 
 	private RocketBlueprint blueprint = new RocketBlueprint(List.of(), new int[0]);
 	@Nullable
@@ -107,6 +115,12 @@ public class RocketEntity extends Entity implements IEntityWithComplexSpawn {
 	private Vec3 pendingHit;
 	private int lastEta = -1;
 	private final Random random = new Random();
+	/** Hit by an interceptor low over the ground: engine dead, falling, maybe still armed (see {@link #intercepted}). */
+	private boolean crippled;
+	private boolean lateArmed;
+	private int flaresUsed;
+	private int flareCooldown;
+	private int threatTicks;
 
 	// client
 	public Vector3f prevHeading = new Vector3f(0, 1, 0);
@@ -180,6 +194,48 @@ public class RocketEntity extends Entity implements IEntityWithComplexSpawn {
 		return entityData.get(TUMBLING);
 	}
 
+	@Nullable
+	public GlobalPos getController() {
+		return controller;
+	}
+
+	/** Whether air defence should still shoot at this rocket: it has left the pad and is not already going down. */
+	public boolean engageable() {
+		return !isRemoved() && flight != null && flight.phase != FlightPhase.HOLD && !crippled;
+	}
+
+	public boolean isCrippled() {
+		return crippled;
+	}
+
+	/**
+	 * Where this rocket would come down if it flew on unpowered from here, as a radar would work it out from its
+	 * track. A guided rocket in its final dive steers onto its aim point, so that is where it lands.
+	 */
+	@Nullable
+	public Vec3 predictImpact(double groundY) {
+		if (flight == null || spec == null)
+			return null;
+		if (flight.phase == FlightPhase.TERMINAL && plan != null && plan.target() != null)
+			return DVecs.vec(plan.target());
+		FlightModel.Prediction p = FlightModel.predictImpact(flight, spec, constants(), groundY, 2400);
+		return p == null ? null : DVecs.vec(p.impact());
+	}
+
+	/** Flares still in the rocket's decoy dispensers. */
+	public int flaresLeft() {
+		int dispensers = 0;
+		for (int i = getStageStart(); i < blueprint.height(); i++)
+			if (blueprint.role(i) == SegmentRole.DECOY)
+				dispensers++;
+		return Math.max(0, dispensers * FLARES_PER_DISPENSER - flaresUsed);
+	}
+
+	/** Called every tick by an interceptor closing in: the dispensers start throwing flares. */
+	public void threatened() {
+		threatTicks = 10;
+	}
+
 	public int visibleHeight() {
 		return Math.max(0, blueprint.height() - getStageStart());
 	}
@@ -230,7 +286,14 @@ public class RocketEntity extends Entity implements IEntityWithComplexSpawn {
 				return checkHit(from, to, s.heading);
 			}
 		};
-		int events = FlightModel.tick(s, spec, plan, constants(), env, random, cfg.tumbleAfterBlocks.get());
+		// a crippled rocket tumbles hard from the start (see FlightModel's tumble growth)
+		double tumbleAfter = crippled ? s.distanceFlown - 160 : cfg.tumbleAfterBlocks.get();
+		int events = FlightModel.tick(s, spec, plan, constants(), env, random, tumbleAfter);
+		if (threatTicks > 0) {
+			threatTicks--;
+			if (--flareCooldown <= 0 && flaresLeft() > 0)
+				throwFlare(server);
+		}
 
 		setPos(s.pos.x(), s.pos.y(), s.pos.z());
 		setDeltaMovement(DVecs.vec(s.vel));
@@ -255,7 +318,10 @@ public class RocketEntity extends Entity implements IEntityWithComplexSpawn {
 
 		if ((events & FlightModel.EVENT_HIT) != 0) {
 			Vec3 at = pendingHit != null ? pendingHit : position();
-			detonate(server, at);
+			if (crippled && !lateArmed)
+				breakApart(server, at);
+			else
+				detonate(server, at);
 			return;
 		}
 		if (!level().getWorldBorder().isWithinBounds(blockPosition()) || getY() < level().getMinBuildHeight() - 64
@@ -365,6 +431,71 @@ public class RocketEntity extends Entity implements IEntityWithComplexSpawn {
 		discardFlight();
 	}
 
+	private void throwFlare(ServerLevel server) {
+		flaresUsed++;
+		flareCooldown = FLARE_INTERVAL;
+		Vec3 side = new Vec3(random.nextGaussian(), 0.3 + random.nextDouble() * 0.5, random.nextGaussian()).normalize();
+		Vec3 at = position().add(DVecs.vec(flight.heading).scale(Math.max(1, visibleHeight()) * 0.5));
+		server.addFreshEntity(DecoyFlareEntity.create(server, at, getDeltaMovement().scale(0.6).add(side.scale(0.5))));
+		level().playSound(null, BlockPos.containing(at), CBSounds.DECOY_FLARE.get(), SoundSource.NEUTRAL, 3,
+			0.9f + random.nextFloat() * 0.2f);
+	}
+
+	/**
+	 * An interceptor's warhead went off next to this rocket. High up the rocket is torn apart in the air and only
+	 * burning pieces come down. Low over the ground its engine dies and it falls, and an armed warhead that was
+	 * stopped too late can still go off where it lands.
+	 */
+	public void intercepted(ServerLevel server, Vec3 at) {
+		if (flight == null || spec == null || plan == null || isRemoved())
+			return;
+		CBServerConfig cfg = CBConfigs.server();
+		boolean warhead = blueprint.warheadIndex >= getStageStart();
+		int ground = server.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING,
+			blockPosition().getX(), blockPosition().getZ());
+		boolean low = getY() - ground < cfg.lateInterceptAltitude.get();
+		PacketDistributor.sendToPlayersNear(server, null, at.x, at.y, at.z, 1024,
+			new InterceptFxPacket(at, low && warhead ? InterceptFxPacket.CRIPPLED : InterceptFxPacket.KILL));
+		if (warhead && low) {
+			crippled = true;
+			lateArmed = random.nextDouble() < cfg.lateDetonationChance.get();
+			plan = plan.withTarget(null);
+			flight.burn = null;
+			flight.tumbling = true;
+			flight.setPhase(FlightPhase.BALLISTIC);
+			flight.vel = flight.vel.scale(0.6).add(new DVec(random.nextGaussian() * 0.3, 0.1, random.nextGaussian() * 0.3));
+			entityData.set(TUMBLING, true);
+			return;
+		}
+		scatterDebris(server, at, 6 + random.nextInt(4));
+		report(Telemetry.Result.INTERCEPTED);
+		discardFlight();
+	}
+
+	/** A crippled rocket whose warhead did not go off: it breaks up where it lands, with no blast. */
+	private void breakApart(ServerLevel server, Vec3 at) {
+		server.sendParticles(com.scarrymany.createballistix.registry.CBParticles.DUST_CLOUD.get(), at.x, at.y, at.z,
+			24, 1.2, 0.4, 1.2, 0.05);
+		level().playSound(null, BlockPos.containing(at), CBSounds.DEBRIS.get(), SoundSource.NEUTRAL, 4, 0.8f);
+		scatterDebris(server, at.add(0, 0.5, 0), 4);
+		report(Telemetry.Result.INTERCEPTED);
+		discardFlight();
+	}
+
+	/** Burning pieces of the rocket's own segments, thrown out of {@code at}. */
+	private void scatterDebris(ServerLevel server, Vec3 at, int count) {
+		int from = getStageStart();
+		int n = blueprint.height() - from;
+		if (n <= 0)
+			return;
+		Vec3 v = getDeltaMovement();
+		for (int i = 0; i < count; i++) {
+			Vec3 kick = new Vec3(random.nextGaussian(), random.nextDouble() * 0.8, random.nextGaussian()).scale(0.35);
+			server.addFreshEntity(RocketDebrisEntity.create(server, blueprint.states.get(from + random.nextInt(n)), at,
+				v.scale(0.35).add(kick)));
+		}
+	}
+
 	private void selfDestruct(ServerLevel server) {
 		report(Telemetry.Result.SELF_DESTRUCT);
 		BallistixExplosion.selfDestruct(server, position());
@@ -454,6 +585,9 @@ public class RocketEntity extends Entity implements IEntityWithComplexSpawn {
 			clampList.add(NbtUtils.writeBlockPos(p));
 		tag.put("Clamps", clampList);
 		tag.putInt("StageStart", getStageStart());
+		tag.putBoolean("Crippled", crippled);
+		tag.putBoolean("LateArmed", lateArmed);
+		tag.putInt("FlaresUsed", flaresUsed);
 		if (plan != null) {
 			CompoundTag p = new CompoundTag();
 			p.putDouble("Pitch", plan.pitch());
@@ -502,6 +636,9 @@ public class RocketEntity extends Entity implements IEntityWithComplexSpawn {
 		for (Tag t : tag.getList("Clamps", Tag.TAG_INT_ARRAY))
 			NbtUtils.readBlockPos(wrap(t), "P").ifPresent(clamps::add);
 		entityData.set(STAGE_START, tag.getInt("StageStart"));
+		crippled = tag.getBoolean("Crippled");
+		lateArmed = tag.getBoolean("LateArmed");
+		flaresUsed = tag.getInt("FlaresUsed");
 		if (!tag.contains("Plan") || !tag.contains("Flight") || blueprint.height() == 0)
 			return;
 		CompoundTag p = tag.getCompound("Plan");
@@ -528,9 +665,11 @@ public class RocketEntity extends Entity implements IEntityWithComplexSpawn {
 		s.tumbling = f.getBoolean("Tumbling");
 		s.burnTicks = f.getInt("BurnTicks");
 		s.cutOff = f.getBoolean("CutOff");
-		if (!spec.stages().isEmpty() && f.contains("BurnFuel"))
+		if (!spec.stages().isEmpty() && f.contains("BurnFuel") && !crippled)
 			s.burn = new StageBurn(spec.stages().get(s.stageIndex), constants(), f.getInt("BurnFuel"),
 				f.getInt("BurnSolid"), f.getBoolean("BurnIgnited"));
+		if (crippled)
+			s.burn = null;
 	}
 
 	private static CompoundTag wrap(Tag t) {

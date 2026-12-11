@@ -10,7 +10,7 @@ import net.minecraft.nbt.NbtUtils;
 public record Telemetry(int altitude, int speedMps, int fuelPercent, FlightPhase phase, int etaTicks, Result result,
 						BlockPos position, long gameTime) {
 	public enum Result {
-		IN_FLIGHT, HIT, SELF_DESTRUCT, LOST
+		IN_FLIGHT, HIT, SELF_DESTRUCT, LOST, INTERCEPTED
 	}
 
 	public boolean active() {

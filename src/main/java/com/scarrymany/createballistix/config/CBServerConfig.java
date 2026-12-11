@@ -29,6 +29,11 @@ public class CBServerConfig {
 	// --- drone ---
 	public final IntValue droneLinkRange, droneFlightTicks, droneChargeTicks, droneCruiseAltitude, droneCargoRange;
 	public final DoubleValue droneCruiseSpeed, droneDiveSpeed, droneHealth, droneManualSpeed;
+
+	public final IntValue defenceLinkRange, defenceZoneDefault, launcherMinRpm, launcherReach, interceptorLifetime;
+	public final IntValue lateInterceptAltitude;
+	public final DoubleValue interceptorSpeed, interceptorTurnDeg, interceptorFuse, decoyChance, lateDetonationChance;
+	public final DoubleValue launcherStress;
 	// --- explosions ---
 	public final IntValue explosionRays, blockBudgetPerTick, maxFallingDebris;
 	public final DoubleValue fallingDebrisChance, shockwaveSpeed, coverFactor, glassBreakFactor;
@@ -44,6 +49,8 @@ public class CBServerConfig {
 		radarStress = b.defineInRange("radarDish", 2.0, 0, 1024);
 		dockStress = b.comment("Drawn by a Drone Dock; its shaft speeds up charging")
 			.defineInRange("droneDock", 4.0, 0, 1024);
+		launcherStress = b.comment("Drawn by an Interceptor Launcher, whose shaft turns the turret")
+			.defineInRange("interceptorLauncher", 6.0, 0, 1024);
 		b.pop();
 
 		b.push("machines");
@@ -109,6 +116,30 @@ public class CBServerConfig {
 			+ "round trip").defineInRange("cargoRange", 3000, 16, 10000);
 		droneManualSpeed = b.comment("Top speed in hand flight, blocks per tick; sprint gives 60% more")
 			.defineInRange("manualSpeed", 0.6, 0.1, 4.0);
+		b.pop();
+
+		b.push("airDefence");
+		defenceLinkRange = b.comment("Radius around an Air Defence Console in which it finds radar dishes and launchers")
+			.defineInRange("linkRange", 16, 2, 64);
+		defenceZoneDefault = b.comment("Radius of the protected zone a new console starts with, in blocks")
+			.defineInRange("zoneRadius", 96, 8, 1024);
+		launcherMinRpm = b.comment("Slowest shaft that still turns a launcher's turret")
+			.defineInRange("launcherMinRpm", 16, 1, 256);
+		launcherReach = b.comment("Farthest a launcher fires at a target, in blocks")
+			.defineInRange("launcherReach", 224, 16, 1024);
+		interceptorSpeed = b.comment("Top speed of an interceptor, blocks per tick")
+			.defineInRange("interceptorSpeed", 3.5, 0.5, 12.0);
+		interceptorTurnDeg = b.comment("How far an interceptor can turn in one tick, in degrees")
+			.defineInRange("interceptorTurn", 9.0, 0.5, 45.0);
+		interceptorFuse = b.comment("Proximity fuse radius in blocks").defineInRange("interceptorFuse", 4.0, 0.5, 16.0);
+		interceptorLifetime = b.comment("Ticks before an interceptor that missed bursts harmlessly")
+			.defineInRange("interceptorLifetime", 140, 20, 1200);
+		decoyChance = b.comment("Chance that an interceptor chasing a rocket turns to a decoy flare it sees")
+			.defineInRange("decoyChance", 0.5, 0, 1);
+		lateInterceptAltitude = b.comment("A warhead stopped lower than this above the ground can still go off when "
+			+ "it lands").defineInRange("lateInterceptAltitude", 32, 0, 256);
+		lateDetonationChance = b.comment("Chance that such a late-stopped warhead goes off on the ground")
+			.defineInRange("lateDetonationChance", 0.7, 0, 1);
 		b.pop();
 
 		b.push("explosions");

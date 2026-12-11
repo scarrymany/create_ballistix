@@ -14,6 +14,9 @@ import com.scarrymany.createballistix.content.flight.RocketEntity;
 import com.scarrymany.createballistix.content.launch.LaunchControllerBlockEntity;
 import com.scarrymany.createballistix.content.launch.TargetingComputerBlockEntity;
 import com.scarrymany.createballistix.network.ExplosionFxPacket;
+import com.scarrymany.createballistix.network.InterceptFxPacket;
+import com.scarrymany.createballistix.content.defence.AirDefenceConsoleBlockEntity;
+import com.scarrymany.createballistix.client.screen.AirDefenceScreen;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.InteractionHand;
@@ -39,6 +42,15 @@ public final class CBClientHooks {
 	public static void explosion(ExplosionFxPacket packet) {
 		ClientFx.explosion(packet);
 		DroneFeed.explosion(packet.at(), packet.power());
+	}
+
+	public static void intercept(InterceptFxPacket packet) {
+		ClientFx.intercept(packet);
+		DroneFeed.explosion(packet.at(), 2);
+	}
+
+	public static void openAirDefenceConsole(AirDefenceConsoleBlockEntity be) {
+		Minecraft.getInstance().setScreen(new AirDefenceScreen(be));
 	}
 
 	public static void openDroneTablet(InteractionHand hand) {

@@ -52,6 +52,14 @@ public class CBItems {
 		.properties(p -> p.stacksTo(1).rarity(Rarity.UNCOMMON))
 		.register();
 
+	/** Ammunition for the Interceptor Launcher. */
+	public static final ItemEntry<Item> INTERCEPTOR = REGISTRATE.item("interceptor", Item::new)
+		.properties(p -> p.stacksTo(16))
+		.register();
+
+	/** What a shot-down rocket leaves behind once its pieces cool; crush it to get some metal back. */
+	public static final ItemEntry<Item> ROCKET_SCRAP = REGISTRATE.item("rocket_scrap", Item::new).register();
+
 	private static ItemEntry<Item> ingredient(String name) {
 		return REGISTRATE.item(name, Item::new).register();
 	}

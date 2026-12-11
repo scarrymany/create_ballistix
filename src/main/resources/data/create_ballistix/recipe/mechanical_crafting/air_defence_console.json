@@ -1,0 +1,31 @@
+{
+  "type": "create:mechanical_crafting",
+  "category": "misc",
+  "pattern": [
+    "EDE",
+    "LGL",
+    " B "
+  ],
+  "key": {
+    "E": {
+      "item": "create:electron_tube"
+    },
+    "D": {
+      "item": "create:display_board"
+    },
+    "L": {
+      "item": "create:redstone_link"
+    },
+    "G": {
+      "item": "create_ballistix:guidance_circuit"
+    },
+    "B": {
+      "item": "create:brass_casing"
+    }
+  },
+  "result": {
+    "id": "create_ballistix:air_defence_console"
+  },
+  "accept_mirrored": false,
+  "show_notification": false
+}

@@ -17,6 +17,8 @@ public class CBCapabilities {
 			(be, side) -> be.getItemHandler());
 		event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CBBlockEntities.NOZZLE_LATHE.get(),
 			(be, side) -> be.getItemHandler(side));
+		event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CBBlockEntities.INTERCEPTOR_LAUNCHER.get(),
+			(be, side) -> be.getItemHandler());
 		if (ModList.get().isLoaded("computercraft"))
 			com.scarrymany.createballistix.compat.cc.BallistixPeripherals.register(event);
 	}

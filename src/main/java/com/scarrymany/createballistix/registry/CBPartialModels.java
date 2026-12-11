@@ -19,7 +19,10 @@ public final class CBPartialModels {
 		MOTOR_GLOW = block("solid_rocket_motor/glow"),
 		DRONE_BODY = block("drone/body"),
 		DRONE_ROTOR = block("drone/rotor"),
-		PARACHUTE = block("drone/parachute");
+		PARACHUTE = block("drone/parachute"),
+		LAUNCHER_TURRET = block("interceptor_launcher/turret"),
+		LAUNCHER_RACK = block("interceptor_launcher/rack"),
+		INTERCEPTOR = block("interceptor_launcher/missile");
 
 	private static PartialModel block(String path) {
 		return PartialModel.of(CreateBallistix.asResource("block/" + path));

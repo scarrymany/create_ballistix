@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " G ",
+    "TNT",
+    " R "
+  ],
+  "key": {
+    "G": {
+      "item": "create_ballistix:guidance_circuit"
+    },
+    "T": {
+      "item": "minecraft:tnt"
+    },
+    "N": {
+      "tag": "c:plates/duralumin"
+    },
+    "R": {
+      "item": "create_ballistix:rocket_nozzle"
+    }
+  },
+  "result": {
+    "id": "create_ballistix:interceptor",
+    "count": 4
+  }
+}

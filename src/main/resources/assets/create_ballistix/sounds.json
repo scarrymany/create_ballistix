@@ -233,5 +233,29 @@
         "name": "create_ballistix:drone_battery_low"
       }
     ]
+  },
+  "interceptor_launch": {
+    "subtitle": "create_ballistix.subtitle.interceptor_launch",
+    "sounds": [
+      {
+        "name": "create_ballistix:interceptor_launch"
+      }
+    ]
+  },
+  "intercept_burst": {
+    "subtitle": "create_ballistix.subtitle.intercept_burst",
+    "sounds": [
+      {
+        "name": "create_ballistix:intercept_burst"
+      }
+    ]
+  },
+  "decoy_flare": {
+    "subtitle": "create_ballistix.subtitle.decoy_flare",
+    "sounds": [
+      {
+        "name": "create_ballistix:decoy_flare"
+      }
+    ]
   }
 }

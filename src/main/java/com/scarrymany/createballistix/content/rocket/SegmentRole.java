@@ -7,6 +7,8 @@ public enum SegmentRole {
 	TANK(false),
 	SEPARATOR(false),
 	FINS(false),
+	/** Decoy dispenser: throws flares that can draw interceptors away. Sits where fins may sit. */
+	DECOY(false),
 	WARHEAD(false),
 	GUIDANCE(false),
 	NOSE(false);

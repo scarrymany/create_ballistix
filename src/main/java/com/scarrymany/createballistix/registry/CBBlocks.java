@@ -7,6 +7,8 @@ import static com.simibubi.create.foundation.data.TagGen.pickaxeOnly;
 import com.scarrymany.createballistix.content.decor.DuraluminEncasedCogwheelBlock;
 import com.scarrymany.createballistix.content.decor.DuraluminEncasedShaftBlock;
 import com.scarrymany.createballistix.content.decor.LaunchPlatingBlock;
+import com.scarrymany.createballistix.content.defence.AirDefenceConsoleBlock;
+import com.scarrymany.createballistix.content.defence.InterceptorLauncherBlock;
 import com.scarrymany.createballistix.content.drone.DroneDockBlock;
 import com.scarrymany.createballistix.content.launch.BlastDeflectorBlock;
 import com.scarrymany.createballistix.content.launch.LaunchClampBlock;
@@ -270,6 +272,9 @@ public final class CBBlocks {
 		segment("fin_section", SegmentRole.FINS, 1, CBShapes.FINS);
 	public static final BlockEntry<RocketSegmentBlock> STAGE_SEPARATOR =
 		segment("stage_separator", SegmentRole.SEPARATOR, 1, CBShapes.SEPARATOR);
+	/** Throws flares when an interceptor closes in; goes where fins go. */
+	public static final BlockEntry<RocketSegmentBlock> DECOY_DISPENSER =
+		segment("decoy_dispenser", SegmentRole.DECOY, 1, CBShapes.HULL);
 
 	// ---------------------------------------------------------------- E. launch infrastructure (11)
 
@@ -366,6 +371,24 @@ public final class CBBlocks {
 		.transform(pickaxeOnly())
 		.item((b, p) -> new ControllerLinkItem(b, p, "warning_siren", 64, true))
 		.build()
+		.register();
+
+	// ---------------------------------------------------------------- F. air defence
+
+	public static final BlockEntry<InterceptorLauncherBlock> INTERCEPTOR_LAUNCHER = REGISTRATE
+		.block("interceptor_launcher", InterceptorLauncherBlock::new)
+		.initialProperties(SharedProperties::softMetal)
+		.properties(p -> p.mapColor(MapColor.COLOR_GRAY).noOcclusion().strength(4f, 12f))
+		.transform(pickaxeOnly())
+		.simpleItem()
+		.register();
+
+	public static final BlockEntry<AirDefenceConsoleBlock> AIR_DEFENCE_CONSOLE = REGISTRATE
+		.block("air_defence_console", AirDefenceConsoleBlock::new)
+		.initialProperties(SharedProperties::softMetal)
+		.properties(p -> p.mapColor(MapColor.TERRACOTTA_YELLOW).noOcclusion().lightLevel(s -> 3))
+		.transform(pickaxeOnly())
+		.simpleItem()
 		.register();
 
 	// ---------------------------------------------------------------- helpers
