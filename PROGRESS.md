@@ -1,77 +1,35 @@
 # Progress
 
-Legend: [x] done in code + assets, [~] written but not compiled, [ ] not started.
-Nothing has been compiled yet (see BUILD_NOTES.md), so the best state reachable here is [~].
+Legend: [x] done and checked in the sandbox, [~] written but not compiled or run, [ ] not started.
+Nothing that depends on Minecraft could be compiled in the sandbox (see BUILD_NOTES.md), so code is [~] at best.
 
 ## Phases
-- [x] 1. Study: CREATE_STUDY.md, STYLE_GUIDE.md, palettes, reference sheet
-- [~] 2. Scaffold: Gradle, mods.toml, Registrate, configs, network
-- [ ] 3. Resources: ores, ingots, fluids, worldgen
-- [ ] 4. Decor: cut bauxite, casings, glass, plating
-- [ ] 5. Machines: Propellant Caster, Curing Chamber, Nozzle Lathe
-- [ ] 6. Rocket segments
-- [ ] 7. Launch infrastructure
-- [ ] 8. Flight physics
-- [ ] 9. Flight effects
-- [ ] 10. Explosions
-- [ ] 11. Final textures and models
-- [ ] 12. Integrations (Goggles, Ponder, JEI, EMI, Jade, CC, Display Link)
-- [ ] 13. Localisation en_us / ru_ru / uk_ua
-- [ ] 14. Tests (JUnit physics, GameTests)
-- [ ] 15. Docs and release 1.0.0
+- [x] 1. Study: CREATE_STUDY.md, STYLE_GUIDE.md, palettes
+- [~] 2. Scaffold: Gradle, neoforge.mods.toml, Registrate, configs, network
+- [~] 3. Resources: ores, ingots, fluids, worldgen (JSON done)
+- [~] 4. Decor: cut bauxite, casings, framed glass, launch plating
+- [~] 5. Machines: Propellant Caster, Curing Chamber, Nozzle Lathe
+- [~] 6. Rocket segments, validator, blueprint
+- [~] 7. Launch infrastructure: pad, rail, mast, clamp, controller, computer, siren, hatch, radar, receiver
+- [x] 8. Flight physics (pure Java; 40 JUnit tests pass)
+- [~] 9. Flight effects: plumes, smoke, debris, camera
+- [~] 10. Explosions: ray-cast blast, shockwave, cluster, bunker buster, incendiary, mining
+- [x] 11. Textures (148), models, blockstates, previews
+- [~] 12. Integrations: Goggles, Ponder (7 scenes), JEI, EMI, Jade, CC: Tweaked, Display Link
+- [x] 13. Localisation en_us / ru_ru / uk_ua (316 keys each, checked for parity and placeholders)
+- [~] 14. Tests: JUnit physics [x], GameTests written [~]
+- [x] 15. Docs (README, GAMEPLAY, RECIPES, CC_API, DECISIONS, BUILD_NOTES, CHANGELOG)
 
-## Items (8)
-| # | id | code | texture | recipe | lang |
-|---|---|---|---|---|---|
-| 1 | raw_wolframite | | | | |
-| 2 | crushed_raw_wolframite | | | | |
-| 3 | tungsten_ingot | | | | |
-| 4 | duralumin_ingot | | | | |
-| 5 | duralumin_sheet | | | | |
-| 6 | nitre | | | | |
-| 7 | guidance_circuit | | | | |
-| 8 | target_designator | | | | |
+## Coverage (checked by script against the generated files)
+All 40 blocks of the spec have a block class, blockstate, block and item model, textures, loot table, a recipe
+(except the four natural ores and bauxite, which come from worldgen) and names in all three languages. Every
+machine, rocket segment and launch block is linked to a Ponder scene; the decorative blocks are not.
 
-## Blocks (40)
-| # | id | code | model/texture | loot | recipe | ponder | lang |
-|---|---|---|---|---|---|---|---|
-| 1 | wolframite_ore | | | | | | |
-| 2 | deepslate_wolframite_ore | | | | | | |
-| 3 | nitre_ore | | | | | | |
-| 4 | bauxite | | | | | | |
-| 5 | raw_wolframite_block | | | | | | |
-| 6 | tungsten_block | | | | | | |
-| 7 | duralumin_block | | | | | | |
-| 8 | cut_bauxite | | | | | | |
-| 9 | cut_bauxite_bricks | | | | | | |
-| 10 | polished_cut_bauxite | | | | | | |
-| 11 | duralumin_casing | | | | | | |
-| 12 | tungsten_casing | | | | | | |
-| 13 | duralumin_framed_glass | | | | | | |
-| 14 | launch_plating | | | | | | |
-| 15 | propellant_caster | | | | | | |
-| 16 | curing_chamber | | | | | | |
-| 17 | nozzle_lathe | | | | | | |
-| 18 | nose_cone | | | | | | |
-| 19 | guidance_module | | | | | | |
-| 20 | he_warhead | | | | | | |
-| 21 | incendiary_warhead | | | | | | |
-| 22 | cluster_warhead | | | | | | |
-| 23 | bunker_buster_warhead | | | | | | |
-| 24 | mining_charge_warhead | | | | | | |
-| 25 | liquid_fuel_tank | | | | | | |
-| 26 | liquid_rocket_engine | | | | | | |
-| 27 | solid_rocket_motor | | | | | | |
-| 28 | fin_section | | | | | | |
-| 29 | stage_separator | | | | | | |
-| 30 | launch_pad | | | | | | |
-| 31 | launch_rail | | | | | | |
-| 32 | umbilical_mast | | | | | | |
-| 33 | launch_controller | | | | | | |
-| 34 | targeting_computer | | | | | | |
-| 35 | blast_deflector | | | | | | |
-| 36 | silo_hatch | | | | | | |
-| 37 | radar_dish | | | | | | |
-| 38 | telemetry_receiver | | | | | | |
-| 39 | launch_clamp | | | | | | |
-| 40 | warning_siren | | | | | | |
+All 8 items of the spec have a model, texture, recipe and names. Extra items: tungsten and duralumin nuggets,
+the Nozzle Blank, the Rocket Nozzle, the incomplete Guidance Circuit, and buckets for Rocket Fuel and Propellant
+Slurry.
+
+## Left for the local agent
+- First compile and the fixes it needs.
+- Run the GameTests and a play-through of docs/GAMEPLAY.md.
+- Pin dependency versions.

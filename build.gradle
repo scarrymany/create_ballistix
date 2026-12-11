@@ -14,7 +14,7 @@ base {
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 sourceSets.main.resources {
-    srcDir 'src/generated/resources'
+    // Resources are written by tools/gen_resources.py into src/main/resources (see BUILD_NOTES.md); there is no datagen.
     exclude '**/*.bbmodel'
     exclude '.cache'
 }
@@ -44,13 +44,6 @@ neoForge {
         gameTestServer {
             type = 'gameTestServer'
             gameDirectory = project.file('run/gametest')
-        }
-        data {
-            data()
-            programArguments.addAll '--mod', project.mod_id, '--all',
-                    '--output', file('src/generated/resources/').getAbsolutePath(),
-                    '--existing', file('src/main/resources/').getAbsolutePath(),
-                    '--existing-mod', 'create'
         }
     }
 

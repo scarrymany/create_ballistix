@@ -33,9 +33,11 @@ public class CBPonderPlugin implements PonderPlugin {
 		h.forComponents(CBBlocks.NOZZLE_LATHE)
 			.addStoryBoard("nozzle_lathe", CBPonderScenes::lathe, ROCKETRY);
 		h.forComponents(CBBlocks.LAUNCH_PAD, CBBlocks.LIQUID_FUEL_TANK, CBBlocks.LIQUID_ROCKET_ENGINE, CBBlocks.NOSE_CONE,
-				CBBlocks.HE_WARHEAD, CBBlocks.GUIDANCE_MODULE, CBBlocks.FIN_SECTION, CBBlocks.UMBILICAL_MAST)
+				CBBlocks.HE_WARHEAD, CBBlocks.INCENDIARY_WARHEAD, CBBlocks.CLUSTER_WARHEAD, CBBlocks.BUNKER_BUSTER_WARHEAD,
+				CBBlocks.MINING_CHARGE_WARHEAD, CBBlocks.GUIDANCE_MODULE, CBBlocks.FIN_SECTION, CBBlocks.STAGE_SEPARATOR,
+				CBBlocks.UMBILICAL_MAST, CBBlocks.LAUNCH_RAIL)
 			.addStoryBoard("launch_site", CBPonderScenes::assembly, ROCKETRY);
-		h.forComponents(CBBlocks.LAUNCH_CONTROLLER, CBBlocks.LAUNCH_CLAMP, CBBlocks.WARNING_SIREN)
+		h.forComponents(CBBlocks.LAUNCH_CONTROLLER, CBBlocks.LAUNCH_CLAMP, CBBlocks.WARNING_SIREN, CBBlocks.BLAST_DEFLECTOR)
 			.addStoryBoard("launch_site", CBPonderScenes::launch, ROCKETRY);
 		h.forComponents(CBBlocks.TARGETING_COMPUTER, CBItems.TARGET_DESIGNATOR, CBBlocks.TELEMETRY_RECEIVER,
 				CBBlocks.RADAR_DISH)

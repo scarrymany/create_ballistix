@@ -1,0 +1,87 @@
+# Gameplay guide
+
+From ore to impact. Every number here is a default of the server config (`create_ballistix-server.toml`) and
+can be changed without a rebuild. Exact recipes are in [RECIPES.md](RECIPES.md); the in-game Ponder scenes
+(hold W over an item) show the same steps.
+
+## 1. Materials
+- **Wolframite** ore (stone and deepslate, with a bonus vein in mountains) gives Raw Wolframite. Tungsten melts
+  too hot for a furnace: use a **Blast Furnace**, or crush the ore and wash the crushed wolframite with a fan
+  through water for nuggets.
+- **Nitre** ore (also in badlands) gives Nitre, the oxidiser for both fuels.
+- **Bauxite** is a stone layer. Mix three bauxite with copper and a zinc nugget in a heated Basin for
+  **Duralumin**, then press it into sheets. Bauxite also cuts into decorative blocks on a Stonecutter.
+- **Duralumin Casing** and **Tungsten Casing** are made like Create casings: use the ingot on Andesite Casing.
+
+## 2. Fuels
+- **Rocket Fuel**: nitre, blaze powder and water in a superheated Basin. Liquid engines burn 20 mB per tick.
+- **Propellant Slurry**: nitre, coal, slime and lava in a heated Basin. It goes into solid motors.
+
+## 3. Machines
+- **Nozzle Lathe**: shaft at the back, at least 64 RPM; faster spins finish sooner. It turns a Nozzle Blank into
+  a Rocket Nozzle, and a nozzle plus two duralumin sheets into an empty Solid Rocket Motor.
+- **Propellant Caster**: sits over a Depot or Belt like a Spout and needs rotation. Pipe slurry in from any side;
+  each empty motor below takes 1000 mB and comes out *uncured*.
+- **Curing Chamber**: two blocks tall, on a heated Blaze Burner. Holds four items; a motor cures in 60 s heated,
+  20 s superheated. Insert with funnels or chutes, extract from below.
+
+## 4. Building a rocket
+Place nine **Launch Pads** in a 3x3 square; they join into one pad. Build the rocket upward from the center
+block, bottom to top:
+
+```
+Nose Cone            (optional, less drag)
+Guidance Module      (optional, steers onto the target)
+Warhead              (exactly one)
+Fin Section(s)       (optional, keep an unguided rocket stable)
+-- top stage --      engines/motors at the bottom, tanks above
+Stage Separator      (optional, up to 3 stages)
+-- lower stage --    Liquid Rocket Engine + Liquid Fuel Tanks, or Solid Rocket Motors
+```
+A rocket is 3 to 24 blocks tall. Each stage needs an engine or a motor. Without fins a rocket starts to tumble
+after about 40 blocks of flight; with guidance it corrects instead.
+
+Around the pad:
+- **Umbilical Mast** next to the tanks pumps Rocket Fuel into the whole tank column (250 mB per tick).
+- **Launch Clamps** hold the rocket until the engines reach full thrust.
+- **Launch Rails** keep it straight for the first blocks (2 blocks of climb per rail).
+- **Blast Deflector** up to three blocks under the pad: without one the exhaust sets fire to things around the
+  pad; with one the ignition smoke is thrown out the way it faces.
+- **Silo Hatch**: leaves over a silo, opened by turning their hinge shafts. A closed hatch blocks the launch.
+
+## 5. Aiming and launching
+- **Launch Controller**: within six blocks of the pad. Its screen and goggle tooltip list every check: fuel,
+  cured motors, segment order, thrust to weight (at least 1.15), range (up to 4000 blocks) and target.
+- **Targeting Computer**: next to or linked with the controller. Eight target slots; the redstone level it
+  receives (0 to 7) picks the active one.
+- **Target Designator**: right-click a block up to 512 blocks away to mark it, then use it on the computer to
+  store the mark.
+- **Warning Siren**: next to or linked with the controller, sounds during the countdown.
+- Start the countdown (10 s by default) with the Launch button or a redstone pulse. At zero the clamps let go and
+  the rocket flies the computed ballistic path. Press **N** to follow it with the camera.
+
+Linking: use a Targeting Computer, Telemetry Receiver or Warning Siren item on the controller first, then place
+it anywhere nearby.
+
+## 6. Watching the flight
+- **Telemetry Receiver**: altitude, speed, fuel and time to impact of the last launch. Read it with Goggles or
+  put it on a Display Board with a Display Link (sources: Flight Telemetry, Launch Status, Radar Contacts).
+- **Radar Dish**: on a shaft from below, at least 32 RPM. Range grows with speed (up to 512 blocks). It sends a
+  redstone signal that grows as a rocket gets closer.
+
+## 7. Warheads
+| warhead | effect |
+|---|---|
+| HE | the standard blast (power 6) |
+| Incendiary | small crater, lots of fire |
+| Cluster | a blast, then 14 bomblets scattered along the flight path |
+| Bunker Buster | bores through up to 14 solid blocks before going off; tungsten stops it |
+| Mining Charge | every broken block drops as an item; no damage to entities |
+
+Explosions spread over several ticks with a per-tick block budget, send a shockwave outward at about 17
+blocks per tick (people behind cover take less), and shatter glass and leaves further out. Protection mods can
+veto blocks through the usual explosion events. `/gamerule ballistixBlockDamage false` or the server config
+switch `breakBlocks` keeps blocks intact.
+
+## 8. ComputerCraft
+See [CC_API.md](CC_API.md).

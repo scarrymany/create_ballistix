@@ -52,7 +52,8 @@ public class ControllerPeripheral implements IPeripheral {
 		info.put("height", s.height());
 		info.put("stages", s.stages());
 		info.put("fuel", s.fuelMb());
-		info.put("warhead", s.warhead());
+		if (s.warhead() != null)
+			info.put("warhead", s.warhead().id());
 		info.put("guided", s.guided());
 		Map<Integer, String> errors = new HashMap<>();
 		int i = 1;

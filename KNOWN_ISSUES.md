@@ -1,9 +1,14 @@
 # Known issues
 
-- **Not compiled yet.** The authoring environment could not reach the Minecraft/NeoForge/Create mavens.
-  The first `./gradlew runData build` on a normal PC is the real compile; expect a small number of
-  signature fixes. Hotspots are listed in `BUILD_NOTES.md`.
-- **Create artifact build number.** `create_version=6.0.10-+` resolves the newest 6.0.10 build; pin it in
-  `gradle.properties` after the first resolve.
-- **EMI and Jade versions** in `gradle.properties` were not verified; adjust to whatever the mavens list.
-- **GameTests and client run not executed.** They need the compiled jar.
+- **Not compiled yet.** The sandbox could not reach the Minecraft, NeoForge or Create mavens. The first
+  `./gradlew build` on a normal PC is the real compile; expect a few signature fixes. Hotspots are listed in
+  `BUILD_NOTES.md`.
+- **GameTests and the client were never run.** Seven GameTests are written; textures, models, renderers, Ponder
+  scenes and sounds have only been checked outside the game (preview renders, file checks).
+- **Create build number.** `create_version=6.0.10-+` resolves the newest 6.0.10 build; pin it after the first
+  resolve.
+- **EMI and Jade versions** in `gradle.properties` were not verified.
+- **Decorative blocks have no Ponder scene** (ores, storage blocks, cut bauxite, casings, glass, plating). They
+  need none to be understood, but the spec's wording could be read as wanting one per block.
+- **Balance is untested in play.** Thrust, burn times, blast power and ranges follow the spec and live in the
+  server config so they can be tuned without a rebuild.

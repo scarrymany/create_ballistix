@@ -29,7 +29,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeInput;
 
-/** JEI categories for lathing, casting and curing. EMI shows them too through its JEI plugin support. */
+/** JEI categories for lathing, casting and curing. EMI has its own plugin in compat/emi. */
 @JeiPlugin
 public class BallistixJEI implements IModPlugin {
 	private static final ResourceLocation ID = CreateBallistix.asResource("jei_plugin");

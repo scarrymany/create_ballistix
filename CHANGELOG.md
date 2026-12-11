@@ -1,0 +1,21 @@
+# Changelog
+
+## 1.0.0 (unreleased, not yet compiled)
+First version, for Minecraft 1.21.1, NeoForge 21.1.219 and Create 6.0.10.
+
+### Added
+- Wolframite, nitre and bauxite worldgen; tungsten and duralumin with ingots, nuggets, sheets and storage blocks.
+- Decorative cut bauxite, duralumin and tungsten casings, duralumin framed glass, launch plating.
+- Machines: Propellant Caster, Curing Chamber, Nozzle Lathe, with new recipe types (casting, curing, lathing).
+- Fluids: Rocket Fuel and Propellant Slurry.
+- Rocket segments: liquid engine, solid motor, fuel tank, stage separator, fins, five warheads, guidance module,
+  nose cone. Rockets are built block by block on a 3x3 Launch Pad and may have up to three stages.
+- Launch site: launch rail, umbilical mast, launch clamp, launch controller, targeting computer with eight target
+  slots, target designator, blast deflector, silo hatch, radar dish, telemetry receiver, warning siren.
+- Ballistic flight with drag, staging, guidance and a firing solution; shockwave explosions that respect
+  protection mods and the `ballistixBlockDamage` game rule.
+- Goggle tooltips, Ponder scenes, JEI and EMI categories, Jade tooltips, Display Link sources, CC: Tweaked
+  peripherals.
+- English, Russian and Ukrainian.
+- JUnit tests for the flight model and solver; GameTests for rocket validation, fuel, controller pairing and
+  explosion protection.
