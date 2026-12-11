@@ -1,0 +1,166 @@
+package com.scarrymany.createballistix.client;
+
+import org.lwjgl.glfw.GLFW;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import com.scarrymany.createballistix.CreateBallistix;
+import com.scarrymany.createballistix.client.fx.ClientFx;
+import com.scarrymany.createballistix.client.particle.CBParticle;
+import com.scarrymany.createballistix.client.particle.CBParticle.Style;
+import com.scarrymany.createballistix.compat.ponder.CBPonderPlugin;
+import com.scarrymany.createballistix.config.CBConfigs;
+import com.scarrymany.createballistix.content.equipment.TargetDesignatorItem;
+import com.scarrymany.createballistix.content.flight.RocketEntity;
+import com.scarrymany.createballistix.registry.CBItems;
+import com.scarrymany.createballistix.registry.CBParticles;
+import com.scarrymany.createballistix.registry.CBPartialModels;
+
+import net.createmod.ponder.foundation.PonderIndex;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.ComputeFovModifierEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.common.NeoForge;
+
+@Mod(value = CreateBallistix.MOD_ID, dist = Dist.CLIENT)
+public class CreateBallistixClient {
+	public static final KeyMapping ROCKET_CAM = new KeyMapping("key.create_ballistix.rocket_cam",
+		InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_N, "key.categories.create_ballistix");
+
+	private static final ResourceLocation SCOPE = CreateBallistix.asResource("textures/misc/designator_scope.png");
+
+	public CreateBallistixClient(IEventBus modBus, ModContainer container) {
+		CBPartialModels.init();
+		modBus.addListener(CreateBallistixClient::setup);
+		modBus.addListener(CreateBallistixClient::particles);
+		modBus.addListener(CreateBallistixClient::keys);
+		modBus.addListener(CreateBallistixClient::guiLayers);
+		NeoForge.EVENT_BUS.addListener(CreateBallistixClient::clientTick);
+		NeoForge.EVENT_BUS.addListener(CreateBallistixClient::fov);
+		NeoForge.EVENT_BUS.addListener(CreateBallistixClient::cameraAngles);
+	}
+
+	private static void setup(FMLClientSetupEvent event) {
+		PonderIndex.addPlugin(new CBPonderPlugin());
+	}
+
+	private static void particles(RegisterParticleProvidersEvent event) {
+		event.registerSpriteSet(CBParticles.PLUME_FIRE.get(), s -> new CBParticle.Provider(s, Style.fire(8, 0.9f)));
+		event.registerSpriteSet(CBParticles.PLUME_SMOKE.get(), s -> new CBParticle.Provider(s, Style.smoke(600, 1.6f, 1.004f)));
+		event.registerSpriteSet(CBParticles.SHOCK_DIAMOND.get(),
+			s -> new CBParticle.Provider(s, new Style(2, 3, 0.35f, 0.45f, 1, 0, 1, true, true, false)));
+		event.registerSpriteSet(CBParticles.IGNITION_SMOKE.get(), s -> new CBParticle.Provider(s, Style.smoke(160, 2.2f, 1.01f)));
+		event.registerSpriteSet(CBParticles.SPARK.get(),
+			s -> new CBParticle.Provider(s, new Style(10, 25, 0.06f, 0.12f, 0.97f, 0.04f, 0.96f, true, false, false)));
+		event.registerSpriteSet(CBParticles.FIREBALL.get(), s -> new CBParticle.Provider(s, Style.fire(30, 2.4f)));
+		event.registerSpriteSet(CBParticles.MUSHROOM_SMOKE.get(), s -> new CBParticle.Provider(s, Style.smoke(400, 3.0f, 1.006f)));
+		event.registerSpriteSet(CBParticles.DUST_CLOUD.get(),
+			s -> new CBParticle.Provider(s, new Style(60, 120, 1.5f, 2.5f, 1.01f, 0, 0.92f, false, true, false)));
+		event.registerSpriteSet(CBParticles.EMBER.get(),
+			s -> new CBParticle.Provider(s, new Style(40, 90, 0.08f, 0.16f, 0.99f, 0.02f, 0.97f, true, false, false)));
+		event.registerSpriteSet(CBParticles.CURING_GLOW.get(),
+			s -> new CBParticle.Provider(s, new Style(20, 40, 0.1f, 0.18f, 0.98f, -0.005f, 0.95f, true, true, false)));
+	}
+
+	private static void keys(RegisterKeyMappingsEvent event) {
+		event.register(ROCKET_CAM);
+	}
+
+	private static void guiLayers(RegisterGuiLayersEvent event) {
+		event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS, CreateBallistix.asResource("designator"),
+			(g, delta) -> renderDesignator(g));
+		event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS, CreateBallistix.asResource("flash"),
+			(g, delta) -> {
+				float a = ClientFx.flash(delta.getGameTimeDeltaPartialTick(false));
+				if (a > 0.01f)
+					g.fill(0, 0, g.guiWidth(), g.guiHeight(), ((int) (Mth.clamp(a, 0, 1) * 230) << 24) | 0xFFF4E0);
+			});
+	}
+
+	private static boolean usingDesignator(LocalPlayer player) {
+		return player != null && player.isUsingItem() && CBItems.TARGET_DESIGNATOR.isIn(player.getUseItem());
+	}
+
+	private static void renderDesignator(GuiGraphics g) {
+		Minecraft mc = Minecraft.getInstance();
+		if (!usingDesignator(mc.player) || !mc.options.getCameraType().isFirstPerson())
+			return;
+		int w = g.guiWidth(), h = g.guiHeight();
+		int size = Math.min(w, h);
+		int x = (w - size) / 2, y = (h - size) / 2;
+		g.blit(SCOPE, x, y, -90, 0, 0, size, size, size, size);
+		g.fill(0, 0, w, y, 0xFF000000);
+		g.fill(0, y + size, w, h, 0xFF000000);
+		g.fill(0, y, x, y + size, 0xFF000000);
+		g.fill(x + size, y, w, y + size, 0xFF000000);
+		BlockPos hit = TargetDesignatorItem.raycast(mc.level, mc.player.getEyePosition(), mc.player.getLookAngle(), 2048);
+		Component text = hit == null
+			? CreateBallistix.lang().translate("designator.hud.no_hit").component()
+			: CreateBallistix.lang().translate("designator.hud.range",
+				(int) Math.round(Math.sqrt(hit.distToCenterSqr(mc.player.position()))), hit.getX(), hit.getY(), hit.getZ())
+				.component();
+		g.drawCenteredString(mc.font, text, w / 2, h / 2 + 24, hit == null ? 0xFFFF6060 : 0xFFFF4040);
+	}
+
+	private static void fov(ComputeFovModifierEvent event) {
+		if (event.getPlayer() instanceof LocalPlayer player && usingDesignator(player))
+			event.setNewFovModifier(0.12f);
+	}
+
+	private static void cameraAngles(ViewportEvent.ComputeCameraAngles event) {
+		float shake = ClientFx.shake();
+		if (shake <= 0)
+			return;
+		Minecraft mc = Minecraft.getInstance();
+		float t = (mc.level == null ? 0 : mc.level.getGameTime()) + (float) event.getPartialTick();
+		event.setPitch(event.getPitch() + Mth.sin(t * 1.7f) * shake);
+		event.setYaw(event.getYaw() + Mth.cos(t * 2.3f) * shake * 0.7f);
+		event.setRoll(event.getRoll() + Mth.sin(t * 3.1f) * shake * 0.5f);
+	}
+
+	private static void clientTick(ClientTickEvent.Post event) {
+		ClientFx.tick();
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player == null || mc.level == null)
+			return;
+		Entity camera = mc.getCameraEntity();
+		if (camera instanceof RocketEntity rocket && rocket.isRemoved())
+			mc.setCameraEntity(mc.player);
+		while (ROCKET_CAM.consumeClick()) {
+			if (camera instanceof RocketEntity) {
+				mc.setCameraEntity(mc.player);
+				continue;
+			}
+			if (!CBConfigs.client().rocketCam.get())
+				continue;
+			RocketEntity nearest = null;
+			double best = Double.MAX_VALUE;
+			for (Entity e : mc.level.entitiesForRendering())
+				if (e instanceof RocketEntity r && r.distanceToSqr(mc.player) < best) {
+					best = r.distanceToSqr(mc.player);
+					nearest = r;
+				}
+			if (nearest != null)
+				mc.setCameraEntity(nearest);
+			else
+				mc.player.displayClientMessage(CreateBallistix.lang().translate("rocket_cam.none").component(), true);
+		}
+	}
+}

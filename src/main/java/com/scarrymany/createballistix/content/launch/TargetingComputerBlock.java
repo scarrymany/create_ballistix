@@ -62,7 +62,7 @@ public class TargetingComputerBlock extends HorizontalDirectionalBlock implement
 	protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
 											  InteractionHand hand, BlockHitResult hit) {
 		if (CBItems.TARGET_DESIGNATOR.isIn(stack))
-			return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION; // handled by the designator's useOn
+			return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION; // handled by the designator's useOn
 		return super.useItemOn(stack, state, level, pos, player, hand, hit);
 	}
 

@@ -28,6 +28,8 @@ import com.scarrymany.createballistix.content.rocket.SolidRocketMotorBlock;
 import com.scarrymany.createballistix.content.rocket.WarheadBlock;
 import com.scarrymany.createballistix.content.rocket.WarheadType;
 import com.scarrymany.createballistix.util.CBShapes;
+import com.simibubi.create.api.behaviour.display.DisplaySource;
+import com.scarrymany.createballistix.content.launch.ControllerLinkItem;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.decoration.encasing.CasingBlock;
 import com.simibubi.create.content.decoration.encasing.EncasedCTBehaviour;
@@ -296,6 +298,7 @@ public final class CBBlocks {
 		.block("launch_controller", LaunchControllerBlock::new)
 		.initialProperties(SharedProperties::softMetal)
 		.properties(p -> p.mapColor(MapColor.TERRACOTTA_YELLOW).noOcclusion())
+		.transform(DisplaySource.displaySource(CBDisplaySources.LAUNCH_STATUS))
 		.transform(pickaxeOnly())
 		.simpleItem()
 		.register();
@@ -305,7 +308,8 @@ public final class CBBlocks {
 		.initialProperties(SharedProperties::softMetal)
 		.properties(p -> p.mapColor(MapColor.TERRACOTTA_YELLOW).noOcclusion())
 		.transform(pickaxeOnly())
-		.simpleItem()
+		.item((b, p) -> new ControllerLinkItem(b, p, "targeting_computer", 16, true))
+		.build()
 		.register();
 
 	public static final BlockEntry<BlastDeflectorBlock> BLAST_DEFLECTOR = REGISTRATE
@@ -326,6 +330,7 @@ public final class CBBlocks {
 	public static final BlockEntry<RadarDishBlock> RADAR_DISH = REGISTRATE.block("radar_dish", RadarDishBlock::new)
 		.initialProperties(SharedProperties::softMetal)
 		.properties(p -> p.mapColor(MapColor.COLOR_LIGHT_GRAY).noOcclusion())
+		.transform(DisplaySource.displaySource(CBDisplaySources.RADAR_CONTACTS))
 		.transform(pickaxeOnly())
 		.simpleItem()
 		.register();
@@ -334,8 +339,10 @@ public final class CBBlocks {
 		.block("telemetry_receiver", TelemetryReceiverBlock::new)
 		.initialProperties(SharedProperties::softMetal)
 		.properties(p -> p.mapColor(MapColor.COLOR_LIGHT_GRAY).noOcclusion().lightLevel(s -> 3))
+		.transform(DisplaySource.displaySource(CBDisplaySources.TELEMETRY))
 		.transform(pickaxeOnly())
-		.simpleItem()
+		.item((b, p) -> new ControllerLinkItem(b, p, "telemetry_receiver", 64, true))
+		.build()
 		.register();
 
 	public static final BlockEntry<LaunchClampBlock> LAUNCH_CLAMP = REGISTRATE.block("launch_clamp", LaunchClampBlock::new)
@@ -349,7 +356,8 @@ public final class CBBlocks {
 		.initialProperties(SharedProperties::softMetal)
 		.properties(p -> p.mapColor(MapColor.COLOR_RED).noOcclusion().lightLevel(s -> s.getValue(WarningSirenBlock.POWERED) ? 7 : 0))
 		.transform(pickaxeOnly())
-		.simpleItem()
+		.item((b, p) -> new ControllerLinkItem(b, p, "warning_siren", 64, true))
+		.build()
 		.register();
 
 	// ---------------------------------------------------------------- helpers
