@@ -73,8 +73,11 @@ public class CraterJob implements ExplosionJob {
 				&& !state.hasBlockEntity() && !state.getCollisionShape(level, pos).isEmpty()) {
 				FallingBlockEntity falling = FallingBlockEntity.fall(level, pos, state);
 				Vec3 out = Vec3.atCenterOf(pos).subtract(center).normalize();
-				falling.setDeltaMovement(out.x * 0.6 + random.nextGaussian() * 0.1, 0.6 + random.nextDouble() * 0.6,
-					out.z * 0.6 + random.nextGaussian() * 0.1);
+				// bigger warheads throw their debris further; blocks near the centre fly highest
+				double near = 1 - Math.min(1, Vec3.atCenterOf(pos).distanceTo(center) / Math.max(1, radius));
+				double push = 0.35 + radius * 0.06;
+				falling.setDeltaMovement(out.x * push + random.nextGaussian() * 0.1,
+					0.45 + radius * 0.05 + near * 0.4 + random.nextDouble() * 0.5, out.z * push + random.nextGaussian() * 0.1);
 				falling.dropItem = false;
 				debris++;
 				continue;

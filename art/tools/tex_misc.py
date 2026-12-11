@@ -58,13 +58,9 @@ def puff(r, cols, alpha=255, seed=0, frame=0, frames=4):
 
 def particles():
     g, p, nit, t = R.glow, R.prop, R.nit, R.tun
+    # smoke, dust and the fireball use vanilla's soft sprites, tinted (tools/res_misc.py VANILLA_SPRITES)
     sets = {
-        "plume_smoke": [nit[5], nit[3], nit[1]],
-        "ignition_smoke": [nit[6], nit[4], nit[2]],
-        "mushroom_smoke": [p[2], p[1], t[3]],
-        "dust_cloud": [R.baux[7], R.baux[5], R.baux[3]],
         "plume_fire": [g[6], g[5], g[3]],
-        "fireball": [g[6], g[4], g[2]],
     }
     for name, cols in sets.items():
         for f in range(4):

@@ -70,6 +70,8 @@ and EMI 1.1.22, but not compiled. In rough order of risk:
 4. **CC: Tweaked** peripherals in `compat/cc` (`dan200.computercraft.api`).
 5. **Jade** plugin in `compat/jade` (`snownee.jade.api`).
 6. **Generic inference** around `CBRecipeTypes#getType()`; add explicit type witnesses if javac complains.
+7. **Client effects**: `ParticleEngine#createParticle`, `Particle#setParticleSpeed`/`scale`/`setLifetime` in
+   `ClientFx#blockSpray`, and the `SimpleSoundInstance` constructors in `ClientFx`.
 
 Fix forward and keep the behaviour. If a fix needs a gameplay change, record it in DECISIONS.md.
 
@@ -78,6 +80,29 @@ Fix forward and keep the behaviour. If a fix needs a gameplay change, record it 
 - The 7 GameTests (written, not run).
 - Dedicated server start (check that no client class is touched from common code).
 - Balance: the numbers follow the spec and the server config, and were only checked in the pure-Java model.
+
+## 5a. Effects to tune in game
+Launch, flight and impact effects were written and the sounds checked by spectrogram, but nothing was seen or heard
+in game. Tune these first, in this order (numbers are in the files named):
+1. **Smoke sprites and tints** (`CreateBallistixClient#particles`): smoke, dust and the fireball reuse vanilla's
+   `big_smoke` and `explosion` sprites with a tint. Check the colours against grass, sand and stone, and the sizes
+   and growth (`Style`) of `plume_smoke`, `ignition_smoke`, `column_smoke` and `shock_dust`.
+2. **Trail density** (`RocketFx.TRAIL_STEP`, 0.7 blocks): one unbroken line is the goal. Raise the step if frame
+   rate drops on long flights; `maxEffectParticles` in the client config is the hard cap.
+3. **Pad cloud** (`RocketFx#padBlast`, `ClientFx.padCloud(.., 180)`): how thick the cloud is while the clamps hold
+   and how long it keeps rolling after liftoff.
+4. **Engine sound crossfade** (`RocketSound#tick`): near roar fades out over `engineSoundRange`, far rumble fades in
+   from 24 to 120 blocks. Listen at 30, 150 and 400 blocks. Doppler is clamped to 0.75..1.3.
+5. **Blast sound layers** (`ClientFx#explosion`, the `band(..)` calls): crack under ~160 blocks, full blast under
+   ~240, dull boom from 60 to 768, distant roll beyond 180. Check the hand-off at 150 and 350 blocks, and that at
+   700 blocks the roll arrives about 2 seconds after the flash.
+6. **Shake** (`ClientFx#explosion` `shakeAmount`, `RocketFx` 96-block pad rumble) and **flash** (`flash` decay in
+   `ClientFx#tick`). Both scale with the client config.
+7. **Block spray** (`ClientFx#blockSpray`): count, speed and chunk size of the ground pieces thrown up.
+8. **Debris arcs** (`CraterJob`): falling blocks are now thrown harder for larger warheads; check they land around
+   the crater and not far outside it.
+9. **Lingering column and fire** (`ClientFx` `Emitter`): how long the smoke stands (400 ticks plus 40 per power)
+   and how many fire patches burn (3, or 8 for incendiary).
 
 ## 6. After it builds
 - Pin `create_version` and the EMI/Jade versions in `gradle.properties`.

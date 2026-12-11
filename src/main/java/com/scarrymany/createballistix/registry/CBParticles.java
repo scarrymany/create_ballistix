@@ -22,7 +22,11 @@ public class CBParticles {
 		MUSHROOM_SMOKE = simple("mushroom_smoke"),
 		DUST_CLOUD = simple("dust_cloud"),
 		EMBER = simple("ember"),
-		CURING_GLOW = simple("curing_glow");
+		CURING_GLOW = simple("curing_glow"),
+		IGNITION_FLASH = simple("ignition_flash"),
+		SHOCK_DUST = simple("shock_dust"),
+		COLUMN_SMOKE = simple("column_smoke"),
+		GROUND_FIRE = simple("ground_fire");
 
 	private static DeferredHolder<ParticleType<?>, SimpleParticleType> simple(String name) {
 		// alwaysShow = true: plumes and blasts must be visible from far away

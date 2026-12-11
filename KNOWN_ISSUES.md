@@ -17,3 +17,7 @@
   the rocket sits a little off in game.
 - **Create textures are referenced, not shipped.** If a future Create version renames `axis`, `andesite_casing`
   or `industrial_iron_block`, those parts show the missing texture until the names are updated.
+- **Effects are tuned blind.** Particle colours and sizes, sound layer distances, shake and flash were set without
+  a client; `BUILD_NOTES.md` section 5a lists what to check first.
+- **The engine loop does not switch** from the solid motor sound to the liquid engine sound when a later stage
+  lights; it keeps the sound of the stage that was burning when the rocket came into view.

@@ -112,6 +112,11 @@ Every default picked while building without the author online. Newest at the bot
   the stack (block states and tank contents) into a Packed Rocket; using it on a pad centre stands it up again.
   It has no recipe. Its item renderer draws the real segment models; its display transforms lay it along the
   arm like a launcher tube. `tools/preview_held.py` follows Minecraft's transform chain to check every view.
+- **D-40 Effects follow the speed of sound.** Light is instant, sound and ground shake travel at 17 blocks per
+  tick. Each sound is a set of layers (crack, body, boom, roll; near roar and far rumble for engines) faded by our
+  own distance curves and played without vanilla attenuation, so they carry hundreds of blocks but keep their
+  direction. Smoke, dust and the fireball reuse vanilla's `big_smoke` and `explosion` sprites by id, tinted per
+  particle type, because the soft vanilla sprites read better at a distance than our 8x8 puffs.
 
 ## Tests
 - **D-34 Physics tests are plain JUnit** with no Minecraft classes, so they run in any JVM. GameTests cover what

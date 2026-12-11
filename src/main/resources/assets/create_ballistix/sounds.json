@@ -65,6 +65,9 @@
       },
       {
         "name": "create_ballistix:explosion_near_2"
+      },
+      {
+        "name": "create_ballistix:explosion_near_3"
       }
     ]
   },
@@ -74,6 +77,44 @@
       {
         "name": "create_ballistix:explosion_far",
         "stream": true
+      },
+      {
+        "name": "create_ballistix:explosion_far_2",
+        "stream": true
+      }
+    ]
+  },
+  "explosion_distant": {
+    "subtitle": "create_ballistix.subtitle.explosion_distant",
+    "sounds": [
+      {
+        "name": "create_ballistix:explosion_distant",
+        "stream": true
+      }
+    ]
+  },
+  "explosion_crack": {
+    "subtitle": "create_ballistix.subtitle.explosion_crack",
+    "sounds": [
+      {
+        "name": "create_ballistix:explosion_crack"
+      }
+    ]
+  },
+  "engine_far": {
+    "subtitle": "create_ballistix.subtitle.engine_far",
+    "sounds": [
+      {
+        "name": "create_ballistix:engine_far",
+        "stream": true
+      }
+    ]
+  },
+  "fire_crackle": {
+    "subtitle": "create_ballistix.subtitle.fire_crackle",
+    "sounds": [
+      {
+        "name": "create_ballistix:fire_crackle"
       }
     ]
   },
@@ -90,6 +131,9 @@
     "sounds": [
       {
         "name": "create_ballistix:debris"
+      },
+      {
+        "name": "create_ballistix:debris_2"
       }
     ]
   },

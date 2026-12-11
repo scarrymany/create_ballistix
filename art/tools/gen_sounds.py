@@ -1,4 +1,4 @@
-"""Synthesises every Create: Ballistix sound (mono .ogg, procedurally, no samples).
+"""Synthesises every Create: Ballistix sound (mono .ogg, procedurally, no samples, nothing recorded or copied).
 
 Usage (repo root): python3 art/tools/gen_sounds.py   (needs numpy and ffmpeg with libvorbis)
 Writes src/main/resources/assets/create_ballistix/sounds/*.ogg. Deterministic: fixed seeds.
@@ -6,7 +6,7 @@ Writes src/main/resources/assets/create_ballistix/sounds/*.ogg. Deterministic: f
 import os, subprocess, tempfile, wave
 import numpy as np
 
-SR = 22050
+SR = 44100
 OUT = os.path.join(os.path.dirname(__file__), "..", "..", "src", "main", "resources", "assets", "create_ballistix",
                    "sounds")
 
@@ -78,6 +78,81 @@ def crackle(sec, rate, seed):
     idx = rng.integers(0, n, int(rate * sec))
     x[idx] = rng.uniform(-1, 1, len(idx))
     return lowpass(x, 3000) * 6
+
+
+# ----------------------------------------------------------------- spectral tools (zero-phase, FFT)
+
+def fft_filter(x, gain):
+    n = len(x)
+    size = 1 << int(np.ceil(np.log2(n * 2)))
+    f = np.fft.rfftfreq(size, 1 / SR)
+    return np.fft.irfft(np.fft.rfft(x, size) * gain(f), size)[:n]
+
+
+def lp_f(x, fc, order=2):
+    return fft_filter(x, lambda f: 1 / np.sqrt(1 + (f / fc) ** (2 * order)))
+
+
+def hp_f(x, fc, order=2):
+    return fft_filter(x, lambda f: 1 / np.sqrt(1 + (fc / np.maximum(f, 1e-3)) ** (2 * order)))
+
+
+def colored(sec, seed, slope):
+    """Noise with a 1/f^slope power spectrum: 1 pink, 2 brown."""
+    return norm(fft_filter(noise(sec, seed), lambda f: 1 / np.maximum(f, 20) ** (slope / 2)), 1)
+
+
+def convolve(x, ir):
+    n = len(x) + len(ir) - 1
+    size = 1 << int(np.ceil(np.log2(n)))
+    return np.fft.irfft(np.fft.rfft(x, size) * np.fft.rfft(ir, size), size)[:n]
+
+
+def outdoor(x, seed, tail=2.5, cutoff=1800, wet=0.5, echoes=((0.32, 0.35), (0.75, 0.22), (1.4, 0.12))):
+    """Open-air reverb: a diffuse low-passed tail plus a few late echoes off terrain, each duller than the last."""
+    n = int(SR * tail)
+    ir = lp_f(noise(tail, seed), cutoff) * expdecay(n, tail / 5)
+    ir[: int(SR * 0.04)] = 0
+    ir = ir / (np.sqrt(np.sum(ir ** 2)) or 1)
+    y = np.concatenate([x, np.zeros(n)])
+    r = convolve(x, ir)
+    y[: len(r)] += r * wet * 8
+    for delay, gain in echoes:
+        d = int(SR * delay)
+        e = lp_f(np.concatenate([np.zeros(d), x]), cutoff * 0.5 / (1 + delay))[: len(y)]
+        y[: len(e)] += e * gain
+    return y
+
+
+def softclip(x, drive=2.0):
+    return np.tanh(x * drive) / np.tanh(drive)
+
+
+def wobble(sec, seed, rate, depth):
+    """Slow random loudness change (turbulence), mean 1."""
+    m = lp_f(noise(sec, seed), rate, 2)
+    m = m / (np.max(np.abs(m)) or 1)
+    return 1 + depth * m
+
+
+def rocket_crackle(sec, rate, seed, bright=4500):
+    """Supersonic exhaust crackle: sparse, mostly positive steep pressure spikes with heavy-tailed sizes."""
+    rng = np.random.default_rng(seed)
+    n = int(SR * sec)
+    x = np.zeros(n)
+    k = int(rate * sec)
+    idx = rng.integers(0, n - 64, k)
+    amp = rng.pareto(2.2, k) + 0.2
+    pulse = np.concatenate([np.linspace(0, 1, 3), np.exp(-np.arange(40) / 6.0) * 1.0 - 0.25 * np.exp(-np.arange(40) / 14.0)])
+    for i, a in zip(idx, amp):
+        x[i:i + len(pulse)] += pulse * a
+    return lp_f(x - np.mean(x), bright, 1)
+
+
+def loud(x, rms=0.28, drive=1.0, peak=0.9):
+    """Brings a dense sound up to a set loudness and rounds off the spikes that stick out above it."""
+    r = np.sqrt(np.mean(x ** 2)) or 1
+    return norm(softclip(x / r * rms, drive), peak)
 
 
 # ----------------------------------------------------------------- sounds
@@ -270,11 +345,192 @@ def designator_mark():
     return norm(np.concatenate([a, b]), 0.5)
 
 
+# ----------------------------------------------------------------- launch, flight and impact, second pass
+# Each sound is built from what makes the real one recognisable: the crackle of a supersonic exhaust, the steep
+# front of a blast wave, the way distance strips the high end and stretches a boom into rolling thunder.
+
+def ignition():
+    """Igniter pop, the whoomph of the propellant catching, then the roar swelling to full thrust (4.5 s);
+    the engine loop takes over from there."""
+    sec = 4.5
+    n = int(SR * sec)
+    tt = t(sec)
+    pop = np.zeros(n)
+    m = int(SR * 0.05)
+    pop[:m] = hp_f(noise(0.05, 201), 800) * expdecay(m, 0.008)
+    w0 = int(SR * 0.18)
+    whoomph = np.zeros(n)
+    whoomph[w0:] = (lp_f(noise(sec - w0 / SR, 202), 160, 2) * 3
+                    + tone(55 * np.exp(-tt[: n - w0] / 0.5) + 32, sec - w0 / SR) * 0.8) * expdecay(n - w0, 0.45)
+    swell = np.clip((tt - 0.3) / 2.2, 0, 1) ** 1.6
+    roar = (colored(sec, 203, 1.4) * 0.8 + rocket_crackle(sec, 260, 204) * 0.35 * np.clip((tt - 1.0) / 2, 0, 1)
+            + lp_f(noise(sec, 205), 70, 2) * 2.5) * wobble(sec, 206, 6, 0.35)
+    x = pop * 0.9 + whoomph * 0.9 + roar * swell
+    x = outdoor(x, 207, tail=1.8, cutoff=2200, wet=0.25)
+    return norm(softclip(x / (np.max(np.abs(x)) or 1) * 1.4, 1.5) * env(len(x), 0.001, 0.4), 0.92)
+
+
+def engine_loop():
+    """Close to the engine: a broadband roar with the tearing crackle on top and a heavy low end (4 s loop)."""
+    sec = 4.4
+    roar = colored(sec, 211, 1.3) * 0.9
+    crack = rocket_crackle(sec, 340, 212) * 0.45
+    low = lp_f(noise(sec, 213), 65, 2) * 3.0
+    x = (roar + low) * wobble(sec, 214, 4, 0.3) + crack * wobble(sec, 215, 2, 0.5)
+    return loud(loopable(x, 0.4), 0.45, 1.6)
+
+
+def engine_far():
+    """The same engine a few hundred blocks away: only the rumble and the low part of the crackle get there,
+    rising and falling as the air moves (6 s loop)."""
+    sec = 6.5
+    rum = lp_f(colored(sec, 221, 1.8), 220, 2) * 2
+    crack = lp_f(rocket_crackle(sec, 220, 222), 500, 2) * 0.8
+    x = (rum + crack) * wobble(sec, 223, 0.7, 0.45)
+    return loud(loopable(x, 0.6), 0.4, 1.4, 0.85)
+
+
+def solid_motor_loop():
+    """A solid motor: harsher and denser crackle than the liquid engine, more hiss (4 s loop)."""
+    sec = 4.4
+    roar = colored(sec, 231, 1.1) * 0.8
+    crack = rocket_crackle(sec, 700, 232, 6000) * 0.55
+    low = lp_f(noise(sec, 233), 80, 2) * 2.2
+    hiss = hp_f(noise(sec, 234), 3000) * 0.12
+    x = (roar + low + hiss) * wobble(sec, 235, 5, 0.25) + crack
+    return loud(loopable(x, 0.4), 0.45, 1.8)
+
+
+def blast(sec, seed, cut0=9000, cut1=180, tau=0.7, sub=1.0, roll=0.4):
+    """The body of a detonation: a steep front, a noise burst whose top end falls away fast, a sub-bass thump that
+    sinks in pitch, and slow rolling turbulence in the tail."""
+    n = int(SR * sec)
+    tt = t(sec)
+    cutoff = cut1 + (cut0 - cut1) * np.exp(-tt / 0.12)
+    body = lowpass(lowpass(noise(sec, seed), cutoff), cutoff) * expdecay(n, tau) * 5
+    body *= wobble(sec, seed + 1, 7, roll)
+    thump = tone(70 * np.exp(-tt / 0.35) + 24, sec) * expdecay(n, tau * 1.1) * sub
+    rumble = lp_f(noise(sec, seed + 2), 90, 2) * expdecay(n, tau * 2) * 3 * sub
+    front = np.zeros(n)
+    k = int(SR * 0.006)
+    front[:k] = np.linspace(1, -0.6, k)          # the N-wave of the shock front
+    return body + thump + rumble + front * 2.5
+
+
+def explosion_crack():
+    """The first instant of a close blast: a whip-like supersonic crack, heard only near the blast (0.7 s)."""
+    sec = 0.7
+    n = int(SR * sec)
+    x = np.zeros(n)
+    k = int(SR * 0.004)
+    x[:k] = np.linspace(1, -1, k)
+    x += hp_f(noise(sec, 241), 1500) * expdecay(n, 0.025) * 0.9
+    x = outdoor(x, 242, tail=0.6, cutoff=5000, wet=0.2, echoes=((0.09, 0.3),))
+    return norm(x, 0.95)
+
+
+def near(seed):
+    sec = 4.5
+    n = int(SR * sec)
+    x = blast(sec, seed, tau=0.65 + (seed % 3) * 0.08)
+    debris_tail = rocket_crackle(sec, 50, seed + 5, 3000) * np.clip((t(sec) - 0.25) / 0.3, 0, 1) * expdecay(n, 1.2) * 0.6
+    x = outdoor(x + debris_tail, seed + 6, tail=3.0, cutoff=2000, wet=0.45)
+    return norm(softclip(x / (np.max(np.abs(x)) or 1) * 1.6, 2.2), 0.95)
+
+
+def explosion_near():
+    return near(251)
+
+
+def explosion_near_2():
+    return near(262)
+
+
+def explosion_near_3():
+    return near(273)
+
+
+def far(seed):
+    """Past ~96 blocks: no crack, a softened onset, the low end and a long roll of echoes (7 s)."""
+    sec = 7.0
+    n = int(SR * sec)
+    x = blast(sec, seed, cut0=900, cut1=110, tau=1.1, sub=1.3, roll=0.6)
+    x = lp_f(x, 350, 2) * env(n, 0.03, 1.5)
+    x = outdoor(x, seed + 3, tail=4.5, cutoff=400, wet=0.7,
+                echoes=((0.6, 0.45), (1.3, 0.35), (2.2, 0.25), (3.4, 0.15)))
+    return norm(x, 0.9)
+
+
+def explosion_far():
+    return far(281)
+
+
+def explosion_far_2():
+    return far(292)
+
+
+def explosion_distant():
+    """Very far: a dull thud and rolling thunder, barely above the wind (9 s)."""
+    sec = 9.0
+    n = int(SR * sec)
+    x = lp_f(blast(sec, 301, cut0=300, cut1=60, tau=1.8, sub=1.5, roll=0.8), 150, 3) * env(n, 0.12, 3.0)
+    x = outdoor(x, 302, tail=5.0, cutoff=200, wet=0.9,
+                echoes=((1.1, 0.5), (2.4, 0.4), (3.9, 0.3), (5.5, 0.2)))
+    return norm(x, 0.85)
+
+
+def shockwave():
+    """The blast wave passing: a pressure thump, then the rush of air pulled back behind it (2 s)."""
+    sec = 2.0
+    n = int(SR * sec)
+    thump = blast(sec, 311, cut0=1500, cut1=70, tau=0.2, roll=0.2)
+    rush = lp_f(noise(sec, 312), 1200) * np.clip((t(sec) - 0.15) / 0.3, 0, 1) * expdecay(n, 0.6) * 0.8
+    return norm(thump + rush * wobble(sec, 313, 10, 0.5))
+
+
+def rubble(seed, sec=2.2, hits=40):
+    """Rubble coming down: dull thuds of large pieces and a patter of small ones (2.2 s)."""
+    rng = np.random.default_rng(seed)
+    n = int(SR * sec)
+    x = np.zeros(n)
+    for _ in range(hits):
+        at = int(rng.beta(1.5, 3) * (sec - 0.3) * SR)
+        size = rng.pareto(2.5) + 0.3
+        ln = int(SR * (0.04 + 0.05 * min(size, 2)))
+        f = rng.uniform(90, 500) / (0.6 + size)
+        seg = (np.sin(2 * np.pi * f * np.arange(ln) / SR) * 0.6 + lp_f(rng.uniform(-1, 1, ln), 2500 / (0.5 + size)))
+        seg *= expdecay(ln, 0.01 + 0.012 * min(size, 2))
+        end = min(n, at + ln)
+        x[at:end] += seg[: end - at] * min(size, 2.5)
+    patter = rocket_crackle(sec, 120, seed + 1, 3500) * np.clip(1 - t(sec) / sec, 0, 1) * 0.3
+    x = outdoor(x + patter, seed + 2, tail=0.8, cutoff=3000, wet=0.25)
+    return norm(x * env(len(x), 0.002, 0.3), 0.85)
+
+
+def debris():
+    return rubble(321)
+
+
+def debris_2():
+    return rubble(332, hits=55)
+
+
+def fire_crackle():
+    """A burning crater: soft roar of flame with pops of burning wood and stone (3 s, played over and over)."""
+    sec = 3.0
+    n = int(SR * sec)
+    flame = lp_f(colored(sec, 341, 1.2), 900, 2) * wobble(sec, 342, 3, 0.6) * 0.6
+    pops = rocket_crackle(sec, 25, 343, 5000) * 0.9
+    return loud((flame + pops) * env(n, 0.3, 0.6), 0.3, 1.3, 0.7)
+
+
 SOUNDS = {
     "countdown_beep": [countdown_beep], "countdown_final": [countdown_final], "ignition": [ignition],
     "engine_loop": [engine_loop], "solid_motor_loop": [solid_motor_loop], "staging": [staging],
-    "whistle": [whistle], "explosion_near": [explosion_near, explosion_near_2], "explosion_far": [explosion_far],
-    "shockwave": [shockwave], "debris": [debris], "siren": [siren], "caster_pour": [caster_pour],
+    "whistle": [whistle], "explosion_near": [explosion_near, explosion_near_2, explosion_near_3],
+    "explosion_far": [explosion_far, explosion_far_2], "explosion_distant": [explosion_distant],
+    "explosion_crack": [explosion_crack], "engine_far": [engine_far], "fire_crackle": [fire_crackle],
+    "shockwave": [shockwave], "debris": [debris, debris_2], "siren": [siren], "caster_pour": [caster_pour],
     "lathe_cut": [lathe_cut], "curing_hiss": [curing_hiss], "hatch_move": [hatch_move], "radar_ping": [radar_ping],
     "clamp_release": [clamp_release], "umbilical_detach": [umbilical_detach], "designator_mark": [designator_mark],
 }

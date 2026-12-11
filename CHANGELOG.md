@@ -18,5 +18,9 @@ First version, for Minecraft 1.21.1, NeoForge 21.1.219 and Create 6.0.10.
   peripherals.
 - Packed Rocket: pick a finished rocket up off its pad with a Wrench and stand it on another pad.
 - English, Russian and Ukrainian.
+- Launch, flight and impact effects: an ignition flash, a pad cloud that keeps rolling after liftoff, an unbroken
+  smoke trail, near and far engine sounds heard late by distance with Doppler, and blasts with a crack, a body, a
+  distant boom and roll by distance, a fast shock-dust ring, thrown ground chunks, a lingering smoke column and fire.
+- All sounds are synthesised by `art/tools/gen_sounds.py` (44.1 kHz).
 - JUnit tests for the flight model and solver; GameTests for rocket validation, fuel, controller pairing and
   explosion protection.

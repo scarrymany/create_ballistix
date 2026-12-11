@@ -77,21 +77,34 @@ public class CreateBallistixClient {
 	}
 
 	private static void particles(RegisterParticleProvidersEvent event) {
-		event.registerSpriteSet(CBParticles.PLUME_FIRE.get(), s -> new CBParticle.Provider(s, Style.fire(8, 0.9f)));
-		event.registerSpriteSet(CBParticles.PLUME_SMOKE.get(), s -> new CBParticle.Provider(s, Style.smoke(600, 1.6f, 1.004f)));
+		// smoke, dust and blast particles use the soft vanilla sprites by id, tinted here (tools/res_misc.py)
+		event.registerSpriteSet(CBParticles.PLUME_FIRE.get(), s -> new CBParticle.Provider(s, Style.fire(9, 1.0f), 0xFFF0C8));
+		event.registerSpriteSet(CBParticles.PLUME_SMOKE.get(),
+			s -> new CBParticle.Provider(s, Style.smoke(600, 1.7f, 1.005f), 0xDAD7D2));
 		event.registerSpriteSet(CBParticles.SHOCK_DIAMOND.get(),
 			s -> new CBParticle.Provider(s, new Style(2, 3, 0.35f, 0.45f, 1, 0, 1, true, true, false)));
-		event.registerSpriteSet(CBParticles.IGNITION_SMOKE.get(), s -> new CBParticle.Provider(s, Style.smoke(160, 2.2f, 1.01f)));
+		event.registerSpriteSet(CBParticles.IGNITION_SMOKE.get(),
+			s -> new CBParticle.Provider(s, new Style(120, 220, 2.2f, 3.2f, 1.012f, -0.003f, 0.93f, false, true, true), 0xD2CEC7));
 		event.registerSpriteSet(CBParticles.SPARK.get(),
 			s -> new CBParticle.Provider(s, new Style(10, 25, 0.06f, 0.12f, 0.97f, 0.04f, 0.96f, true, false, false)));
-		event.registerSpriteSet(CBParticles.FIREBALL.get(), s -> new CBParticle.Provider(s, Style.fire(30, 2.4f)));
-		event.registerSpriteSet(CBParticles.MUSHROOM_SMOKE.get(), s -> new CBParticle.Provider(s, Style.smoke(400, 3.0f, 1.006f)));
+		event.registerSpriteSet(CBParticles.FIREBALL.get(), s -> new CBParticle.Provider(s, Style.fire(26, 2.8f), 0xFFE6B0));
+		event.registerSpriteSet(CBParticles.MUSHROOM_SMOKE.get(),
+			s -> new CBParticle.Provider(s, Style.smoke(400, 3.0f, 1.006f), 0x55504A));
 		event.registerSpriteSet(CBParticles.DUST_CLOUD.get(),
-			s -> new CBParticle.Provider(s, new Style(60, 120, 1.5f, 2.5f, 1.01f, 0, 0.92f, false, true, false)));
+			s -> new CBParticle.Provider(s, new Style(80, 160, 1.6f, 2.6f, 1.01f, 0, 0.92f, false, true, false), 0xA8997E));
 		event.registerSpriteSet(CBParticles.EMBER.get(),
 			s -> new CBParticle.Provider(s, new Style(40, 90, 0.08f, 0.16f, 0.99f, 0.02f, 0.97f, true, false, false)));
 		event.registerSpriteSet(CBParticles.CURING_GLOW.get(),
 			s -> new CBParticle.Provider(s, new Style(20, 40, 0.1f, 0.18f, 0.98f, -0.005f, 0.95f, true, true, false)));
+		event.registerSpriteSet(CBParticles.IGNITION_FLASH.get(),
+			s -> new CBParticle.Provider(s, new Style(3, 5, 5f, 8f, 1.15f, 0, 1, true, true, false), 0xFFF2D8));
+		// the fast ring of the shock front: high drag, so it shoots out and stops
+		event.registerSpriteSet(CBParticles.SHOCK_DUST.get(),
+			s -> new CBParticle.Provider(s, new Style(30, 55, 1.8f, 2.8f, 1.03f, 0, 0.8f, false, true, false), 0xB8A88A));
+		event.registerSpriteSet(CBParticles.COLUMN_SMOKE.get(),
+			s -> new CBParticle.Provider(s, Style.smoke(500, 3.4f, 1.005f), 0x3E3A36));
+		event.registerSpriteSet(CBParticles.GROUND_FIRE.get(),
+			s -> new CBParticle.Provider(s, new Style(12, 24, 0.8f, 1.5f, 1.02f, -0.02f, 0.9f, true, true, false), 0xFFC060));
 	}
 
 	private static void itemExtensions(RegisterClientExtensionsEvent event) {
