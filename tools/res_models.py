@@ -551,3 +551,7 @@ def build():
     import res_rocket
     for path, m in res_rocket.all_models().items():
         put_model(path, m)
+    # third pass: launch-site blocks and machines rebuilt in Create's textures (tools/res_machines.py)
+    import res_machines
+    for path, m in res_machines.all_models().items():
+        put_model(path, m)

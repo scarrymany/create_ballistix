@@ -1,7 +1,8 @@
 """Geometry checks for every generated block/item model.
 
   grid      element corners off the 0.5 px grid
-  zfight    two faces on the same plane, facing the same way, overlapping (they flicker in game)
+  zfight    two faces on the same plane, facing the same way, overlapping (they flicker in game);
+            elements textured only with #overlay are left out (ore overlays)
   clip      a face of one element lying inside another element's volume while still visible (clipping seam)
   float     elements that touch nothing else in the model (parts that hang in the air)
   mirror    models listed in SYMMETRIC whose elements do not mirror across x=8 and z=8
@@ -76,7 +77,10 @@ def check(name, m):
             if abs(c * 2 - round(c * 2)) > EPS:
                 hits.append(f"grid: element {i} has {c}")
                 break
-    flat = [i for i, e in enumerate(els) if not e.get("rotation") or not e["rotation"].get("angle")]
+    # an overlay (ore spots over stone) is drawn on purpose over its base: cutout, same plane, depth test LEQUAL
+    overlay = lambda e: all(f.get("texture") == "#overlay" for f in e["faces"].values())
+    flat = [i for i, e in enumerate(els) if (not e.get("rotation") or not e["rotation"].get("angle"))
+            and not overlay(e)]
     for a, b in itertools.combinations(flat, 2):
         ea, eb = els[a], els[b]
         for (na, ax, s, c, ra) in faces(ea):

@@ -170,6 +170,62 @@ def warhead():
     return hull(0, 2, top=False) + stripe(2, 4) + hull(4, 16, bottom=False) + rivets(13)
 
 
+def seams(y0, y1):
+    """Dark door seams down the middle of each flat face (the cluster warhead's dispenser doors)."""
+    return [bx((7.5, y0, 8 - R - 0.5), (8.5, y1, 8 - R), "#dark", faces=("north", "east", "west", "up", "down")),
+            bx((7.5, y0, 8 + R), (8.5, y1, 8 + R + 0.5), "#dark", faces=("south", "east", "west", "up", "down")),
+            bx((8 - R - 0.5, y0, 7.5), (8 - R, y1, 8.5), "#dark", faces=("west", "north", "south", "up", "down")),
+            bx((8 + R, y0, 7.5), (8 + R + 0.5, y1, 8.5), "#dark", faces=("east", "north", "south", "up", "down"))]
+
+
+def banded(bands, rivet_rows=(13,)):
+    """Hull with proud rings: bands is a list of (y0, y1, texture); the hull is left out where each ring runs."""
+    els, y = [], 0
+    for (b0, b1, tex) in sorted(bands):
+        if b0 > y:
+            els += hull(y, b0, top=False, bottom=(y == 0))
+        els += stripe(b0, b1, tex)
+        y = b1
+    if y < 16:
+        els += hull(y, 16, bottom=False)
+    for r in rivet_rows:
+        els += rivets(r)
+    return els
+
+
+def bunker_buster():
+    # hardened casing: two heavy dark rings
+    return banded([(1, 4, "#dark"), (10, 12, "#dark")], (6, 14))
+
+
+def cluster():
+    # a blue band and dispenser doors that split open on the way down
+    return banded([(1, 3, "#blue")], (14,)) + seams(4, 13)
+
+
+def incendiary():
+    return banded([(1, 3, "#orange"), (5, 6, "#orange")])
+
+
+def mining_charge():
+    return banded([(1, 3, "#yellow"), (4, 5, "#dark")])
+
+
+def stage_separator():
+    # a short dark interstage ring with bolt rows either side
+    return banded([(6, 10, "#dark")], (3, 12))
+
+
+def solid_motor(band=None):
+    # a single dark bell and a short skirt under the casing; the band marks the grain (none when empty)
+    els = octo(0, 1.5, 4.5, "#dark") + octo(1.5, 3, 4, "#dark") + octo(3, 4.5, 5.5, "#dark")
+    if band:
+        els += hull(4.5, 9, top=False) + stripe(9, 11, band) + hull(11, 16, bottom=False)
+    else:
+        els += hull(4.5, 16)
+    return els + rivets(6) + rivets(14)
+
+
 def nose():
     # ogive: an octagon stepping in towards a point
     els = []
@@ -187,8 +243,19 @@ SEGMENTS = {
     "guidance_module": guidance,
     "he_warhead": warhead,
     "nose_cone": nose,
+    "bunker_buster_warhead": bunker_buster,
+    "cluster_warhead": cluster,
+    "incendiary_warhead": incendiary,
+    "mining_charge_warhead": mining_charge,
+    "stage_separator": stage_separator,
+    "solid_rocket_motor_empty": solid_motor,
+    "solid_rocket_motor_uncured": lambda: solid_motor("#brown"),
+    "solid_rocket_motor_cured": lambda: solid_motor("#dark"),
 }
-EXTRA = {}
+EXTRA = {"cluster_warhead": {"blue": "minecraft:block/blue_concrete"},
+         "incendiary_warhead": {"orange": "minecraft:block/orange_concrete"},
+         "mining_charge_warhead": {"yellow": "minecraft:block/yellow_concrete"},
+         "solid_rocket_motor_uncured": {"brown": "minecraft:block/brown_concrete"}}
 
 
 def segment_models():
