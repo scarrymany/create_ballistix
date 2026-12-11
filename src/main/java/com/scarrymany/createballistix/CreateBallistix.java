@@ -4,7 +4,6 @@ import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
 import com.scarrymany.createballistix.config.CBConfigs;
-import com.scarrymany.createballistix.data.CBDatagen;
 import com.scarrymany.createballistix.network.CBPackets;
 import com.scarrymany.createballistix.registry.CBBlockEntities;
 import com.scarrymany.createballistix.registry.CBBlocks;
@@ -31,7 +30,6 @@ import net.createmod.catnip.lang.LangBuilder;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
-import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -57,12 +55,12 @@ public class CreateBallistix {
 		CBSounds.register(modBus);
 		CBParticles.register(modBus);
 		CBDataComponents.register(modBus);
-		CBDisplaySources.register();
 		CBBlocks.register();
 		CBItems.register();
 		CBFluids.register();
 		CBBlockEntities.register();
 		CBEntities.register();
+		CBDisplaySources.register();
 		CBRecipeTypes.register(modBus);
 		CBGameRules.register();
 		CBConfigs.register(container);
@@ -70,8 +68,6 @@ public class CreateBallistix {
 		modBus.addListener(CreateBallistix::commonSetup);
 		modBus.addListener(CBPackets::register);
 		modBus.addListener(CBCapabilities::register);
-		modBus.addListener(EventPriority.HIGHEST, CBDatagen::gatherDataHighPriority);
-		modBus.addListener(EventPriority.LOWEST, CBDatagen::gatherData);
 		RocketChunkLoading.register(modBus);
 	}
 

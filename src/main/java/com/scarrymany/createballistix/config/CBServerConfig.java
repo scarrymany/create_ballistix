@@ -109,4 +109,15 @@ public class CBServerConfig {
 			.defineListAllowEmpty("protectedDimensions", List.of(), () -> "", o -> o instanceof String);
 		b.pop();
 	}
+
+	/** Flight model tunables from this config; everything not exposed keeps its default. */
+	public com.scarrymany.createballistix.physics.FlightConstants flightConstants() {
+		var d = com.scarrymany.createballistix.physics.FlightConstants.defaults();
+		double g = gravity.get();
+		return new com.scarrymany.createballistix.physics.FlightConstants(g, d.thrustAccel(), d.dragK(),
+			seaLevelDensity.get(), d.scaleHeight(), d.seaLevel(), spaceAltitude.get(), d.waterDensity(), maxSpeed.get(),
+			substeps.get(), liquidEngineThrust.get(), liquidEngineBurnMbPerTick.get(), solidMotorThrust.get(),
+			solidMotorBurnTicks.get(), d.solidPropellantMass(), d.fuelMassPerMb(), d.baseCd(), d.noseCdFactor(),
+			d.finCdAdd(), d.tumbleCdFactor(), Math.toRadians(maxTurnDegPerTick.get()), d.pitchKickRadPerTick());
+	}
 }
