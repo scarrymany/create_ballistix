@@ -1,6 +1,6 @@
 """Processing machine textures: propellant caster, curing chamber, nozzle lathe."""
 from px import *
-from tex_materials import casing_tile
+from tex_materials import duralumin_casing_tile, tungsten_casing_tile
 
 T = {}
 
@@ -10,11 +10,11 @@ def reg(name, img, mcmeta=None):
 
 
 def dur_casing():
-    return casing_tile(R.dur, 4, 6, 1)(NO_CT)
+    return duralumin_casing_tile()(NO_CT)
 
 
 def tun_casing():
-    return casing_tile(R.tun, 3, 5, 2)(NO_CT)
+    return tungsten_casing_tile()(NO_CT)
 
 
 def round_hole(img, cx, cy, r, rim, inner):
@@ -101,7 +101,7 @@ def curing():
 
 def lathe():
     t, d, b = R.tun, R.dur, R.brass
-    side = casing_tile(t, 3, 5, 4, horizontal=True)(NO_CT)
+    side = tungsten_casing_tile()(NO_CT)
     reg("block/nozzle_lathe_base", side)
     top = new(fill=t[3])
     for y in (3, 7, 11):  # T-slots of the bed
@@ -109,7 +109,7 @@ def lathe():
         hline(top, 1, 14, y + 1, t[5])
     frame(top, 0, 0, 15, 15, t[6], t[1])
     reg("block/nozzle_lathe_bed", top)
-    head = casing_tile(d, 4, 6, 3)(NO_CT)
+    head = duralumin_casing_tile()(NO_CT)
     round_hole(head, 5, 6, 2, d[1], b[4])  # dials
     round_hole(head, 11, 6, 2, d[1], R.red[4])
     rect(head, 4, 10, 11, 12, t[1])
@@ -121,7 +121,6 @@ def lathe():
     for y in (2, 7, 12):
         hline(sp, 0, 15, y, d[6])
         hline(sp, 0, 15, y + 1, d[3])
-    reg("block/nozzle_lathe_spindle", sp)
     chuck = new(fill=d[4])
     round_hole(chuck, 8, 8, 6, d[6], d[3])
     for (x, y) in ((7, 3), (3, 7), (11, 7), (7, 11)):

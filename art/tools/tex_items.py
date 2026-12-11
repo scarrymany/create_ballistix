@@ -1,7 +1,9 @@
-"""Item sprites (16x16)."""
-from PIL import ImageDraw
+"""Item sprites (16x16), modelled as small 3D objects and shaded by iso.py (see its docstring for why)."""
+import math
+import random
 
-from px import *
+from iso import (Scene, box, cyl, cone, sphere, plane, union, inter, diff, rot, move, render)
+from px import R, put
 
 T = {}
 
@@ -10,183 +12,156 @@ def reg(name, img, mcmeta=None):
     T[name] = (img, mcmeta)
 
 
-def poly(img, pts, c):
-    ImageDraw.Draw(img).polygon(pts, fill=c)
+BRASS = R.brass[1:8]
+TUN = R.tun
+DUR = R.dur
+WOLF = R.wolf
+CIRC = R.circ
+GLASS = [(0x1d, 0x3a, 0x44, 255), (0x2a, 0x55, 0x60, 255), (0x3c, 0x76, 0x80, 255), (0x58, 0x9c, 0xa3, 255),
+         (0x8c, 0xc8, 0xc6, 255), (0xd2, 0xee, 0xe6, 255)]
+LAMP = R.red[2:] + [(0xf0, 0x9a, 0x7a, 255)]
+HEAT = R.glow[1:6]
 
 
-def finish(img, ramp, dark_i=0, lit_i=None):
-    return outline(img, ramp[dark_i], ramp[lit_i] if lit_i is not None else ramp[dark_i + 1])
+def ingot_shape(length=.6, width=.48, height=.3, taper=.1, at=(0, 0, 0)):
+    b = move(box((0, 0, 0), (length, height, width), r=.03), at)
+    cut = inter(b,
+                move(plane((1, .5, 0), length + height * .5 - taper), at),
+                move(plane((-1, .5, 0), length + height * .5 - taper), at),
+                move(plane((0, .6, 1), width + height * .6 - taper), at),
+                move(plane((0, .6, -1), width + height * .6 - taper), at))
+    return cut
 
 
-def ingot(ramp, top=7, front=5, end=3, hi=None):
-    """Slanted bar in 3/4 view, ~11x7 px footprint, three visible faces."""
-    img = new()
-    poly(img, [(2, 8), (9, 4), (13, 6), (6, 10)], ramp[top])       # top
-    poly(img, [(6, 10), (13, 6), (13, 8), (6, 12)], ramp[front])   # long side
-    poly(img, [(2, 8), (6, 10), (6, 12), (2, 10)], ramp[end])      # end
-    # bevel lines
-    for x in range(3, 9):
-        put(img, x, 8 - (x - 2) // 2, ramp[min(len(ramp) - 1, top + 1)])
-    for x in range(7, 13):
-        put(img, x, 10 - (x - 6) // 2 + 1, ramp[front - 1])
-    put(img, 9, 5, hi or ramp[-1])
-    put(img, 10, 5, hi or ramp[-1])
-    return finish(img, ramp)
+CAM = dict(yaw=45, pitch=35)
 
 
-def nugget(ramp):
-    img = new()
-    for (x, y, s) in ((4, 7, 3), (8, 5, 2), (8, 9, 3)):
-        rect(img, x, y, x + s - 1, y + s - 2, ramp[5])
-        hline(img, x, x + s - 1, y, ramp[7])
-        hline(img, x, x + s - 1, y + s - 1, ramp[3])
-        put(img, x, y, ramp[8 if len(ramp) > 8 else -1])
-    return finish(img, ramp)
+def ingot(ramp, bias=0.0, stamp=False):
+    s = Scene().add(ingot_shape(), "m")
+    if stamp:
+        # a shallow stamped bar on the top face
+        s.add(move(box((0, 0, 0), (.26, .03, .08)), (0, .29, 0)), "s")
+    return render(s, {"m": (ramp, bias), "s": (ramp, bias - .2)}, span=1.55, spec_k=.4, **CAM)
+
+
+def nugget(ramp, bias=0.0):
+    s = Scene()
+    s.add(ingot_shape(.26, .22, .16, taper=.06, at=(-.18, -.05, .12)), "m")
+    s.add(rot(ingot_shape(.2, .17, .13, taper=.05, at=(0, 0, 0)), 1, 30, ), "m") if False else None
+    s.add(move(rot(ingot_shape(.2, .17, .13, taper=.05), 1, 35), (.26, -.08, -.2)), "m")
+    return render(s, {"m": (ramp, bias)}, span=1.2, spec_k=.4, **CAM)
 
 
 def sheet(ramp):
-    img = new()
-    poly(img, [(1, 9), (8, 4), (15, 8), (8, 13)], ramp[6])
-    poly(img, [(8, 13), (15, 8), (15, 9), (8, 14)], ramp[3])
-    poly(img, [(1, 9), (8, 13), (8, 14), (1, 10)], ramp[4])
-    for i in range(6):  # pressed edge highlight and a dent line like Create's sheets
-        put(img, 2 + i, 9 - (i + 1) * 5 // 7, ramp[8 if len(ramp) > 8 else -1])
-    for i in range(4):
-        put(img, 6 + i, 10 - i // 2, ramp[5])
-    return finish(img, ramp)
+    s = Scene()
+    s.add(box((0, 0, 0), (.62, .06, .5), r=.02), "m")
+    # one corner curled up, like a freshly pressed plate
+    s.add(move(rot(box((0, 0, 0), (.62, .06, .1), r=.02), 0, -40), (0, .1, -.55)), "m")
+    return render(s, {"m": ramp}, span=1.6, spec_k=.4, yaw=40, pitch=32)
+
+
+def rock(seed, count=8, spread=.36, radius=(.2, .3)):
+    r = random.Random(seed)
+    s = Scene()
+    parts = [sphere((0, 0, 0), .42)]
+    for _ in range(count):
+        a, b = r.uniform(0, 6.28), r.uniform(-.5, .8)
+        c = (math.cos(a) * spread, b * spread * .7, math.sin(a) * spread)
+        parts.append(sphere(c, r.uniform(*radius)))
+    lumpy = union(*parts)
+    # facets: chip flat cuts so it reads as a mineral lump, not a ball
+    cuts = [plane((r.uniform(-1, 1), r.uniform(-.2, 1), r.uniform(-1, 1)), r.uniform(.33, .45)) for _ in range(7)]
+    s.add(inter(lumpy, *cuts), "m")
+    return s
 
 
 def raw_wolframite():
-    w = R.wolf
-    img = new()
-    rect(img, 4, 5, 11, 11, w[3])
-    rect(img, 3, 7, 12, 10, w[3])
-    rect(img, 6, 3, 10, 5, w[4])
-    rect(img, 5, 4, 7, 6, w[5])
-    rect(img, 9, 11, 11, 12, w[2])
-    rect(img, 4, 10, 8, 12, w[2])
-    clusters(img, 4, 5, 11, 10, [w[4], w[2]], 4, 13, (2, 3), mask=lambda x, y: get(img, x, y)[3] > 0)
-    for (x, y) in ((6, 4), (9, 7), (5, 8)):
-        put(img, x, y, w[7])
-        put(img, x + 1, y, w[6])
-    return finish(img, w, 0, 1)
+    img = render(rock(7), {"m": (WOLF, .06)}, span=1.45, spec_k=.6, **CAM)
+    # steel-grey crystal glints on lit pixels, as on Create's raw ores
+    for (x, y) in ((6, 5), (9, 4), (5, 8), (10, 8), (8, 11)):
+        c = img.getpixel((x, y))
+        if c[3] and sum(c[:3]) > 3 * 0x60:
+            put(img, x, y, WOLF[7])
+    return img
 
 
-def crushed(ramp, rock=None):
-    """Pile of pebbles, each with its own highlight (Create's crushed ore construction)."""
-    rock = rock or R.tun
-    img = new()
-    pebbles = [(3, 9, 4, 3), (7, 10, 5, 3), (5, 6, 4, 3), (9, 6, 3, 3), (11, 9, 3, 3)]
-    for i, (x, y, w, h) in enumerate(pebbles):
-        rect(img, x, y, x + w - 1, y + h - 1, rock[3] if i % 2 else rock[4])
-        hline(img, x, x + w - 1, y, rock[5])
-        hline(img, x, x + w - 1, y + h - 1, rock[2])
-        put(img, x + 1, y + 1, ramp[-2])
-        put(img, x + 2, y + 1, ramp[-1] if i % 2 == 0 else ramp[-3])
-        put(img, x, y, rock[6])
-    return finish(img, rock, 0, 1)
+def crushed_wolframite():
+    s = Scene()
+    r = random.Random(3)
+    for (x, y, z, rad) in ((-.3, 0, .2, .26), (.25, -.02, -.22, .28), (.3, 0, .32, .2), (-.25, -.04, -.3, .2)):
+        chunk = inter(sphere((x, y, z), rad),
+                      *[plane((r.uniform(-1, 1), r.uniform(0, 1), r.uniform(-1, 1)), 0) for _ in range(0)],
+                      move(plane((r.uniform(-.6, .6), 1, r.uniform(-.6, .6)), rad * .45), (x, y, z)),
+                      move(plane((1, r.uniform(-.3, .3), r.uniform(-.5, .5)), rad * .7), (x, y, z)),
+                      move(plane((-.4, r.uniform(-.3, .3), 1), rad * .7), (x, y, z)))
+        s.add(chunk, "m")
+    return render(s, {"m": (WOLF, .1)}, span=1.55, spec_k=.6, **CAM)
 
 
 def nitre():
-    n = R.nit
-    img = new()
-    # pile of crystals
-    rect(img, 3, 10, 12, 12, n[3])
-    rect(img, 4, 9, 11, 9, n[4])
-    for (x, y, h) in ((5, 5, 5), (8, 3, 7), (10, 6, 4), (3, 7, 3)):
-        rect(img, x, y, x + 1, y + h - 1, n[5])
-        vline(img, x, y, y + h - 1, n[6])
-        put(img, x, y, n[7])
-        vline(img, x + 1, y + 1, y + h - 1, n[3])
-    hline(img, 3, 12, 12, n[1])
-    return finish(img, n, 0, 1)
+    s = Scene()
+    for (x, z, h, rad, tilt, lean) in ((0, 0, .7, .17, 0, 0), (-.28, .14, .48, .14, -22, 8), (.28, .06, .52, .14, 20, -6),
+                                      (.06, .32, .36, .12, 10, 18), (-.08, -.28, .4, .12, -12, -16)):
+        hexp = inter(*[plane((math.cos(a), 0, math.sin(a)), rad) for a in [i * math.pi / 3 for i in range(6)]],
+                     plane((0, -1, 0), 0))
+        tip = inter(*[plane((math.cos(a), .9, math.sin(a)), rad * .5 + h * .62) for a in [i * math.pi / 3 + .5 for i in range(6)]])
+        prism = inter(hexp, tip, plane((0, 1, 0), h))
+        s.add(move(rot(rot(prism, 2, tilt), 0, lean), (x, -.35, z)), "m")
+    return render(s, {"m": (R.nit, .05)}, span=1.5, spec_k=.4, yaw=45, pitch=25)
 
 
 def nozzle_blank():
-    t = R.tun
-    img = new()
-    # rough cylindrical billet in 3/4 view
-    rect(img, 4, 4, 11, 12, t[5])
-    vline(img, 4, 4, 12, t[6])
-    vline(img, 5, 4, 12, t[7])
-    vline(img, 10, 4, 12, t[3])
-    vline(img, 11, 4, 12, t[2])
-    rect(img, 4, 2, 11, 4, t[6])
-    hline(img, 5, 10, 2, t[7])
-    rect(img, 6, 3, 9, 3, t[3])
-    hline(img, 4, 11, 12, t[2])
-    clusters(img, 6, 6, 9, 11, [t[4], t[6]], 3, 5, (2, 3))
-    return finish(img, t, 0, 1)
+    s = Scene()
+    s.add(cyl((0, 0, 0), .5, .36, r=.05), "m")
+    s.add(diff(cyl((0, .36, 0), .22, .03), cyl((0, .36, 0), .1, .06)), "d")
+    return render(s, {"m": (TUN, .08), "d": (TUN, -.1)}, span=1.5, spec_k=.4, **CAM)
 
 
 def nozzle():
-    t, d = R.tun, R.dur
-    img = new()
-    # bell nozzle, throat on top
-    rows = [(6, 9), (6, 9), (5, 10), (5, 10), (5, 10), (4, 11), (4, 11), (3, 12), (3, 12), (2, 13), (2, 13)]
-    for i, (a, b) in enumerate(rows):
-        y = 3 + i
-        hline(img, a, b, y, t[5])
-        put(img, a, y, t[7])
-        put(img, a + 1, y, t[6])
-        put(img, b, y, t[2])
-        put(img, b - 1, y, t[3])
-    hline(img, 5, 10, 2, d[6])  # duralumin mounting ring
-    hline(img, 5, 10, 3, d[4])
-    hline(img, 3, 12, 13, t[1])
-    hline(img, 4, 11, 13, R.glow[2])  # heat-tinted lip
-    return finish(img, t, 0, 1)
+    s = Scene()
+    bell = diff(cone((0, -.12, 0), .6, .24, .4), cone((0, -.14, 0), .52, .17, .41))
+    s.add(bell, "m")
+    s.add(cyl((0, .4, 0), .28, .14, r=.03), "m")
+    s.add(cyl((0, .58, 0), .2, .06), "b")
+    s.add(diff(cyl((0, -.5, 0), .62, .035), cyl((0, -.5, 0), .54, .06)), "h")
+    return render(s, {"m": (TUN, .08), "b": BRASS, "h": (HEAT, .05)}, span=1.6, spec_k=.4, yaw=45, pitch=22)
 
 
 def circuit(incomplete=False):
-    c, b = R.circ, R.brass
-    img = new()
-    poly(img, [(1, 9), (8, 5), (15, 9), (8, 13)], c[3])
-    poly(img, [(8, 13), (15, 9), (15, 10), (8, 14)], c[1])
-    poly(img, [(1, 9), (8, 13), (8, 14), (1, 10)], c[2])
-    for i in range(5):  # brass traces
-        put(img, 4 + i, 9 - i // 2, b[5])
-        put(img, 7 + i, 11 - i // 2, b[5])
+    s = Scene()
+    s.add(box((0, 0, 0), (.78, .05, .58), r=.02), "c")
+    s.add(box((-.15, .12, .05), (.24, .08, .2), r=.02), "k")            # main chip
+    s.add(box((.45, .1, -.25), (.12, .06, .12), r=.02), "k")
+    s.add(cyl((.4, .13, .3), .15, .07), "b")                            # brass trim pot
     if not incomplete:
-        rect(img, 7, 7, 9, 9, R.tun[2])  # chip
-        put(img, 7, 7, R.tun[5])
-        rect(img, 11, 6, 12, 8, R.red[4])  # tube glow
-        put(img, 11, 5, R.red[6])
-        put(img, 12, 6, R.red[2])
-        put(img, 4, 8, R.glow[5])
-    return finish(img, c, 0, 1)
+        s.add(box((-.55, .09, -.3), (.1, .05, .1)), "b")
+        s.add(cyl((.4, .22, .3), .07, .05), "r")
+        for i in range(4):
+            s.add(box((-.38 + i * .15, .07, -.42), (.04, .03, .07)), "b")
+    return render(s, {"c": CIRC, "k": (TUN, .05), "b": BRASS, "r": LAMP}, span=1.75, spec_k=.4, yaw=45, pitch=45)
 
 
 def designator():
-    t, d, r = R.tun, R.dur, R.red
-    img = new()
-    # rangefinder body (side view, eyepiece left, twin objectives right)
-    rect(img, 3, 6, 12, 10, t[3])
-    hline(img, 3, 12, 6, t[5])
-    hline(img, 3, 12, 10, t[1])
-    rect(img, 1, 7, 3, 9, t[2])        # eyepiece
-    put(img, 1, 7, t[4])
-    rect(img, 12, 5, 14, 11, d[4])     # lens housing
-    vline(img, 12, 5, 11, d[6])
-    vline(img, 14, 5, 11, d[2])
-    put(img, 13, 7, r[5])              # red laser lens
-    put(img, 13, 8, r[3])
-    put(img, 13, 10, R.glow[4])
-    rect(img, 6, 4, 9, 5, d[5])        # top sight
-    hline(img, 6, 9, 4, d[7])
-    rect(img, 7, 11, 8, 13, t[2])      # grip
-    put(img, 9, 8, R.glow[5])          # status led
-    return finish(img, t, 0, 1)
+    s = Scene()
+    s.add(box((0, 0, 0), (.32, .24, .22), r=.05), "t")                      # body
+    s.add(move(cyl((0, 0, 0), .17, .42, axis=0, r=.03), (.55, .08, 0)), "d")  # barrel
+    s.add(move(cyl((0, 0, 0), .2, .05, axis=0), (.98, .08, 0)), "b")        # lens ring
+    s.add(move(cyl((0, 0, 0), .13, .02, axis=0), (1.03, .08, 0)), "g")
+    s.add(move(box((0, 0, 0), (.1, .26, .09), r=.03), (-.12, -.42, 0)), "t")  # grip
+    s.add(box((.05, .3, 0), (.2, .06, .07), r=.02), "d")                    # sight rail
+    s.add(move(sphere((0, 0, 0), .06), (-.22, .1, .23)), "r")               # status lamp
+    return render(rot(s, 1, 0) if False else s, {"t": (TUN, .08), "d": DUR, "b": BRASS, "g": GLASS, "r": LAMP},
+                  span=2.0, yaw=-35, pitch=25, centre=(.38, -.08, 0), spec_k=.4)
 
 
 def build():
     reg("item/raw_wolframite", raw_wolframite())
-    reg("item/crushed_raw_wolframite", crushed(R.wolf[5:]+[R.wolf[7]], R.wolf))
-    reg("item/tungsten_ingot", ingot(R.tun, 7, 5, 3))
-    reg("item/tungsten_nugget", nugget(R.tun))
-    reg("item/duralumin_ingot", ingot(R.dur, 7, 5, 3))
-    reg("item/duralumin_nugget", nugget(R.dur))
-    reg("item/duralumin_sheet", sheet(R.dur))
+    reg("item/crushed_raw_wolframite", crushed_wolframite())
+    reg("item/tungsten_ingot", ingot(TUN, .1, stamp=True))
+    reg("item/tungsten_nugget", nugget(TUN, .1))
+    reg("item/duralumin_ingot", ingot(DUR))
+    reg("item/duralumin_nugget", nugget(DUR))
+    reg("item/duralumin_sheet", sheet(DUR))
     reg("item/nitre", nitre())
     reg("item/rocket_nozzle_blank", nozzle_blank())
     reg("item/rocket_nozzle", nozzle())

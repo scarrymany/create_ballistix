@@ -1,7 +1,9 @@
 """Launch infrastructure textures."""
 from px import *
 from tex_machines import dur_casing, tun_casing, round_hole, window
-from tex_materials import casing_tile
+from tex_materials import duralumin_casing_tile, tungsten_casing_tile, DUR, TUN, HY, RED
+from shade import Field, stretch, hgrad, vgrad, cyl, fbm
+import math
 
 T = {}
 
@@ -42,7 +44,7 @@ def pad():
     hline(corner, 3, 15, 3, t[1])
     vline(corner, 3, 3, 15, t[1])
     reg("block/launch_pad_corner", corner)
-    side = casing_tile(t, 3, 5, 6, horizontal=True)(NO_CT)
+    side = tungsten_casing_tile()(NO_CT)
     hazard(side, 0, 0, 15, 2)
     hline(side, 0, 15, 3, t[1])
     reg("block/launch_pad_side", side)
@@ -69,7 +71,6 @@ def mast():
     d, t = R.dur, R.tun
     reg("block/umbilical_mast_tower", lattice(R.red))
     base = dur_casing()
-    reg("block/umbilical_mast_base", base)
     arm = new(fill=d[4])
     for y in range(16):
         hline(arm, 0, 15, y, d[[6, 6, 5, 5, 4, 4, 4, 3, 3, 2, 2, 2, 1, 1, 1, 1][y]])
@@ -89,8 +90,8 @@ def mast():
 
 def controller():
     d, t, c, r, b = R.dur, R.tun, R.circ, R.red, R.brass
-    reg("block/launch_controller_side", casing_tile(d, 4, 6, 7)(NO_CT))
-    front = casing_tile(d, 4, 6, 7, horizontal=True)(NO_CT)
+    reg("block/launch_controller_side", duralumin_casing_tile()(NO_CT))
+    front = duralumin_casing_tile()(NO_CT)
     rect(front, 4, 5, 11, 7, t[1])  # vent
     for x in range(4, 12, 2):
         vline(front, x, 5, 7, t[3])
@@ -109,7 +110,7 @@ def controller():
         rect(panel, x, 12, x + 1, 13, b[5] if i % 2 else R.hy[3])
         put(panel, x, 11, t[5])
     reg("block/launch_controller_panel", panel)
-    reg("block/launch_controller_top", casing_tile(d, 4, 6, 9)(NO_CT))
+    reg("block/launch_controller_top", duralumin_casing_tile()(NO_CT))
 
 
 def computer():
@@ -138,7 +139,7 @@ def computer():
 
 def deflector():
     t, g = R.tun, R.glow
-    img = casing_tile(t, 3, 5, 6, horizontal=True)(NO_CT)
+    img = tungsten_casing_tile()(NO_CT)
     clusters(img, 3, 3, 12, 12, [t[0], t[1], g[0]], 7, 17, (2, 4))  # scorch marks
     reg("block/blast_deflector", img)
 
@@ -152,75 +153,118 @@ def hatch():
     for (x, y) in ((2, 2), (13, 2), (2, 10), (13, 10)):
         put(leaf, x, y, t[8])
     reg("block/silo_hatch_leaf", leaf)
-    reg("block/silo_hatch_housing", casing_tile(t, 3, 5, 3, horizontal=True)(NO_CT))
+    reg("block/silo_hatch_housing", tungsten_casing_tile()(NO_CT))
 
 
 def radar():
-    d, t = R.dur, R.tun
-    reg("block/radar_dish_base", casing_tile(d, 4, 6, 11)(NO_CT))
-    dish = new(fill=d[5])
-    for y in range(16):
-        for x in range(16):
-            if x % 4 == 0 or y % 4 == 0:
-                put(dish, x, y, d[3])
-    frame(dish, 0, 0, 15, 15, d[7], d[2])
-    reg("block/radar_dish_mesh", dish)
-    feed = new(fill=t[3])
-    for y in range(0, 16, 4):
-        hline(feed, 0, 15, y, t[5])
-    hline(feed, 0, 15, 15, R.red[4])
-    reg("block/radar_dish_feed", feed)
+    reg("block/radar_dish_base", duralumin_casing_tile()(NO_CT))
+    # dish: pale sheet with a soft radial sheen, a woven mesh and a rolled rim
+    f = Field(v=0.62)
+    for x, y in f.each():
+        dx, dy = x - 6.5, y - 6.5
+        f.add(x, y, 0.16 - 0.018 * math.sqrt(dx * dx + dy * dy))
+        if x % 4 == 2 or y % 4 == 2:
+            f.add(x, y, -0.16)
+        if x % 4 == 3 and y % 4 != 2:
+            f.add(x, y, 0.05)
+    bevel_box_edges(f, 0, 0, 15, 15, 0.22, 0.3)
+    reg("block/radar_dish_mesh", f.to_image(DUR, dither=0.04, seed=3))
+    # feed horn and arm: a dark steel tube, lit down one side, with a red band
+    g = Field(v=0.45)
+    hgrad(g, 0, 0, 15, 15, 0.22, -0.25)
+    for y in range(0, 16, 5):
+        g.rect_add(0, y, 15, y, -0.12)
+        g.rect_add(0, y + 1, 15, y + 1, 0.08)
+    img = g.to_image(TUN, dither=0.03, seed=4)
+    paint_strip(img, 13, 14, RED, 0.55)
+    reg("block/radar_dish_feed", img)
 
 
 def telemetry():
-    d, t, c = R.dur, R.tun, R.circ
-    base = casing_tile(d, 4, 6, 13)(NO_CT)
-    rect(base, 4, 5, 11, 9, c[0])
-    frame(base, 3, 4, 12, 10, t[1], t[5])
-    hline(base, 5, 9, 6, c[5])
-    hline(base, 5, 7, 8, c[4])
-    reg("block/telemetry_receiver", base)
-    ant = new(fill=t[4])
-    for x in range(16):
-        vline(ant, x, 0, 15, t[[6, 6, 5, 5, 4, 4, 4, 3, 3, 3, 2, 2, 2, 1, 1, 1][x]])
+    c = R.circ
+    ant = Field(v=0.5)
+    hgrad(ant, 0, 0, 15, 15, 0.25, -0.28)
     for y in range(0, 16, 5):
-        hline(ant, 0, 15, y, d[6])
-    reg("block/telemetry_antenna", ant)
-    light = new(fill=c[5])
-    frame(light, 0, 0, 15, 15, c[6], c[3])
-    rect(light, 5, 5, 10, 10, (210, 255, 220, 255))
-    reg("block/telemetry_light", light)
+        ant.rect_add(0, y, 15, y, -0.1)
+    img = ant.to_image(TUN, dither=0.03, seed=5)
+    paint_strip(img, 0, 0, DUR, 0.8)
+    paint_strip(img, 5, 5, DUR, 0.75)
+    paint_strip(img, 10, 10, DUR, 0.7)
+    reg("block/telemetry_antenna", img)
+    # lamp: a glass bead lit from inside, brightest just off centre, dark rim
+    lamp = stretch([c[1], c[3], c[5], c[6], (205, 250, 215, 255), (240, 255, 244, 255)], 10)
+    lf = Field(v=0.35)
+    for x, y in lf.each():
+        dx, dy = x - 6.8, y - 6.8
+        lf.add(x, y, max(0, 0.65 - 0.075 * math.sqrt(dx * dx + dy * dy)))
+    bevel_box_edges(lf, 0, 0, 15, 15, 0.08, 0.25)
+    reg("block/telemetry_light", lf.to_image(lamp, dither=0.05, seed=6))
 
 
 def clamp():
-    y, t = R.hy, R.tun
-    reg("block/launch_clamp_base", casing_tile(t, 3, 5, 15, horizontal=True)(NO_CT))
-    arm = new(fill=y[3])
-    for yy in range(16):
-        hline(arm, 0, 15, yy, y[[5, 4, 4, 3, 3, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 0][yy]])
-    for x in range(0, 16, 5):
-        put(arm, x + 1, 3, y[5])
-        put(arm, x + 2, 4, y[0])
-    reg("block/launch_clamp_arm", arm)
-    padt = new(fill=t[1])
-    for yy in range(0, 16, 2):
-        hline(padt, 0, 15, yy, t[0])
-    reg("block/launch_clamp_pad", padt)
+    # jaw arm: hazard-yellow steel plate, lit from the top, with a pressed rib and bolt heads
+    f = Field(v=0.55)
+    vgrad(f, 0, 0, 15, 15, 0.2, -0.22)
+    bevel_box_edges(f, 0, 0, 15, 15, 0.2, 0.28)
+    f.rect_add(1, 7, 14, 7, -0.2)   # pressed rib
+    f.rect_add(1, 8, 14, 8, 0.14)
+    for x in (3, 8, 13):           # bolts
+        f.add(x, 3, 0.3)
+        f.add(x, 4, -0.25)
+        f.add(x, 11, 0.3)
+        f.add(x, 12, -0.25)
+    reg("block/launch_clamp_arm", f.to_image(HY, dither=0.04, seed=7))
+    # grip pad: dark rubber with soft ridges
+    p = Field(v=0.35)
+    for y in range(16):
+        p.rect_add(0, y, 15, y, 0.12 * math.sin(y * math.pi / 2))
+    bevel_box_edges(p, 0, 0, 15, 15, 0.1, 0.15)
+    reg("block/launch_clamp_pad", p.to_image(TUN, dither=0.03, seed=8))
 
 
 def siren():
-    r, t, d = R.red, R.tun, R.dur
-    reg("block/warning_siren_base", casing_tile(t, 3, 5, 17)(NO_CT))
-    head = new(fill=r[4])
+    # horn: rounded red housing (lit down its left side), dark grille slots with a lit lip under each
+    f = Field(v=0.52)
     for x in range(16):
-        vline(head, x, 0, 15, r[[6, 6, 5, 5, 5, 4, 4, 4, 4, 3, 3, 3, 2, 2, 1, 1][x]])
-    for yy in range(3, 14, 3):  # grille slots
-        hline(head, 2, 13, yy, r[0])
-    reg("block/warning_siren_head", head)
-    lens = new(fill=r[5])
-    round_hole(lens, 8, 8, 7, r[2], r[5])
-    round_hole(lens, 8, 8, 4, r[6], (255, 190, 160, 255))
-    reg("block/warning_siren_lens", lens)
+        f.rect_add(x, 0, x, 15, cyl(x / 15) * 0.55 - 0.12)
+    for yy in range(3, 14, 3):
+        f.rect_add(2, yy, 13, yy, -0.42)
+        f.rect_add(2, yy + 1, 13, yy + 1, 0.1)
+    bevel_box_edges(f, 0, 0, 15, 15, 0.1, 0.2)
+    reg("block/warning_siren_head", f.to_image(RED, dither=0.04, seed=9))
+    # lens: amber-red glass dome with a soft hot spot
+    lens = stretch([RED[1], RED[5], RED[9], (255, 170, 120, 255), (255, 214, 180, 255)], 11)
+    g = Field(v=0.25)
+    for x, y in g.each():
+        d = math.sqrt((x - 7.5) ** 2 + (y - 7.5) ** 2)
+        if d <= 7.2:
+            g.add(x, y, 0.35 + 0.05 * (7.2 - d))
+            hx, hy = x - 5.5, y - 5.5
+            g.add(x, y, max(0, 0.3 - 0.09 * math.sqrt(hx * hx + hy * hy)))
+        if 6.2 <= d <= 7.4:
+            g.add(x, y, -0.18)
+    reg("block/warning_siren_lens", g.to_image(lens, dither=0.04, seed=10))
+
+
+def bevel_box_edges(f, x0, y0, x1, y1, lit, dark):
+    """Chamfered rim only: lit top/left, dark bottom/right, corners pulled in."""
+    for x in range(x0, x1 + 1):
+        f.add(x, y0, lit)
+        f.add(x, y1, -dark)
+    for y in range(y0 + 1, y1):
+        f.add(x0, y, lit * 0.7)
+        f.add(x1, y, -dark * 0.8)
+    for cx, cy in ((x0, y0), (x1, y0), (x0, y1), (x1, y1)):
+        f.add(cx, cy, -0.12)
+
+
+def paint_strip(img, y0, y1, ramp, level):
+    """Repaint rows y0..y1 in another material, keeping the left-to-right light of what is there."""
+    for y in range(y0, y1 + 1):
+        for x in range(16):
+            t = 0.25 * (1 - x / 15) - 0.15
+            i = int(round(max(0, min(1, level + t)) * (len(ramp) - 1)))
+            img.putpixel((x, y), ramp[i])
 
 
 def build():

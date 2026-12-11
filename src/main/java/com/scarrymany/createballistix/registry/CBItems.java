@@ -3,6 +3,7 @@ package com.scarrymany.createballistix.registry;
 import static com.scarrymany.createballistix.CreateBallistix.REGISTRATE;
 
 import com.scarrymany.createballistix.content.equipment.TargetDesignatorItem;
+import com.scarrymany.createballistix.content.rocket.PackedRocketItem;
 import com.simibubi.create.content.processing.sequenced.SequencedAssemblyItem;
 import com.tterrag.registrate.util.entry.ItemEntry;
 
@@ -33,6 +34,12 @@ public class CBItems {
 	public static final ItemEntry<TargetDesignatorItem> TARGET_DESIGNATOR = REGISTRATE
 		.item("target_designator", TargetDesignatorItem::new)
 		.properties(p -> p.stacksTo(1))
+		.register();
+
+	/** A whole rocket picked up off its pad; no recipe, made only by sneak-wrenching a rocket on a pad. */
+	public static final ItemEntry<PackedRocketItem> PACKED_ROCKET = REGISTRATE
+		.item("packed_rocket", PackedRocketItem::new)
+		.properties(p -> p.stacksTo(1).rarity(Rarity.UNCOMMON))
 		.register();
 
 	private static ItemEntry<Item> ingredient(String name) {

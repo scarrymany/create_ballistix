@@ -98,6 +98,21 @@ Every default picked while building without the author online. Newest at the bot
 - **D-33 Ponder scenes use Create's white/snow checkerboard plate.** The same "launch_site" structure serves the
   assembly scene and the launch scene.
 
+## Art, second pass
+- **D-35 Textures are painted as soft shaded fields, then snapped to a 12-15 tone ramp** (`art/tools/shade.py`):
+  gradients inside each panel, chamfered lit/dark rims, no black outlines or flat fills, warm muted palettes.
+- **D-36 Item icons are small 3D renders** (`art/tools/iso.py`): signed-distance shapes lit with stepped light at
+  Create's three-quarter view, then quantised onto the material ramp.
+- **D-37 Parts that Create already has use Create's textures by name** (`create:block/...`): the lathe spindle
+  is Create's shaft, the umbilical mast and telemetry receiver stand on andesite casing, the launch clamp and
+  warning siren on industrial iron. Nothing of Create's is copied or recoloured; only our own materials are drawn.
+- **D-38 Rocket segments share one kit** inspired by Ad Astra's rockets: 12x12 hull, four corner rails, a band at
+  each joint, round parts made of four squares turned in 22.5 degree steps.
+- **D-39 A whole rocket can be carried as one item.** Sneak-wrenching any segment of a rocket on a Launch Pad packs
+  the stack (block states and tank contents) into a Packed Rocket; using it on a pad centre stands it up again.
+  It has no recipe. Its item renderer draws the real segment models; its display transforms lay it along the
+  arm like a launcher tube. `tools/preview_held.py` follows Minecraft's transform chain to check every view.
+
 ## Tests
 - **D-34 Physics tests are plain JUnit** with no Minecraft classes, so they run in any JVM. GameTests cover what
   needs a world: rocket validation, fuel, controller pairing and explosion protection. The GameTest platform

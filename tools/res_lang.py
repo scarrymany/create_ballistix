@@ -82,6 +82,7 @@ ITEMS = [
 	("incomplete_guidance_circuit", "Incomplete Guidance Circuit", "Незаконченная плата наведения",
 		"Незавершена плата наведення"),
 	("target_designator", "Target Designator", "Целеуказатель", "Цілевказівник"),
+	("packed_rocket", "Packed Rocket", "Собранная ракета", "Зібрана ракета"),
 	("rocket_fuel_bucket", "Rocket Fuel Bucket", "Ведро ракетного топлива", "Відро ракетного палива"),
 	("propellant_slurry_bucket", "Propellant Slurry Bucket", "Ведро топливной массы", "Відро паливної маси"),
 ]
@@ -319,6 +320,18 @@ MOD = [
 		"Обертається надто повільно для огляду"),
 
 	# client
+	("packed_rocket.segments", "%1$s segments, %2$s stage(s)", "Сегментов: %1$s, ступеней: %2$s",
+		"Сегментів: %1$s, ступенів: %2$s"),
+	("packed_rocket.warhead", "Warhead: ", "Боеголовка: ", "Боєголовка: "),
+	("packed_rocket.fuel", "Fuel: %s mB", "Топливо: %s mB", "Паливо: %s mB"),
+	("packed_rocket.how", "Use on the centre of a Launch Pad to stand it up",
+		"Используйте на центре стартовой площадки, чтобы поставить ракету",
+		"Використайте на центрі стартового майданчика, щоб поставити ракету"),
+	("packed_rocket.empty", "Sneak-click a rocket on a Launch Pad with a Wrench to pick it up",
+		"Чтобы взять ракету с площадки, кликните по ней гаечным ключом сидя",
+		"Щоб узяти ракету з майданчика, клацніть по ній гайковим ключем присівши"),
+	("packed_rocket.no_room", "There is no room above the pad", "Над площадкой нет места",
+		"Над майданчиком немає місця"),
 	("rocket_cam.none", "None of your rockets is in flight", "Ни одна ваша ракета не в полёте",
 		"Жодна ваша ракета не в польоті"),
 	("screen.launch", "Launch", "Пуск", "Пуск"),

@@ -6,8 +6,8 @@
     "bed": "create_ballistix:block/nozzle_lathe_bed",
     "head": "create_ballistix:block/nozzle_lathe_head",
     "frame": "create_ballistix:block/duralumin_casing",
-    "particle": "create_ballistix:block/nozzle_lathe_spindle",
-    "spindle": "create_ballistix:block/nozzle_lathe_spindle",
+    "particle": "create:block/axis",
+    "spindle": "create:block/axis",
     "chuck": "create_ballistix:block/nozzle_lathe_chuck"
   },
   "elements": [
@@ -146,27 +146,53 @@
     },
     {
       "from": [
-        6.5,
-        6.5,
+        6,
+        6,
         4
       ],
       "to": [
-        9.5,
-        9.5,
+        10,
+        10,
         12
       ],
       "faces": {
         "east": {
-          "texture": "#spindle"
+          "texture": "#spindle",
+          "uv": [
+            6,
+            0,
+            10,
+            8
+          ],
+          "rotation": 90
         },
         "west": {
-          "texture": "#spindle"
+          "texture": "#spindle",
+          "uv": [
+            6,
+            0,
+            10,
+            8
+          ],
+          "rotation": 90
         },
         "up": {
-          "texture": "#spindle"
+          "texture": "#spindle",
+          "uv": [
+            6,
+            0,
+            10,
+            8
+          ]
         },
         "down": {
-          "texture": "#spindle"
+          "texture": "#spindle",
+          "uv": [
+            6,
+            0,
+            10,
+            8
+          ]
         }
       }
     },

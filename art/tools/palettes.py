@@ -1,5 +1,5 @@
-"""Ballistix palettes (dark -> light ramps), built to Create's rules: 7-9 steps, hue-shifted
-shadows (cooler/redder) and highlights (warmer/paler), darkest step used as outline (never pure black).
+"""Ballistix palettes (dark -> light ramps), built to Create's rules: warm, muted, small steps between tones, and the
+darkest step is a mid-dark shade of the material itself, never near-black.
 
 Run as a script to export art/palettes/ballistix_*.gpl and art/palettes/ballistix_palettes.png.
 """
@@ -16,28 +16,28 @@ def ramp(*hexes):
     return [h(x) for x in hexes]
 
 
-# Light, cold, slightly blue aluminium alloy — clearly different from Create's neutral iron.
-DURALUMIN = ramp("#252a3a", "#343c50", "#485268", "#5f6b82", "#7a879b", "#98a5b5", "#b7c2ce", "#d5dde6", "#eff4f8")
-# Dark graphite with a faint warm cast.
-TUNGSTEN = ramp("#151316", "#1e1b1e", "#2a2527", "#363031", "#453c3b", "#554a46", "#685a53", "#7f6f65", "#a08f82")
-# Dark brown-black ore crystals with steel glints.
-WOLFRAMITE = ramp("#140f0e", "#211915", "#30241e", "#433229", "#5a4436", "#76604e", "#8e8f98", "#c3c7d0")
-# Red-orange laterite stone (bauxite).
-BAUXITE = ramp("#3a1712", "#52211a", "#6b2d20", "#843a26", "#9c4a2f", "#b15c3a", "#c27049", "#d4875d", "#e3a27a")
-# White saltpetre crystals.
-NITRE = ramp("#6f6a5c", "#8f8a7a", "#ada899", "#c9c5b8", "#dfdcd2", "#efede6", "#fbfaf6", "#ffffff")
-# Hazard stripe yellow and its dark partner.
-HAZARD_YELLOW = ramp("#6e4e0c", "#9a7212", "#c4961c", "#e2b52c", "#f4d052", "#ffe98c")
-HAZARD_DARK = ramp("#141315", "#1e1c1f", "#29262a", "#353135")
-# Rocket marking red (close to Create's red accents, slightly orange in the lights).
-ROCKET_RED = ramp("#3e0b10", "#5e1216", "#83191b", "#a8231f", "#cc3526", "#e85537", "#f8835e")
+# Pale aluminium with a faint warm cast, a little lighter and creamier than Create's andesite alloy.
+DURALUMIN = ramp("#4d4b48", "#5e5c58", "#706d68", "#85827b", "#9a978f", "#afaca3", "#c4c1b7", "#d9d6cc", "#ebe9e1")
+# Dark warm steel, close to Create's industrial iron but browner.
+TUNGSTEN = ramp("#262224", "#2f2a2b", "#383233", "#433c3c", "#4e4646", "#5a5150", "#685d5a", "#776b66", "#8a7d76")
+# Wolframite crystals: muted brown-black with grey steel glints.
+WOLFRAMITE = ramp("#2a2320", "#3a302b", "#4b3e37", "#5d4e44", "#716052", "#857565", "#9a9590", "#bdb9b2")
+# Bauxite: muted terracotta, between Create's crimsite and ochrum.
+BAUXITE = ramp("#5a2e24", "#6a372a", "#7a4130", "#8a4b36", "#99573e", "#a76447", "#b47252", "#c0815f", "#cb916f")
+# Nitre: cream saltpetre crystals.
+NITRE = ramp("#8c877a", "#a29d8f", "#b6b1a3", "#c7c3b5", "#d6d3c6", "#e2e0d5", "#eceae1", "#f6f5ef")
+# Hazard stripes: a muted, brassy yellow and a warm charcoal.
+HAZARD_YELLOW = ramp("#6f4a22", "#8e6430", "#b08440", "#c9a04f", "#ddb85f", "#ecd17a")
+HAZARD_DARK = ramp("#2c2a2b", "#353233", "#3e3a3b", "#484344")
+# Rocket marking red: Create's brick-red accents.
+ROCKET_RED = ramp("#4f1f1f", "#652626", "#7c2e2b", "#933832", "#a8443a", "#bb5445", "#cc6a57")
 # Fluids
 ROCKET_FUEL = ramp("#5c2f05", "#82450a", "#a9610f", "#cd8116", "#e8a326", "#f7c44a", "#ffe08a")
 PROPELLANT = ramp("#5a5653", "#726e6a", "#8b8782", "#a4a09a", "#bdb9b3", "#d4d1cb", "#e8e6e1")
 # Heat / glow (emissive overlays)
 GLOW = ramp("#6b1a05", "#a3300a", "#d65512", "#f5841f", "#ffb43c", "#ffdd7a", "#fff6c9")
-# Copper-tinged electronics green (guidance circuit board)
-CIRCUIT = ramp("#0f2a22", "#163d30", "#1f5341", "#2b6b52", "#3c8566", "#58a27c", "#86c49c")
+# Muted green for circuit boards
+CIRCUIT = ramp("#1f3a32", "#29493f", "#335a4c", "#3f6c5a", "#4d7f69", "#5f927a", "#78a88f")
 
 ALL = {
     "duralumin": DURALUMIN, "tungsten": TUNGSTEN, "wolframite": WOLFRAMITE, "bauxite": BAUXITE,

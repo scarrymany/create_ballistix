@@ -7,6 +7,7 @@ import com.scarrymany.createballistix.CreateBallistix;
 import com.scarrymany.createballistix.client.fx.ClientFx;
 import com.scarrymany.createballistix.client.particle.CBParticle;
 import com.scarrymany.createballistix.client.particle.CBParticle.Style;
+import com.scarrymany.createballistix.client.render.PackedRocketItemRenderer;
 import com.scarrymany.createballistix.compat.ponder.CBPonderPlugin;
 import com.scarrymany.createballistix.config.CBConfigs;
 import com.scarrymany.createballistix.content.equipment.TargetDesignatorItem;
@@ -20,6 +21,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -34,6 +36,8 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ComputeFovModifierEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
@@ -52,6 +56,7 @@ public class CreateBallistixClient {
 		modBus.addListener(CreateBallistixClient::particles);
 		modBus.addListener(CreateBallistixClient::keys);
 		modBus.addListener(CreateBallistixClient::guiLayers);
+		modBus.addListener(CreateBallistixClient::itemExtensions);
 		NeoForge.EVENT_BUS.addListener(CreateBallistixClient::clientTick);
 		NeoForge.EVENT_BUS.addListener(CreateBallistixClient::fov);
 		NeoForge.EVENT_BUS.addListener(CreateBallistixClient::cameraAngles);
@@ -83,6 +88,20 @@ public class CreateBallistixClient {
 			s -> new CBParticle.Provider(s, new Style(40, 90, 0.08f, 0.16f, 0.99f, 0.02f, 0.97f, true, false, false)));
 		event.registerSpriteSet(CBParticles.CURING_GLOW.get(),
 			s -> new CBParticle.Provider(s, new Style(20, 40, 0.1f, 0.18f, 0.98f, -0.005f, 0.95f, true, true, false)));
+	}
+
+	private static void itemExtensions(RegisterClientExtensionsEvent event) {
+		// the packed rocket is drawn from its own segment models, held like a launcher tube (see its item model)
+		event.registerItem(new IClientItemExtensions() {
+			private BlockEntityWithoutLevelRenderer renderer;
+
+			@Override
+			public BlockEntityWithoutLevelRenderer getCustomRenderer() {
+				if (renderer == null)
+					renderer = new PackedRocketItemRenderer();
+				return renderer;
+			}
+		}, CBItems.PACKED_ROCKET.get());
 	}
 
 	private static void keys(RegisterKeyMappingsEvent event) {

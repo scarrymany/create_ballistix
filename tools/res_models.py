@@ -163,10 +163,11 @@ def lathe():
         el((7, 7, 15), (9, 9, 16), "#base", name="quill"),
     ]
     put_model("block/nozzle_lathe/block", model(t, els))
-    sp = {"spindle": b("nozzle_lathe_spindle"), "chuck": b("nozzle_lathe_chuck"),
-          "particle": b("nozzle_lathe_spindle")}
-    # spindle along Z, centred on the block axis (rotates around (8,8))
-    spindle = [el((6.5, 6.5, 4), (9.5, 9.5, 12), "#spindle", faces=("east", "west", "up", "down")),
+    # the spindle is Create's own shaft texture, laid along Z (rotates around (8,8))
+    sp = {"spindle": "create:block/axis", "chuck": b("nozzle_lathe_chuck"), "particle": "create:block/axis"}
+    shaft = {f: {"texture": "#spindle", "uv": [6, 0, 10, 8], **({"rotation": 90} if f in ("east", "west") else {})}
+             for f in ("east", "west", "up", "down")}
+    spindle = [{"from": [6, 6, 4], "to": [10, 10, 12], "faces": shaft},
                el((5, 5, 4), (11, 11, 6), {"north": "#chuck", "south": "#chuck", "east": "#spindle",
                                            "west": "#spindle", "up": "#spindle", "down": "#spindle"})]
     put_model("block/nozzle_lathe/spindle", model(sp, spindle))
@@ -190,6 +191,8 @@ def hull_el(y0, y1, side="#side", end="#end", r=(2, 14), ends=True):
 
 def segment(name, textures, els, state=None, item=True):
     textures.setdefault("particle", b("rocket_hull"))
+    textures.setdefault("band", b("rocket_band"))
+    textures.setdefault("rail", b("rocket_rail"))
     put_model(f"block/{name}", model(textures, els))
     if state is None:
         put_state(name, variants({"": entry(b(name))}))
@@ -197,49 +200,103 @@ def segment(name, textures, els, state=None, item=True):
         item_from_block(name)
 
 
+# Segment kit, after the way Ad Astra builds its rockets out of boxes (studied, not copied): a square hull, a corner
+# rail on each edge standing half a pixel proud, and a wider band at each joint so a stack reads as panels bolted
+# together. Octagonal parts (bells, rings) are a square plus the same square turned 45 degrees.
+
+def rails(y0, y1, inset=1.5, w=2):
+    out = []
+    for (x, z) in ((inset, inset), (16 - inset - w, inset), (inset, 16 - inset - w), (16 - inset - w, 16 - inset - w)):
+        out.append(el((x, y0, z), (x + w, y1, z + w), "#rail", faces=HULL_FACES + ("up", "down")))
+    return out
+
+
+def band(y0, y1, r=(1, 15)):
+    return el((r[0], y0, r[0]), (r[1], y1, r[1]), {**{f: "#band" for f in HULL_FACES}, "up": "#end", "down": "#end"})
+
+
+def octo(y0, y1, half, tex, faces=None, down=None, up=None):
+    """A square of half-width `half` plus its 45 degree twin: an octagonal ring/disc."""
+    f = {k: tex for k in (faces or HULL_FACES)}
+    if down:
+        f["down"] = down
+    if up:
+        f["up"] = up
+    a, c = 8 - half, 8 + half
+    # four squares at 22.5 degree steps make a near-round 16-point outline
+    return [el((a, y0, a), (c, y1, c), f)] + [el((a, y0, a), (c, y1, c), f, rot=(ang, "y", (8, 8, 8)))
+                                              for ang in (22.5, 45, -22.5)]
+
+
+def body(y0=0, y1=16, top_band=True, bottom_band=True, side="#side"):
+    out = [hull_el(y0, y1, side=side)] + rails(y0, y1)
+    if bottom_band:
+        out.append(band(y0, y0 + 1.5))
+    if top_band:
+        out.append(band(y1 - 1.5, y1))
+    return out
+
+
 def rocket():
     end = b("rocket_hull_end")
-    segment("nose_cone", {"side": b("nose_cone"), "end": end, "tip": b("nose_cone_tip")}, [
-        el((2, 0, 2), (14, 6, 14), {**{f: "#side" for f in HULL_FACES}, "down": "#end", "up": "#end"}),
-        el((3.5, 6, 3.5), (12.5, 11, 12.5), {**{f: "#side" for f in HULL_FACES}, "up": "#tip"}),
-        el((5.5, 11, 5.5), (10.5, 14.5, 10.5), {**{f: "#side" for f in HULL_FACES}, "up": "#tip"}),
-        el((7, 14.5, 7), (9, 16, 9), {**{f: "#side" for f in HULL_FACES}, "up": "#tip"})])
-    segment("guidance_module", {"side": b("guidance_module"), "end": end, "antenna": b("telemetry_antenna")},
-            [hull_el(0, 16), el((11, 16, 7.5), (12, 16.01, 8.5), "#antenna", faces=("up",))])
+    # nose: an ogive of near-round rings (see octo) stepping in towards a red spire, with a band at the joint
+    nose = [band(0, 1.5)]
+    for (y0, y1, half) in ((0, 3, 6), (3, 6, 5.5), (6, 8.5, 4.75), (8.5, 10.5, 3.75), (10.5, 12.5, 2.75),
+                           (12.5, 14, 1.75)):
+        tex = "#tip" if y0 >= 10.5 else "#side"
+        nose += octo(y0, y1, half, tex, up="#tip" if y0 >= 10.5 else "#end", down="#end" if y0 == 0 else None)
+    nose += [el((7.5, 14, 7.5), (8.5, 16, 8.5), "#tip")]
+    segment("nose_cone", {"side": b("nose_cone"), "panel": b("nose_cone"), "end": end, "tip": b("nose_cone_tip")}, nose)
+
+    segment("guidance_module", {"side": b("guidance_module"), "end": end, "antenna": b("telemetry_antenna"),
+                                "window": b("rocket_window")},
+            body() + [el((5, 5, 13.5), (11, 11, 14.5), "#window", faces=("south", "east", "west", "up", "down")),
+                      el((10.5, 15.5, 7.5), (11.5, 18, 8.5), "#antenna",
+                         uv={k: [7, 2, 8, 4.5] for k in HULL_FACES}),
+                      el((10, 17.5, 7), (12, 18.5, 9), "#antenna",
+                         uv={**{k: [6, 0, 8, 1] for k in HULL_FACES}, "up": [6, 0, 8, 2], "down": [6, 0, 8, 2]})])
     for w in ("he", "incendiary", "cluster", "bunker_buster", "mining_charge"):
-        segment(f"{w}_warhead", {"side": b(f"{w}_warhead"), "end": end}, [hull_el(0, 16)])
-    segment("liquid_fuel_tank", {"side": b("liquid_fuel_tank"), "end": end}, [hull_el(0, 16)])
+        segment(f"{w}_warhead", {"side": b(f"{w}_warhead"), "end": end}, body())
+    segment("liquid_fuel_tank", {"side": b("liquid_fuel_tank"), "end": end, "pipe": b("rocket_pipe")},
+            body() + [el((14, 1.5, 10), (15.5, 14.5, 11.5), "#pipe"),
+                      el((13.5, 4, 9.5), (16, 5, 12), "#band"), el((13.5, 11, 9.5), (16, 12, 12), "#band")])
     segment("liquid_rocket_engine", {"side": b("liquid_rocket_engine"), "end": end,
-                                     "bell": b("rocket_nozzle_bell"), "inside": b("rocket_nozzle_inside")}, [
-        hull_el(6, 16),
-        el((5, 4, 5), (11, 6, 11), {f: "#bell" for f in HULL_FACES}),
-        el((4, 2, 4), (12, 4, 12), {**{f: "#bell" for f in HULL_FACES}}),
-        el((3, 0, 3), (13, 2, 13), {**{f: "#bell" for f in HULL_FACES}, "down": "#inside"})])
+                                     "bell": b("rocket_nozzle_bell"), "inside": b("rocket_nozzle_inside")},
+            body(7, 16) + [el((3, 5.5, 3), (13, 7, 13), "#rail")] +
+            octo(4, 5.5, 2.5, "#bell") + octo(2, 4, 3.5, "#bell") +
+            octo(0, 2, 4.5, "#bell", down="#inside") +
+            [el((3.5, 3, 7.5), (4.5, 7, 8.5), "#rail"), el((11.5, 3, 7.5), (12.5, 7, 8.5), "#rail")])
     # solid motor: one model per fill stage
     v = {}
     for fill in ("empty", "uncured", "cured"):
         put_model(f"block/solid_rocket_motor_{fill}", model(
             {"side": b(f"solid_rocket_motor_{fill}"), "top": b(f"solid_rocket_motor_top_{fill}"), "end": end,
-             "bell": b("rocket_nozzle_bell"), "inside": b("rocket_nozzle_inside"),
-             "particle": b(f"solid_rocket_motor_{fill}")},
-            [el((3, 2, 3), (13, 16, 13), {**{f: "#side" for f in HULL_FACES}, "up": "#top", "down": "#end"}),
-             el((4, 0, 4), (12, 2, 12), {**{f: "#bell" for f in HULL_FACES}, "down": "#inside"})]))
+             "bell": b("rocket_nozzle_bell"), "inside": b("rocket_nozzle_inside"), "band": b("rocket_band"),
+             "rail": b("rocket_rail"), "particle": b(f"solid_rocket_motor_{fill}")},
+            [el((2.5, 2, 2.5), (13.5, 16, 13.5), {**{f: "#side" for f in HULL_FACES}, "up": "#top", "down": "#end"}),
+             band(2, 3.5, (1.5, 14.5)), band(8.25, 9.75, (1.5, 14.5)), band(14.5, 16, (1.5, 14.5))] +
+            octo(0, 2, 3.5, "#bell", down="#inside")))
         v[f"fill={fill}"] = entry(b(f"solid_rocket_motor_{fill}"))
     put_state("solid_rocket_motor", variants(v))
     put_model("item/solid_rocket_motor", {"parent": b("solid_rocket_motor_cured"), "overrides": [
         {"predicate": {f"{NS}:fill": 0.0}, "model": b("solid_rocket_motor_empty")},
         {"predicate": {f"{NS}:fill": 0.5}, "model": b("solid_rocket_motor_uncured")},
         {"predicate": {f"{NS}:fill": 1.0}, "model": b("solid_rocket_motor_cured")}]})
-    fins = [hull_el(0, 16)]
-    for (a, c) in (((0, 7.5), (2, 8.5)), ((14, 7.5), (16, 8.5))):
-        fins += [el((a[0], 0, a[1]), (c[0], 9, c[1]), "#fin"), el((a[0] + (1 if a[0] == 0 else 0), 9, a[1]),
-                                                                  (c[0] - (1 if a[0] == 14 else 0), 12, c[1]), "#fin")]
-    for (a, c) in (((7.5, 0), (8.5, 2)), ((7.5, 14), (8.5, 16))):
-        fins += [el((a[0], 0, a[1]), (c[0], 9, c[1]), "#fin"), el((a[0], 9, a[1] + (1 if a[1] == 0 else 0)),
-                                                                  (c[0], 12, c[1] - (1 if a[1] == 14 else 0)), "#fin")]
+    # fins: two crossed plates turned 45 degrees, so four swept fins stand out from the hull's corners
+    fins = body()
+    for ang in (45, -45):
+        for (x0, x1, y0, y1) in ((-9, 25, 0, 7), (-6, 22, 7, 10), (-2.5, 18.5, 10, 13)):
+            # explicit UVs: the plates reach past the block, where projected UVs would leave the sprite
+            u0, u1 = (x0 + 9) * 16 / 34, (x1 + 9) * 16 / 34
+            v0, v1 = 16 - y1, 16 - y0
+            fins.append(el((x0, y0, 7.5), (x1, y1, 8.5), "#fin", rot=(ang, "y", (8, 8, 8)),
+                           uv={"north": [u0, v0, u1, v1], "south": [u0, v0, u1, v1], "east": [0, v0, 1, v1],
+                               "west": [0, v0, 1, v1], "up": [u0, 0, u1, 1], "down": [u0, 15, u1, 16]}))
     segment("fin_section", {"side": b("rocket_hull"), "end": end, "fin": b("fin_section_fin")}, fins)
-    segment("stage_separator", {"side": b("stage_separator"), "end": end}, [
-        hull_el(0, 7), el((1.5, 7, 1.5), (14.5, 9, 14.5), "#side"), hull_el(9, 16)])
+    segment("stage_separator", {"side": b("stage_separator"), "end": end, "bolt": b("rocket_band")}, [
+        hull_el(0, 6), hull_el(10, 16), el((3.5, 6, 3.5), (12.5, 10, 12.5), "#rail", faces=HULL_FACES),
+        band(7, 9), band(0, 1.5), band(14.5, 16)] + rails(0, 6) + rails(10, 16) +
+        [el((x, 6.5, z), (x + 1, 9.5, z + 1), "#bolt") for (x, z) in ((0.5, 7.5), (14.5, 7.5), (7.5, 0.5), (7.5, 14.5))])
     # exhaust glow partials (translucent, full bright): the flame fills the block below the nozzle
     for name, tex in (("liquid_rocket_engine/glow", "engine_flame"), ("solid_rocket_motor/glow", "motor_flame")):
         w = (4, 12) if "solid" in name else (3, 13)
@@ -279,8 +336,9 @@ def rail():
 
 
 def mast():
-    t = {"tower": b("umbilical_mast_tower"), "base": b("umbilical_mast_base"), "valve": b("umbilical_mast_valve"),
-         "particle": b("umbilical_mast_base")}
+    # base and core are Create's andesite casing; the lattice tower, valve, arm and hose are ours
+    t = {"tower": b("umbilical_mast_tower"), "base": "create:block/andesite_casing", "valve": b("umbilical_mast_valve"),
+         "particle": "create:block/andesite_casing"}
     els = [el((2, 0, 2), (14, 4, 14), "#base", cull={"down": "down"}),
            el((5, 4, 5), (11, 16, 11), "#tower", faces=HULL_FACES),
            el((7, 4, 7), (9, 16, 9), "#base", faces=HULL_FACES),
@@ -376,8 +434,8 @@ def radar():
 
 
 def telemetry():
-    t = {"base": b("telemetry_receiver"), "ant": b("telemetry_antenna"), "frame": b("duralumin_casing"),
-         "particle": b("telemetry_receiver")}
+    t = {"base": "create:block/andesite_casing", "ant": b("telemetry_antenna"), "frame": "create:block/andesite_casing",
+         "particle": "create:block/andesite_casing"}
     els = [el((3, 0, 3), (13, 5, 13), {"north": "#base", "east": "#base", "south": "#base", "west": "#base",
                                        "up": "#frame", "down": "#frame"}, cull={"down": "down"}),
            el((7.5, 5, 7.5), (8.5, 15, 8.5), "#ant"),
@@ -393,7 +451,7 @@ def telemetry():
 
 def clamp():
     # block model authored for facing SOUTH (rocket to the south): base on the north side
-    t = {"base": b("launch_clamp_base"), "particle": b("launch_clamp_base")}
+    t = {"base": "create:block/industrial_iron_block", "particle": "create:block/industrial_iron_block"}
     base = [el((0, 0, 0), (16, 4, 6), "#base", cull={"down": "down"})]
     put_model("block/launch_clamp/block", model(t, base))
     # jaw partial authored gripping NORTH (renderer turns it by horizontalAngle(facing) + 180), hinge at y4 z12
@@ -409,7 +467,7 @@ def clamp():
 
 
 def siren():
-    t = {"base": b("warning_siren_base"), "particle": b("warning_siren_base")}
+    t = {"base": "create:block/industrial_iron_block", "particle": "create:block/industrial_iron_block"}
     base = [el((4, 0, 4), (12, 4, 12), "#base", cull={"down": "down"})]
     put_model("block/warning_siren/block", model(t, base))
     h = {"head": b("warning_siren_head"), "lens": b("warning_siren_lens"), "particle": b("warning_siren_head")}
@@ -442,6 +500,28 @@ def items():
         item_generated(i)
     put_model("item/target_designator", {"parent": "minecraft:item/handheld",
                                          "textures": {"layer0": f"{NS}:item/target_designator"}})
+    put_model("item/packed_rocket", packed_rocket())
+
+
+# The packed rocket is drawn by PackedRocketItemRenderer: the real segment models, centred in the unit cube,
+# axis along +y, at most 3 blocks long. These transforms lay it along the forearm like a launcher tube (the
+# held pose Ad Astra uses for its rockets, worked out again for a centred model) and stand it diagonally in
+# the slot. tools/preview_held.py draws every view from this JSON.
+PACKED_ROCKET_DISPLAY = {
+    "thirdperson_righthand": {"rotation": [-12, 0, 0], "translation": [0, 3, 0], "scale": [0.7, 0.7, 0.7]},
+    "thirdperson_lefthand": {"rotation": [-12, 0, 0], "translation": [0, 3, 0], "scale": [0.7, 0.7, 0.7]},
+    "firstperson_righthand": {"rotation": [-80, 0, 8], "translation": [0, 2, -6], "scale": [0.45, 0.45, 0.45]},
+    "firstperson_lefthand": {"rotation": [-80, 0, 8], "translation": [0, 2, -6], "scale": [0.45, 0.45, 0.45]},
+    "gui": {"rotation": [20, 30, -45], "translation": [0, 0, 0], "scale": [0.42, 0.42, 0.42]},
+    "ground": {"rotation": [0, 0, 0], "translation": [0, 3, 0], "scale": [0.25, 0.25, 0.25]},
+    "fixed": {"rotation": [0, 180, -45], "translation": [0, 0, 0], "scale": [0.38, 0.38, 0.38]},
+    "head": {"rotation": [0, 0, 0], "translation": [0, 15, 0], "scale": [0.3, 0.3, 0.3]},
+}
+
+
+def packed_rocket():
+    return {"parent": "minecraft:builtin/entity", "gui_light": "side",
+            "textures": {"particle": f"{NS}:block/rocket_hull"}, "display": PACKED_ROCKET_DISPLAY}
 
 
 def build():

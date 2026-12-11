@@ -3,9 +3,9 @@
   "parent": "block/block",
   "textures": {
     "tower": "create_ballistix:block/umbilical_mast_tower",
-    "base": "create_ballistix:block/umbilical_mast_base",
+    "base": "create:block/andesite_casing",
     "valve": "create_ballistix:block/umbilical_mast_valve",
-    "particle": "create_ballistix:block/umbilical_mast_base"
+    "particle": "create:block/andesite_casing"
   },
   "render_type": "cutout",
   "elements": [

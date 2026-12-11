@@ -22,6 +22,9 @@ def write(base, rel, obj):
         f.write("\n")
 
 
+CREATE_TEX = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "reference", "create_assets", "textures")
+
+
 def check_textures(out):
     missing = set()
     tex_root = os.path.join(ASSETS, "textures")
@@ -32,6 +35,11 @@ def check_textures(out):
             if v.startswith("create_ballistix:"):
                 path = os.path.join(tex_root, v.split(":", 1)[1] + ".png")
                 if not os.path.exists(path):
+                    missing.add(v)
+            elif v.startswith("create:") and os.path.isdir(CREATE_TEX):
+                # Create's own textures, referenced by name; checked against a local copy of Create's
+                # assets (reference/, git-ignored) when there is one
+                if not os.path.exists(os.path.join(CREATE_TEX, v.split(":", 1)[1] + ".png")):
                     missing.add(v)
     return missing
 

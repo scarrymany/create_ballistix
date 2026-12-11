@@ -16,6 +16,7 @@ First version, for Minecraft 1.21.1, NeoForge 21.1.219 and Create 6.0.10.
   protection mods and the `ballistixBlockDamage` game rule.
 - Goggle tooltips, Ponder scenes, JEI and EMI categories, Jade tooltips, Display Link sources, CC: Tweaked
   peripherals.
+- Packed Rocket: pick a finished rocket up off its pad with a Wrench and stand it on another pad.
 - English, Russian and Ukrainian.
 - JUnit tests for the flight model and solver; GameTests for rocket validation, fuel, controller pairing and
   explosion protection.

@@ -12,3 +12,8 @@
   need none to be understood, but the spec's wording could be read as wanting one per block.
 - **Balance is untested in play.** Thrust, burn times, blast power and ranges follow the spec and live in the
   server config so they can be tuned without a rebuild.
+- **Packed Rocket views are tuned without a client.** `tools/preview_held.py` reproduces the vanilla transform
+  chain, but bobbing, arm swing and real lighting are not modelled; nudge the transforms in `res_models.py` if
+  the rocket sits a little off in game.
+- **Create textures are referenced, not shipped.** If a future Create version renames `axis`, `andesite_casing`
+  or `industrial_iron_block`, those parts show the missing texture until the names are updated.

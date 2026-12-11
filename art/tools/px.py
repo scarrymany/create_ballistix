@@ -38,6 +38,9 @@ class Ramps:
     brass = _load("create_brass")
     andesite = _load("create_andesite")
     iron = _load("create_iron")
+    # Dark plank inset for casings (our own values, in the warm brown range Create uses for casing wood).
+    wood = [(0x33, 0x20, 0x0f, 255), (0x3d, 0x27, 0x13, 255), (0x48, 0x2f, 0x17, 255), (0x53, 0x38, 0x1c, 255),
+            (0x5f, 0x42, 0x22, 255), (0x6d, 0x4d, 0x29, 255), (0x7c, 0x5a, 0x31, 255), (0x8a, 0x66, 0x39, 255)]
 
 
 R = Ramps
@@ -149,6 +152,20 @@ def hazard(img, x0, y0, x1, y1, phase=0, width=3, slope=1):
             else:
                 c = R.hd[2] if k == width else R.hd[1]
             put(img, x, y, c)
+
+
+def soft(img, x0, y0, x1, y1, ramp, idx, seed, spread=1, blobs=None, size=(2, 5), mask=None):
+    """Create-style stone/metal grain: base tone with soft blobs one step lighter and darker (never salt-and-pepper)."""
+    rect(img, x0, y0, x1, y1, ramp[idx]) if mask is None else None
+    w, h = x1 - x0 + 1, y1 - y0 + 1
+    n = blobs if blobs is not None else max(4, w * h // 9)
+    cols = []
+    for k in range(1, spread + 1):
+        if idx - k >= 0:
+            cols.append(ramp[idx - k])
+        if idx + k < len(ramp):
+            cols.append(ramp[idx + k])
+    clusters(img, x0, y0, x1, y1, cols, n, seed, size, mask=mask, wrap=(w == 16 and h == 16))
 
 
 def lerp(a, b, t):
