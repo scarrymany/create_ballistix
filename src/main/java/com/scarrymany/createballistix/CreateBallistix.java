@@ -19,7 +19,7 @@ import com.scarrymany.createballistix.registry.CBParticles;
 import com.scarrymany.createballistix.registry.CBRecipeTypes;
 import com.scarrymany.createballistix.registry.CBSounds;
 import com.scarrymany.createballistix.registry.CBStress;
-import com.scarrymany.createballistix.physics.RocketChunkLoading;
+import com.scarrymany.createballistix.content.flight.RocketChunkLoading;
 import com.simibubi.create.foundation.data.CreateRegistrate;
 import com.simibubi.create.foundation.item.ItemDescription;
 import com.simibubi.create.foundation.item.KineticStats;
