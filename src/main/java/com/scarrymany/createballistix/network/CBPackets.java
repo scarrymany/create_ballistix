@@ -4,7 +4,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 public class CBPackets {
-	public static final String VERSION = "3";
+	public static final String VERSION = "4";
 
 	public static void register(RegisterPayloadHandlersEvent event) {
 		PayloadRegistrar r = event.registrar(VERSION);
@@ -14,6 +14,7 @@ public class CBPackets {
 		r.playToServer(TabletChannelPacket.TYPE, TabletChannelPacket.STREAM_CODEC, TabletChannelPacket::handle);
 		r.playToServer(DroneCommandPacket.TYPE, DroneCommandPacket.STREAM_CODEC, DroneCommandPacket::handle);
 		r.playToServer(DroneInputPacket.TYPE, DroneInputPacket.STREAM_CODEC, DroneInputPacket::handle);
+		r.playToServer(DronePhotoPacket.TYPE, DronePhotoPacket.STREAM_CODEC, DronePhotoPacket::handle);
 		r.playToServer(DockLaunchPacket.TYPE, DockLaunchPacket.STREAM_CODEC, DockLaunchPacket::handle);
 	}
 }

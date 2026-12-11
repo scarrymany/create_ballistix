@@ -14,5 +14,6 @@ public class CBStress {
 		BlockStressValues.IMPACTS.register(CBBlocks.SILO_HATCH.get(), () -> CBConfigs.server().siloHatchStress.get());
 		BlockStressValues.IMPACTS.register(CBBlocks.RADAR_DISH.get(), () -> CBConfigs.server().radarStress.get());
 		BlockStressValues.IMPACTS.register(CBBlocks.WARNING_SIREN.get(), () -> 1.0);
+		BlockStressValues.IMPACTS.register(CBBlocks.DRONE_DOCK.get(), () -> CBConfigs.server().dockStress.get());
 	}
 }

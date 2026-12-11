@@ -13,7 +13,7 @@ import net.neoforged.neoforge.common.ModConfigSpec.IntValue;
  */
 public class CBServerConfig {
 	// --- stress (SU per RPM) ---
-	public final DoubleValue casterStress, latheStress, siloHatchStress, radarStress;
+	public final DoubleValue casterStress, latheStress, siloHatchStress, radarStress, dockStress;
 	// --- machines ---
 	public final IntValue casterFillMb, casterTicks;
 	public final IntValue curingTicksHeated, curingTicksSuperheated;
@@ -28,7 +28,7 @@ public class CBServerConfig {
 	public final IntValue liquidEngineBurnMbPerTick, solidMotorBurnTicks, fuelTankCapacity;
 	// --- drone ---
 	public final IntValue droneLinkRange, droneFlightTicks, droneChargeTicks, droneCruiseAltitude, droneCargoRange;
-	public final DoubleValue droneCruiseSpeed, droneDiveSpeed, droneHealth;
+	public final DoubleValue droneCruiseSpeed, droneDiveSpeed, droneHealth, droneManualSpeed;
 	// --- explosions ---
 	public final IntValue explosionRays, blockBudgetPerTick, maxFallingDebris;
 	public final DoubleValue fallingDebrisChance, shockwaveSpeed, coverFactor, glassBreakFactor;
@@ -42,6 +42,8 @@ public class CBServerConfig {
 		latheStress = b.defineInRange("nozzleLathe", 8.0, 0, 1024);
 		siloHatchStress = b.comment("Applied only while the doors move").defineInRange("siloHatch", 16.0, 0, 1024);
 		radarStress = b.defineInRange("radarDish", 2.0, 0, 1024);
+		dockStress = b.comment("Drawn by a Drone Dock; its shaft speeds up charging")
+			.defineInRange("droneDock", 4.0, 0, 1024);
 		b.pop();
 
 		b.push("machines");
@@ -105,6 +107,8 @@ public class CBServerConfig {
 		droneHealth = b.defineInRange("health", 6.0, 1.0, 200.0);
 		droneCargoRange = b.comment("Farthest a Drone Dock sends a package, in blocks; the battery must also last the "
 			+ "round trip").defineInRange("cargoRange", 3000, 16, 10000);
+		droneManualSpeed = b.comment("Top speed in hand flight, blocks per tick; sprint gives 60% more")
+			.defineInRange("manualSpeed", 0.6, 0.1, 4.0);
 		b.pop();
 
 		b.push("explosions");

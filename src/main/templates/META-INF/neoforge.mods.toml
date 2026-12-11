@@ -13,6 +13,10 @@ logoFile="logo.png"
 # adds the over-the-head carrying pose for packed rockets (client/OverheadCarry)
 enumExtensions="META-INF/enumextensions.json"
 
+# one client mixin: the drone's thermal camera makes living things glow (mixin/client/MinecraftMixin)
+[[mixins]]
+config="create_ballistix.mixins.json"
+
 [[dependencies.${mod_id}]]
     modId="neoforge"
     type="required"

@@ -8,8 +8,7 @@ import javax.annotation.Nullable;
 import com.scarrymany.createballistix.CreateBallistix;
 import com.scarrymany.createballistix.config.CBConfigs;
 import com.scarrymany.createballistix.config.CBServerConfig;
-import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
+import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 
 import net.minecraft.ChatFormatting;
@@ -29,10 +28,17 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/** Holds the package waiting to be sent and the last drop point; finds the drone standing on the pad. */
-public class DroneDockBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
+/**
+ * Holds the package waiting to be sent and the last drop point; finds the drone standing on the pad. Turned by a shaft
+ * from below it also speeds up charging.
+ */
+public class DroneDockBlockEntity extends KineticBlockEntity {
 	/** Closer than this the drone would drop the package on its own pad. */
 	public static final int MIN_DISTANCE = 8;
+	/** Every this many RPM on the shaft adds one more plain charge rate, so 64 RPM charges three times as fast. */
+	public static final float RPM_PER_RATE = 32;
+	/** Most a shaft can speed charging up, at 256 RPM. */
+	public static final float MAX_MULTIPLIER = 9;
 
 	private ItemStack cargo = ItemStack.EMPTY;
 	@Nullable
@@ -43,7 +49,21 @@ public class DroneDockBlockEntity extends SmartBlockEntity implements IHaveGoggl
 	}
 
 	@Override
-	public void addBehaviours(List<BlockEntityBehaviour> behaviours) {}
+	public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+		super.addBehaviours(behaviours);
+	}
+
+	/** How many times faster than lying on the ground a drone on this pad charges right now. */
+	public float chargeMultiplier() {
+		return chargeMultiplier(getSpeed(), isOverStressed());
+	}
+
+	/** {@link #chargeMultiplier()} for a shaft speed; an overstressed network gives no boost. Plain Java for tests. */
+	public static float chargeMultiplier(float rpm, boolean overstressed) {
+		if (overstressed)
+			return 1;
+		return Math.min(MAX_MULTIPLIER, 1 + Math.abs(rpm) / RPM_PER_RATE);
+	}
 
 	public ItemStack getCargo() {
 		return cargo;
@@ -162,6 +182,12 @@ public class DroneDockBlockEntity extends SmartBlockEntity implements IHaveGoggl
 	@Override
 	public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
 		CreateBallistix.lang().translate("gui.goggles.drone_dock").forGoggles(tooltip);
+		CreateBallistix.lang().translate("dock.charge_rate", String.format(java.util.Locale.ROOT, "%.1f", chargeMultiplier()))
+			.style(getSpeed() == 0 ? ChatFormatting.DARK_GRAY : ChatFormatting.YELLOW).forGoggles(tooltip, 1);
+		DroneEntity drone = findDrone();
+		if (drone != null)
+			CreateBallistix.lang().translate("dock.drone_battery", Math.round(drone.getBattery() * 100))
+				.style(ChatFormatting.GRAY).forGoggles(tooltip, 1);
 		if (cargo.isEmpty())
 			CreateBallistix.lang().translate("dock.empty").style(ChatFormatting.GRAY).forGoggles(tooltip, 1);
 		else
@@ -169,6 +195,7 @@ public class DroneDockBlockEntity extends SmartBlockEntity implements IHaveGoggl
 		if (target != null)
 			CreateBallistix.lang().text(target.getX() + " / " + target.getZ()).style(ChatFormatting.AQUA)
 				.forGoggles(tooltip, 1);
+		super.addToGoggleTooltip(tooltip, isPlayerSneaking);
 		return true;
 	}
 

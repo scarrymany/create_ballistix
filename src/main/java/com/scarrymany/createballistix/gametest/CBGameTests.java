@@ -264,8 +264,71 @@ public class CBGameTests {
 				"no package at the drop point; drone " + drone.getMode() + " at " + drone.position());
 			h.assertTrue(drone.getMode() == DroneMode.LANDED, "drone still " + drone.getMode());
 			double off = Math.hypot(drone.getX() - (home.getX() + 0.5), drone.getZ() - (home.getZ() + 0.5));
-			h.assertTrue(off < 1.5, "drone landed " + off + " blocks off its dock");
+			h.assertTrue(off < 0.4, "drone landed " + off + " blocks off the middle of its dock");
+			h.assertTrue(drone.getY() > home.getY() - 0.5, "drone landed beside its dock, at y " + drone.getY());
 			h.assertTrue(drone.getCargo().isEmpty(), "drone came back with its cargo");
 		});
+	}
+
+	/** Hand flight: the keys move the drone the way the camera faces, and it comes to a stop when they are let go. */
+	@GameTest(template = PLATFORM, timeoutTicks = 200, skyAccess = true)
+	public static void manualFlightFollowsKeysAndHovers(GameTestHelper h) {
+		DroneEntity drone = DroneEntity.place(h.getLevel(), at(h, 4.5, 1, 1.5), 0,
+			new DroneData(DroneChannel.DEFAULT, 1, Optional.empty()));
+		drone.command(DroneEntity.Command.MANUAL, null);
+		h.assertTrue(drone.getMode() == DroneMode.MANUAL, "expected MANUAL, got " + drone.getMode());
+		double startZ = drone.getZ();
+		// climb for a second, then fly forward facing south (yaw 0) for two seconds, then let go
+		h.onEachTick(() -> {
+			long t = h.getTick();
+			if (t < 20)
+				drone.input(0, 0, 1, 0, false);
+			else if (t < 60)
+				drone.input(1, 0, 0, 0, false);
+		});
+		h.runAtTickTime(90, () -> {
+			h.assertTrue(drone.getMode() == DroneMode.MANUAL, "drone left hand flight: " + drone.getMode());
+			h.assertTrue(drone.getZ() > startZ + 3, "drone did not fly forward: moved " + (drone.getZ() - startZ));
+			h.assertTrue(drone.altitude() > 2, "drone did not climb, altitude " + drone.altitude());
+			double speed = drone.getDeltaMovement().length();
+			h.assertTrue(speed < 0.02, "drone should hover once the keys are let go, speed " + speed);
+			drone.discard();
+			h.succeed();
+		});
+	}
+
+	/** An empty battery no longer drops the drone like a stone: it sinks slowly and sets down in one piece. */
+	@GameTest(template = PLATFORM, timeoutTicks = 500, skyAccess = true)
+	public static void flatBatterySinksAndLands(GameTestHelper h) {
+		DroneEntity drone = DroneEntity.place(h.getLevel(), at(h, 4.5, 1, 4.5), 0,
+			new DroneData(DroneChannel.DEFAULT, 0.003f, Optional.empty()));
+		drone.command(DroneEntity.Command.MANUAL, null);
+		boolean[] sank = {false};
+		h.onEachTick(() -> {
+			if (drone.getMode() == DroneMode.MANUAL)
+				drone.input(0, 0, 1, 0, false);
+			if (drone.getMode() == DroneMode.DESCENT)
+				sank[0] = true;
+		});
+		h.succeedWhen(() -> {
+			h.assertTrue(sank[0], "the drone never went into the slow descent; mode " + drone.getMode());
+			h.assertTrue(drone.isAlive(), "the drone broke on landing");
+			h.assertTrue(drone.getMode() == DroneMode.LANDED, "drone still " + drone.getMode());
+		});
+	}
+
+	@GameTest(template = PLATFORM)
+	public static void dockChargesFasterWithRpm(GameTestHelper h) {
+		float idle = DroneDockBlockEntity.chargeMultiplier(0, false);
+		float slow = DroneDockBlockEntity.chargeMultiplier(32, false);
+		float fast = DroneDockBlockEntity.chargeMultiplier(-128, false);
+		float jammed = DroneDockBlockEntity.chargeMultiplier(256, true);
+		float max = DroneDockBlockEntity.chargeMultiplier(100000, false);
+		h.assertTrue(idle == 1, "a still dock charges at the plain rate, got " + idle);
+		h.assertTrue(slow == 2, "32 RPM should double the rate, got " + slow);
+		h.assertTrue(fast == 5, "the direction of the shaft must not matter, got " + fast);
+		h.assertTrue(jammed == 1, "an overstressed dock gives no boost, got " + jammed);
+		h.assertTrue(max == DroneDockBlockEntity.MAX_MULTIPLIER, "the boost must be capped, got " + max);
+		h.succeed();
 	}
 }
