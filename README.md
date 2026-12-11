@@ -8,7 +8,8 @@ computer and watch the shockwave roll out.
 - Create 6.0.10 (required)
 - Optional: JEI or EMI, Jade, CC: Tweaked
 
-> Status: the full mod is written but has not been compiled yet. See [BUILD_NOTES.md](BUILD_NOTES.md).
+> Status: 1.0.0 builds, passes its JUnit tests and GameTests, and the client loads with no resource errors.
+> It has not been play-tested in a world yet; see [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 
 ## Documentation
 - [Gameplay guide](docs/GAMEPLAY.md): from ore to impact

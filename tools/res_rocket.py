@@ -342,10 +342,9 @@ def lathe_models():
     shaft = {f: {"texture": "#axis", "uv": [6, 0, 10, 1], **({"rotation": 90} if f in ("east", "west") else {})}
              for f in ("east", "west", "up", "down")}
     spindle = [
-        # stub of shaft at the back face, the hidden run through the headstock, the chuck body (a round
-        # disc built from touching boxes, none overlapping) and four jaws
+        # stub of shaft at the back face, the chuck body (a round disc built from touching boxes, none
+        # overlapping) and four jaws; the run through the headstock is hidden, and Minecraft rejects a faceless element
         {"from": [6, 6, 0], "to": [10, 10, 1], "faces": dict(shaft, north={"texture": "#axis_top", "uv": [6, 6, 10, 10]})},
-        {"from": [6, 6, 1], "to": [10, 10, 4], "faces": {}},
         bx((6, 4.5, 4), (10, 11.5, 6), "#dark", faces=("south", "up", "down")),
         bx((4.5, 6, 4), (6, 10, 6), "#dark", faces=("south", "west", "up", "down")),
         bx((10, 6, 4), (11.5, 10, 6), "#dark", faces=("south", "east", "up", "down")),

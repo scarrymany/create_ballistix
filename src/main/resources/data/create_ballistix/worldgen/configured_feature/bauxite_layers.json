@@ -1,6 +1,7 @@
 {
   "type": "create:layered_ore",
   "config": {
+    "size": 32,
     "discard_chance_on_air_exposure": 0.0,
     "layer_patterns": [
       [

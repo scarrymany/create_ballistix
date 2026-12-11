@@ -1,8 +1,8 @@
 # Build notes for the local agent
 
-This addon was written in a sandbox that could not download Minecraft, NeoForge or Create (their mavens were
-blocked), so the mod itself has **never been compiled**. This file is what the next agent needs to take the
-branch `claude/create-ballistix` to a working jar.
+This addon was written in a sandbox that could not download Minecraft, NeoForge or Create. The first local
+build (2026-12-11) needed one compile fix and three resource fixes (see CHANGELOG.md); `build`,
+`runGameTestServer` and `runClient` now run cleanly. The notes below are kept for whoever works on it next.
 
 What *was* run in the sandbox:
 - every resource generator (textures, models, blockstates, loot, recipes, tags, worldgen, lang, sounds, Ponder and
@@ -105,6 +105,5 @@ in game. Tune these first, in this order (numbers are in the files named):
    and how many fire patches burn (3, or 8 for incendiary).
 
 ## 6. After it builds
-- Pin `create_version` and the EMI/Jade versions in `gradle.properties`.
 - Play through `docs/GAMEPLAY.md` once and note anything odd in `KNOWN_ISSUES.md`.
 - Update `PROGRESS.md` and `CHANGELOG.md`.

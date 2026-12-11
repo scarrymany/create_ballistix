@@ -24,7 +24,7 @@ SYMMETRIC = {"block/nose_cone", "block/guidance_module", "block/he_warhead", "bl
 # the porthole sits on the front only: mirrored across x=8, not z=8
 FRONT_ONLY = {"block/guidance_module"}
 # separate pieces are fine here (partials moved by a renderer, glow overlays)
-ALLOW_FLOAT = {"block/telemetry_receiver/light"}
+ALLOW_FLOAT = {"block/telemetry_receiver/light", "block/nozzle_lathe/spindle"}
 FACE_AXIS = {"north": (2, -1), "south": (2, 1), "west": (0, -1), "east": (0, 1), "down": (1, -1), "up": (1, 1)}
 
 

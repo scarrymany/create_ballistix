@@ -29,7 +29,8 @@ All 8 items of the spec have a model, texture, recipe and names. Extra items: tu
 the Nozzle Blank, the Rocket Nozzle, the incomplete Guidance Circuit, and buckets for Rocket Fuel and Propellant
 Slurry.
 
-## Left for the local agent
-- First compile and the fixes it needs.
-- Run the GameTests and a play-through of docs/GAMEPLAY.md.
-- Pin dependency versions.
+## First local build (2026-12-11)
+- [x] Compiles against Create 6.0.10-281, NeoForge 21.1.219; 40 JUnit tests pass.
+- [x] 7 GameTests pass on a dedicated test server.
+- [x] Client loads to the title screen with no resource errors.
+- [ ] Play-through of docs/GAMEPLAY.md.
