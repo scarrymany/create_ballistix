@@ -49,6 +49,8 @@ def main():
         for rel, obj in getattr(mod, "ROOT_OUT", {}).items():
             write(ROOT, rel, obj)
             n += 1
+    import gen_ponder_schematics
+    gen_ponder_schematics.main()
     missing = check_textures(res_models.OUT)
     print(f"{n} files written")
     if missing:

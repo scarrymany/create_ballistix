@@ -265,8 +265,8 @@ public class CBPonderScenes {
 		scene.markAsFinished();
 	}
 
-	// schematic electronics: 7x7 plate; controller (3,1,3) facing north; targeting computer (2,1,3); telemetry
-	// receiver (4,1,3); radar (3,2,5) on shaft (3,1,5) with creative motor (3,1,6)? kept simple: radar (5,1,5)
+	// schematic electronics: 7x7 plate; controller (3,1,3) facing north; targeting computer (2,1,3) facing north;
+	// telemetry receiver (4,1,3); radar dish (5,2,5) on a creative motor (5,1,5) facing up
 	public static void electronics(SceneBuilder builder, SceneBuildingUtil util) {
 		CreateSceneBuilder scene = new CreateSceneBuilder(builder);
 		scene.title("electronics", "Aiming, Telemetry and Radar");
@@ -305,9 +305,9 @@ public class CBPonderScenes {
 			.text("Read it with Goggles, or show it on a Display Board with a Display Link")
 			.pointAt(util.vector().topOf(receiver)).placeNearTarget();
 		scene.idle(70);
-		scene.world().showSection(util.select().fromTo(5, 1, 5, 5, 2, 5).add(util.select().fromTo(5, 1, 6, 5, 1, 6)),
+		scene.world().showSection(util.select().fromTo(5, 1, 5, 5, 2, 5),
 			Direction.DOWN);
-		scene.world().setKineticSpeed(util.select().fromTo(5, 1, 5, 5, 2, 6), 32);
+		scene.world().setKineticSpeed(util.select().fromTo(5, 1, 5, 5, 2, 5), 32);
 		scene.idle(10);
 		scene.overlay().showText(70).attachKeyFrame()
 			.text("A spinning Radar Dish detects rockets in flight; faster rotation means longer range")
@@ -321,7 +321,7 @@ public class CBPonderScenes {
 	}
 
 	// schematic silo_hatch: 5x5 plate with a 2x2 pit; leaves at (1,1,1)(2,1,1)(1,1,2)(2,1,2) hinged outward;
-	// shafts (0,1,1),(0,1,2) axis x, creative motor (... ) omitted: speed set directly
+	// shafts (0,1,1),(0,1,2) axis x; no motor, the scene sets the speed directly. The plate has a hole under the leaves.
 	public static void hatch(SceneBuilder builder, SceneBuildingUtil util) {
 		CreateSceneBuilder scene = new CreateSceneBuilder(builder);
 		scene.title("silo_hatch", "Silo Hatches");
