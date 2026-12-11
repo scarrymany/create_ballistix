@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " T ",
+    "BGB",
+    "BEB"
+  ],
+  "key": {
+    "T": {
+      "item": "create:transmitter"
+    },
+    "B": {
+      "tag": "c:plates/brass"
+    },
+    "G": {
+      "item": "minecraft:glass_pane"
+    },
+    "E": {
+      "item": "create:electron_tube"
+    }
+  },
+  "result": {
+    "id": "create_ballistix:drone_tablet"
+  }
+}

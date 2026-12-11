@@ -2,9 +2,13 @@ package com.scarrymany.createballistix.registry;
 
 import static com.scarrymany.createballistix.CreateBallistix.REGISTRATE;
 
+import com.scarrymany.createballistix.client.render.CargoDropRenderer;
+import com.scarrymany.createballistix.client.render.DroneRenderer;
 import com.scarrymany.createballistix.client.render.RocketRenderer;
 import com.scarrymany.createballistix.client.render.StageDebrisRenderer;
 import com.scarrymany.createballistix.client.render.SubmunitionRenderer;
+import com.scarrymany.createballistix.content.drone.CargoDropEntity;
+import com.scarrymany.createballistix.content.drone.DroneEntity;
 import com.scarrymany.createballistix.content.flight.RocketEntity;
 import com.scarrymany.createballistix.content.flight.StageDebrisEntity;
 import com.scarrymany.createballistix.content.flight.SubmunitionEntity;
@@ -33,6 +37,20 @@ public class CBEntities {
 		.properties(b -> b.sized(0.4f, 0.4f).clientTrackingRange(10).updateInterval(2)
 			.setShouldReceiveVelocityUpdates(true).fireImmune().noSummon())
 		.renderer(() -> SubmunitionRenderer::new)
+		.register();
+
+	/** Synced every tick like the rocket: its camera is watched at full frame rate. */
+	public static final EntityEntry<DroneEntity> DRONE = REGISTRATE
+		.entity("recon_drone", DroneEntity::new, MobCategory.MISC)
+		.properties(b -> b.sized(0.8f, 0.3f).clientTrackingRange(16).updateInterval(1)
+			.setShouldReceiveVelocityUpdates(true).noSummon())
+		.renderer(() -> DroneRenderer::new)
+		.register();
+
+	public static final EntityEntry<CargoDropEntity> CARGO_DROP = REGISTRATE
+		.entity("cargo_drop", CargoDropEntity::new, MobCategory.MISC)
+		.properties(b -> b.sized(0.75f, 0.75f).clientTrackingRange(10).updateInterval(2).noSummon())
+		.renderer(() -> CargoDropRenderer::new)
 		.register();
 
 	public static void register() {}

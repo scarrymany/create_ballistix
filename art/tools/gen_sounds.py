@@ -524,6 +524,40 @@ def fire_crackle():
     return loud((flame + pops) * env(n, 0.3, 0.6), 0.3, 1.3, 0.7)
 
 
+def drone_rotor():
+    """Four small motors and props (2.5 s loop): the blade-pass whine of each prop at a slightly different speed,
+    so they beat against each other, its harmonics, and the hiss of the prop wash."""
+    sec = 2.5
+    n = int(SR * sec)
+    whine = np.zeros(n)
+    for i, f in enumerate((178, 183, 189, 194)):
+        drift = 1 + 0.01 * np.sin(2 * np.pi * (0.4 + i * 0.13) * t(sec) + i)
+        for k, a in ((1, 1.0), (2, 0.45), (3, 0.25), (5, 0.08)):
+            whine += a * tone(f * k * drift, sec, phase=i * 1.3 + k)
+    wash = hp_f(lp_f(colored(sec, 611, 0.8), 3500, 2), 250, 2) * wobble(sec, 612, 6, 0.3)
+    x = norm(whine, 0.5) + norm(wash, 0.35)
+    return norm(loopable(x, 0.3), 0.75)
+
+
+def drone_feed_static():
+    """Analogue video receiver with a weak signal (3 s loop): broadband hiss, the buzz of the line sync and
+    scattered crackle."""
+    sec = 3.0
+    hiss = hp_f(lp_f(noise(sec, 621), 7000, 2), 300, 2) * wobble(sec, 622, 8, 0.35)
+    buzz = sum(a * tone(60 * k, sec) for k, a in ((1, 0.5), (2, 0.3), (3, 0.25), (5, 0.12)))
+    x = norm(hiss, 0.6) + norm(buzz, 0.12) + crackle(sec, 40, 623) * 0.25
+    return norm(loopable(x, 0.3), 0.7)
+
+
+def drone_battery_low():
+    """Two short piezo beeps, as flight controllers sound on a low battery."""
+    sec = 0.5
+    n = int(SR * sec)
+    gate = ((t(sec) % 0.25) < 0.09).astype(float)
+    x = np.sign(tone(2700, sec)) * 0.6 + tone(2700, sec) * 0.4
+    return norm(lp_f(x * gate, 6000, 2) * env(n, 0.002, 0.05), 0.45)
+
+
 SOUNDS = {
     "countdown_beep": [countdown_beep], "countdown_final": [countdown_final], "ignition": [ignition],
     "engine_loop": [engine_loop], "solid_motor_loop": [solid_motor_loop], "staging": [staging],
@@ -533,6 +567,7 @@ SOUNDS = {
     "shockwave": [shockwave], "debris": [debris, debris_2], "siren": [siren], "caster_pour": [caster_pour],
     "lathe_cut": [lathe_cut], "curing_hiss": [curing_hiss], "hatch_move": [hatch_move], "radar_ping": [radar_ping],
     "clamp_release": [clamp_release], "umbilical_detach": [umbilical_detach], "designator_mark": [designator_mark],
+    "drone_rotor": [drone_rotor], "drone_feed_static": [drone_feed_static], "drone_battery_low": [drone_battery_low],
 }
 
 

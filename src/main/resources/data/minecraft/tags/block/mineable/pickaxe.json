@@ -32,6 +32,7 @@
     "create_ballistix:telemetry_receiver",
     "create_ballistix:launch_clamp",
     "create_ballistix:warning_siren",
+    "create_ballistix:drone_dock",
     "create_ballistix:nose_cone",
     "create_ballistix:guidance_module",
     "create_ballistix:he_warhead",

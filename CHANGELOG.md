@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.1.0 - 2026-12-11
+
+### Added
+- Recon Drone and Drone Tablet. The drone flies on one of 40 analogue 5.8 GHz channels (bands A, B, E, F, R);
+  right-click it with a tablet to tune it. From the tablet: take off and circle, strike a point, return home, land.
+- First-person drone camera with an OSD (channel, link, battery, altitude, speed, home distance, compass, timer).
+  The picture degrades with distance, walls, other drones on nearby channels, hits and nearby blasts.
+- The drone can carry any of the five warheads and is shot down by damage; an empty battery drops it.
+- Drone Dock: set a drone on it, put a Create package in its cradle, enter X and Z and send. The drone climbs, cruises
+  over the terrain (loading chunks on the way, up to 3000 blocks by default), drops the package on a red parachute
+  and flies back to land on the dock. The sender is told when the package is dropped and when the drone is back.
+
 ## 1.0.0 - 2026-12-11
 First version, for Minecraft 1.21.1, NeoForge 21.1.219 and Create 6.0.10.
 

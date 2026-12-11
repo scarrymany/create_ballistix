@@ -4,6 +4,8 @@ import org.lwjgl.glfw.GLFW;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.scarrymany.createballistix.CreateBallistix;
+import com.scarrymany.createballistix.client.drone.DroneFeed;
+import com.scarrymany.createballistix.client.drone.DroneOsd;
 import com.scarrymany.createballistix.client.fx.ClientFx;
 import com.scarrymany.createballistix.client.particle.CBParticle;
 import com.scarrymany.createballistix.client.particle.CBParticle.Style;
@@ -12,6 +14,7 @@ import com.scarrymany.createballistix.compat.ponder.CBPonderPlugin;
 import com.scarrymany.createballistix.config.CBConfigs;
 import com.scarrymany.createballistix.content.equipment.TargetDesignatorItem;
 import com.scarrymany.createballistix.content.flight.RocketEntity;
+import com.scarrymany.createballistix.registry.CBEntities;
 import com.scarrymany.createballistix.registry.CBItems;
 import com.scarrymany.createballistix.registry.CBParticles;
 import com.scarrymany.createballistix.registry.CBPartialModels;
@@ -38,6 +41,12 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ComputeFovModifierEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
+import net.neoforged.neoforge.client.event.RegisterEntitySpectatorShadersEvent;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
+import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
+import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
@@ -51,7 +60,12 @@ import net.neoforged.neoforge.common.NeoForge;
 public class CreateBallistixClient {
 	public static final KeyMapping ROCKET_CAM = new KeyMapping("key.create_ballistix.rocket_cam",
 		InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_N, "key.categories.create_ballistix");
+	public static final KeyMapping DRONE_ORBIT_HERE = droneKey("drone_orbit_here", GLFW.GLFW_KEY_G);
+	public static final KeyMapping DRONE_STRIKE_HERE = droneKey("drone_strike_here", GLFW.GLFW_KEY_H);
+	public static final KeyMapping DRONE_DISCONNECT = droneKey("drone_disconnect", GLFW.GLFW_KEY_V);
 
+	/** Degrees of camera jolt per unit of drone picture tear. */
+	private static final float DRONE_JOLT = 2.5f;
 	private static final ResourceLocation SCOPE = CreateBallistix.asResource("textures/misc/designator_scope.png");
 
 	public CreateBallistixClient(IEventBus modBus, ModContainer container) {
@@ -61,9 +75,21 @@ public class CreateBallistixClient {
 		modBus.addListener(CreateBallistixClient::keys);
 		modBus.addListener(CreateBallistixClient::guiLayers);
 		modBus.addListener(CreateBallistixClient::itemExtensions);
+		modBus.addListener(CreateBallistixClient::spectatorShaders);
 		NeoForge.EVENT_BUS.addListener(CreateBallistixClient::clientTick);
 		NeoForge.EVENT_BUS.addListener(CreateBallistixClient::fov);
 		NeoForge.EVENT_BUS.addListener(CreateBallistixClient::cameraAngles);
+		NeoForge.EVENT_BUS.addListener(CreateBallistixClient::droneFov);
+		NeoForge.EVENT_BUS.addListener(CreateBallistixClient::droneInput);
+		NeoForge.EVENT_BUS.addListener(CreateBallistixClient::droneScroll);
+		NeoForge.EVENT_BUS.addListener(CreateBallistixClient::hideVanillaHud);
+		NeoForge.EVENT_BUS.addListener(CreateBallistixClient::hideHand);
+		NeoForge.EVENT_BUS.addListener(CreateBallistixClient::frame);
+	}
+
+	private static KeyMapping droneKey(String name, int key) {
+		return new KeyMapping("key.create_ballistix." + name, InputConstants.Type.KEYSYM, key,
+			"key.categories.create_ballistix");
 	}
 
 	private static void setup(FMLClientSetupEvent event) {
@@ -128,9 +154,18 @@ public class CreateBallistixClient {
 
 	private static void keys(RegisterKeyMappingsEvent event) {
 		event.register(ROCKET_CAM);
+		event.register(DRONE_ORBIT_HERE);
+		event.register(DRONE_STRIKE_HERE);
+		event.register(DRONE_DISCONNECT);
+	}
+
+	/** Watching a drone runs the world through the analogue-video shader (DroneFeed sets its uniforms). */
+	private static void spectatorShaders(RegisterEntitySpectatorShadersEvent event) {
+		event.register(CBEntities.DRONE.get(), DroneFeed.SHADER);
 	}
 
 	private static void guiLayers(RegisterGuiLayersEvent event) {
+		event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS, CreateBallistix.asResource("drone_osd"), DroneOsd::render);
 		event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS, CreateBallistix.asResource("designator"),
 			(g, delta) -> renderDesignator(g));
 		event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS, CreateBallistix.asResource("flash"),
@@ -172,7 +207,13 @@ public class CreateBallistixClient {
 	}
 
 	private static void cameraAngles(ViewportEvent.ComputeCameraAngles event) {
-		float shake = ClientFx.shake();
+		if (DroneFeed.active() && !DroneFeed.lost()) {
+			float partial = (float) event.getPartialTick();
+			event.setYaw(DroneFeed.cameraYaw(partial));
+			event.setPitch(DroneFeed.cameraPitch(partial));
+			event.setRoll(0);
+		}
+		float shake = ClientFx.shake() + DroneFeed.tear() * DRONE_JOLT;
 		if (shake <= 0)
 			return;
 		Minecraft mc = Minecraft.getInstance();
@@ -182,10 +223,61 @@ public class CreateBallistixClient {
 		event.setRoll(event.getRoll() + Mth.sin(t * 3.1f) * shake * 0.5f);
 	}
 
+	private static void droneFov(ViewportEvent.ComputeFov event) {
+		if (DroneFeed.active() && !DroneFeed.lost() && event.usedConfiguredFov())
+			event.setFOV(event.getFOV() / DroneFeed.zoom());
+	}
+
+	private static void droneInput(MovementInputUpdateEvent event) {
+		DroneFeed.captureInput(event.getInput());
+	}
+
+	private static void droneScroll(InputEvent.MouseScrollingEvent event) {
+		if (!DroneFeed.active() || Minecraft.getInstance().screen != null)
+			return;
+		DroneFeed.scroll(event.getScrollDeltaY());
+		event.setCanceled(true);
+	}
+
+	/** In the drone view only the OSD, chat and action-bar messages stay on screen. */
+	private static void hideVanillaHud(RenderGuiLayerEvent.Pre event) {
+		if (!DroneFeed.active())
+			return;
+		ResourceLocation layer = event.getName();
+		if (layer.getNamespace().equals(ResourceLocation.DEFAULT_NAMESPACE) && !layer.equals(VanillaGuiLayers.CHAT)
+			&& !layer.equals(VanillaGuiLayers.OVERLAY_MESSAGE))
+			event.setCanceled(true);
+	}
+
+	private static void hideHand(RenderHandEvent event) {
+		if (DroneFeed.active())
+			event.setCanceled(true);
+	}
+
+	private static void frame(RenderFrameEvent.Pre event) {
+		DroneFeed.updateShader(event.getPartialTick().getGameTimeDeltaPartialTick(false));
+	}
+
+	private static void droneKeys() {
+		while (DRONE_ORBIT_HERE.consumeClick())
+			if (DroneFeed.active())
+				DroneFeed.orbitHere();
+		while (DRONE_STRIKE_HERE.consumeClick())
+			if (DroneFeed.active())
+				DroneFeed.strikeHere();
+		while (DRONE_DISCONNECT.consumeClick())
+			if (DroneFeed.active())
+				DroneFeed.disconnect();
+	}
+
 	private static void clientTick(ClientTickEvent.Post event) {
 		ClientFx.tick();
+		DroneFeed.tick();
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null || mc.level == null)
+			return;
+		droneKeys();
+		if (DroneFeed.active())
 			return;
 		Entity camera = mc.getCameraEntity();
 		if (camera instanceof RocketEntity rocket && rocket.isRemoved())

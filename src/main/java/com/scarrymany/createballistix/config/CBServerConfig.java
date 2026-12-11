@@ -26,6 +26,9 @@ public class CBServerConfig {
 	public final DoubleValue unguidedSpread, guidedCep, maxTurnDegPerTick;
 	public final DoubleValue liquidEngineThrust, solidMotorThrust;
 	public final IntValue liquidEngineBurnMbPerTick, solidMotorBurnTicks, fuelTankCapacity;
+	// --- drone ---
+	public final IntValue droneLinkRange, droneFlightTicks, droneChargeTicks, droneCruiseAltitude, droneCargoRange;
+	public final DoubleValue droneCruiseSpeed, droneDiveSpeed, droneHealth;
 	// --- explosions ---
 	public final IntValue explosionRays, blockBudgetPerTick, maxFallingDebris;
 	public final DoubleValue fallingDebrisChance, shockwaveSpeed, coverFactor, glassBreakFactor;
@@ -87,6 +90,21 @@ public class CBServerConfig {
 		liquidEngineBurnMbPerTick = b.defineInRange("liquidEngineBurnMbPerTick", 20, 1, 1000);
 		solidMotorBurnTicks = b.defineInRange("solidMotorBurnTicks", 70, 1, 2000);
 		fuelTankCapacity = b.defineInRange("fuelTankCapacity", 4000, 1000, 64000);
+		b.pop();
+
+		b.push("drone");
+		droneLinkRange = b.comment("Distance in blocks at which the tablet loses the video link; the picture also "
+			+ "needs the drone within the pilot's view distance").defineInRange("linkRange", 192, 16, 1024);
+		droneFlightTicks = b.comment("Ticks of flight on a full battery").defineInRange("flightTicks", 12000, 200, 144000);
+		droneChargeTicks = b.comment("Ticks a landed drone takes to charge from empty to full")
+			.defineInRange("chargeTicks", 2400, 20, 72000);
+		droneCruiseAltitude = b.comment("Height above the ground a striking drone cruises at before its dive")
+			.defineInRange("cruiseAltitude", 24, 4, 128);
+		droneCruiseSpeed = b.comment("Blocks per tick").defineInRange("cruiseSpeed", 0.8, 0.1, 4.0);
+		droneDiveSpeed = b.comment("Blocks per tick in the final dive").defineInRange("diveSpeed", 1.6, 0.1, 6.0);
+		droneHealth = b.defineInRange("health", 6.0, 1.0, 200.0);
+		droneCargoRange = b.comment("Farthest a Drone Dock sends a package, in blocks; the battery must also last the "
+			+ "round trip").defineInRange("cargoRange", 3000, 16, 10000);
 		b.pop();
 
 		b.push("explosions");
