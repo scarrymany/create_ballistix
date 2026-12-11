@@ -268,6 +268,7 @@ public class AirDefenceConsoleBlockEntity extends SmartBlockEntity implements IH
 		}
 
 		int newThreats = threatList.size();
+		int threatsBefore = threats;
 		if (newThreats > threats)
 			server.playSound(null, worldPosition, CBSounds.RADAR_PING.get(), SoundSource.BLOCKS, 1, 1.6f);
 		boolean signalChanged = (newThreats > 0) != (threats > 0);
@@ -280,6 +281,8 @@ public class AirDefenceConsoleBlockEntity extends SmartBlockEntity implements IH
 		tracks.addAll(found);
 		if (signalChanged)
 			server.updateNeighborsAt(worldPosition, getBlockState().getBlock());
+		if (newThreats != threatsBefore)
+			server.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
 		if (changed)
 			sendData();
 	}
@@ -302,8 +305,9 @@ public class AirDefenceConsoleBlockEntity extends SmartBlockEntity implements IH
 		else
 			CreateBallistix.lang().translate("defence.range", range).style(ChatFormatting.GRAY).forGoggles(tooltip, 1);
 		CreateBallistix.lang().translate("defence.zone", getZone()).style(ChatFormatting.GRAY).forGoggles(tooltip, 1);
-		CreateBallistix.lang().translate("defence.launchers", launchers.size(), loadedTotal)
-			.style(launchers.isEmpty() ? ChatFormatting.GOLD : ChatFormatting.GRAY).forGoggles(tooltip, 1);
+		int linked = linkedLaunchers();
+		CreateBallistix.lang().translate("defence.launchers", linked, loadedTotal)
+			.style(linked == 0 ? ChatFormatting.GOLD : ChatFormatting.GRAY).forGoggles(tooltip, 1);
 		CreateBallistix.lang().translate(armed ? "defence.armed" : "defence.holding")
 			.style(armed ? ChatFormatting.GREEN : ChatFormatting.GOLD).forGoggles(tooltip, 1);
 		if (threats > 0)

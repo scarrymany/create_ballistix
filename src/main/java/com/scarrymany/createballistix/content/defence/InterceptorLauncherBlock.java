@@ -97,7 +97,7 @@ public class InterceptorLauncherBlock extends KineticBlock implements IBE<Interc
 		return true;
 	}
 
-	/** Comparators read how many interceptors are loaded (0-4 gives 0, 4, 8, 11, 15). */
+	/** Comparators read how many interceptors are loaded (0-4 gives 0, 4, 8, 12, 15). */
 	@Override
 	protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
 		return getBlockEntityOptional(level, pos).map(be -> (int) Math.ceil(be.getLoaded() * 15f
