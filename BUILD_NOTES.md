@@ -113,6 +113,26 @@ Written in the sandbox again, without Minecraft: every changed Java file passes 
 NeoForge and own symbol it calls was looked up in the sources, the models were checked by `tools/check_models.py`
 and by preview. It has **not been compiled**. GameTests: 22 in `CBGameTests` (10 new).
 
+### Why it was not built in the sandbox
+The sandbox can reach Maven Central and the Gradle plugin portal, but not `maven.neoforged.net`,
+`maven.createmod.net`, `libraries.minecraft.net` or Mojang's launcher metadata, so NeoGradle cannot fetch NeoForge,
+Minecraft or Create, and neither `gradlew build` nor `runGameTestServer` can run there. The first real build is on
+the PC: `./gradlew build` then `./gradlew runGameTestServer`.
+
+### What the review before hand-over checked
+- `javac` attribution of the whole source tree against Create's own sources (Minecraft missing): no unresolved
+  symbol on our classes or Create's; the only errors left are Minecraft and NeoForge types that were not on the path.
+- Every lang key used in Java exists in en, ru and uk (521 keys each, same set), including the dynamic ones
+  (`screen.defence.kind.*`, `osd.vision.*`, `drone.mode.*`, `launcher.*`).
+- Every sound has a `sounds.json` entry, an `.ogg` and a subtitle; every particle has a JSON and a client provider;
+  every packet is registered; every new block has a blockstate, item model and loot table; every recipe ingredient
+  is a real item; every new entity has a renderer and a name.
+- Client classes are only reached through `CBClientHooks` behind `executeOnClientOnly` or client-bound packets.
+- Fixed in the review: the console screen lowercased its track kinds with the default locale (broke on Turkish);
+  the console did not resync when only its count of linked radars or launchers changed; the launcher's goggles read
+  the server config without the Ponder guard; the console's Ponder fallback zone (128) differed from the config
+  default (96).
+
 ### Calls to check first if the build fails
 1. `RenderType.textBackground()` vertex chain (`setColor(int)`, `setLight`) in `AirDefenceConsoleRenderer` and the
    scope screen.

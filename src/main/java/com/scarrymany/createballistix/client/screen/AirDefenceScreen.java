@@ -1,6 +1,7 @@
 package com.scarrymany.createballistix.client.screen;
 
 import java.util.List;
+import java.util.Locale;
 
 import com.scarrymany.createballistix.CreateBallistix;
 import com.scarrymany.createballistix.client.render.ScopePainter;
@@ -124,7 +125,7 @@ public class AirDefenceScreen extends Screen {
 	}
 
 	private String kindLabel(Kind kind) {
-		return CreateBallistix.lang().translate("screen.defence.kind." + kind.name().toLowerCase()).component().getString();
+		return CreateBallistix.lang().translate("screen.defence.kind." + kind.name().toLowerCase(Locale.ROOT)).component().getString();
 	}
 
 	private void centred(GuiGraphics g, Component text, int x, int y, int colour) {

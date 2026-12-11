@@ -110,7 +110,7 @@ public class AirDefenceConsoleBlockEntity extends SmartBlockEntity implements IH
 		if (zone >= 0)
 			return zone;
 		// the server config is not there on the main menu (Ponder)
-		return CBConfigs.serverLoaded() ? CBConfigs.server().defenceZoneDefault.get() : 128;
+		return CBConfigs.serverLoaded() ? CBConfigs.server().defenceZoneDefault.get() : 96;
 	}
 
 	public boolean isArmed() {
@@ -158,6 +158,7 @@ public class AirDefenceConsoleBlockEntity extends SmartBlockEntity implements IH
 	/** Looks through the block entities of the chunks around the console for radars and launchers. */
 	private void relink() {
 		int r = CBConfigs.server().defenceLinkRange.get();
+		int radarsBefore = radars.size(), launchersBefore = launchers.size();
 		radars.clear();
 		launchers.clear();
 		ChunkPos min = new ChunkPos(worldPosition.offset(-r, 0, -r));
@@ -177,6 +178,9 @@ public class AirDefenceConsoleBlockEntity extends SmartBlockEntity implements IH
 						launchers.add(p.immutable());
 				}
 			}
+		// the goggles and the screen show how many are linked
+		if (radars.size() != radarsBefore || launchers.size() != launchersBefore)
+			sendData();
 	}
 
 	private void scan(ServerLevel server) {

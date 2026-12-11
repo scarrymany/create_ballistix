@@ -102,8 +102,11 @@ public class InterceptorLauncherBlockEntity extends KineticBlockEntity {
 
 	/** Whether the turret turns at all: the shaft must be fast enough and not overstressed. */
 	public boolean driven() {
-		int min = CBConfigs.serverLoaded() ? CBConfigs.server().launcherMinRpm.get() : 16; // Ponder has no server config
-		return !isOverStressed() && Math.abs(getSpeed()) >= min;
+		return !isOverStressed() && Math.abs(getSpeed()) >= minRpm();
+	}
+
+	private static int minRpm() {
+		return CBConfigs.serverLoaded() ? CBConfigs.server().launcherMinRpm.get() : 16; // Ponder has no server config
 	}
 
 	/** Free to take a new target from a console. */
@@ -221,7 +224,7 @@ public class InterceptorLauncherBlockEntity extends KineticBlockEntity {
 		CreateBallistix.lang().translate("launcher.loaded", loaded, CAPACITY).style(ChatFormatting.GRAY)
 			.forGoggles(tooltip, 1);
 		(state.equals("too_slow")
-			? CreateBallistix.lang().translate("gui.goggles.too_slow", CBConfigs.server().launcherMinRpm.get())
+			? CreateBallistix.lang().translate("gui.goggles.too_slow", minRpm())
 			: CreateBallistix.lang().translate("launcher." + state))
 			.style(state.equals("ready") || state.equals("tracking") ? ChatFormatting.GREEN : ChatFormatting.GOLD)
 			.forGoggles(tooltip, 1);
