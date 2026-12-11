@@ -36,7 +36,7 @@ public final class CBShapes {
 	public static final VoxelShaper MAST = VoxelShaper.forHorizontal(Shapes.or(Block.box(2, 0, 2, 14, 4, 14),
 		Block.box(5, 4, 5, 11, 16, 11)), Direction.SOUTH);
 	public static final VoxelShaper CONTROLLER = VoxelShaper.forHorizontal(Shapes.or(Block.box(0, 0, 0, 16, 8, 16),
-		Block.box(0, 8, 4, 16, 14, 16)), Direction.SOUTH);
+		Block.box(0, 8, 0, 16, 14, 12)), Direction.SOUTH);
 	public static final VoxelShaper DEFLECTOR = VoxelShaper.forHorizontal(Shapes.or(Block.box(0, 0, 0, 16, 4, 16),
 		Block.box(0, 4, 0, 16, 16, 4)), Direction.SOUTH);
 

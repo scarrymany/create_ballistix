@@ -26,6 +26,8 @@ public class TargetingComputerBlockEntity extends SmartBlockEntity implements IH
 	private final String[] names = new String[SLOTS];
 	private final ControllerLink link = new ControllerLink();
 	private int selected;
+	/** Last redstone level seen; a computer's {@link #select} holds until this changes. */
+	private int lastSignal = -1;
 
 	public TargetingComputerBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
 		super(type, pos, state);
@@ -55,11 +57,25 @@ public class TargetingComputerBlockEntity extends SmartBlockEntity implements IH
 	public void updateSignal() {
 		if (level == null || level.isClientSide)
 			return;
-		int next = Mth.clamp(level.getBestNeighborSignal(worldPosition), 0, SLOTS - 1);
+		int signal = level.getBestNeighborSignal(worldPosition);
+		if (signal == lastSignal)
+			return;
+		lastSignal = signal;
+		int next = Mth.clamp(signal, 0, SLOTS - 1);
 		if (next != selected) {
 			selected = next;
 			notifyUpdate();
 		}
+	}
+
+	/** Picks a slot directly (CC: Tweaked). Holds until the redstone level changes. */
+	public void select(int slot) {
+		if (slot < 0 || slot >= SLOTS || slot == selected)
+			return;
+		selected = slot;
+		notifyUpdate();
+		if (level != null)
+			level.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
 	}
 
 	public int getSelected() {
@@ -85,7 +101,7 @@ public class TargetingComputerBlockEntity extends SmartBlockEntity implements IH
 			return;
 		targets[slot] = target == null ? null : target.immutable();
 		if (name != null)
-			names[slot] = name.length() > 24 ? name.substring(0, 24) : name;
+			names[slot] = name.length() > 32 ? name.substring(0, 32) : name;
 		notifyUpdate();
 		if (level != null)
 			level.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
@@ -114,6 +130,7 @@ public class TargetingComputerBlockEntity extends SmartBlockEntity implements IH
 		super.write(tag, registries, clientPacket);
 		link.write(tag);
 		tag.putInt("Selected", selected);
+		tag.putInt("LastSignal", lastSignal);
 		for (int i = 0; i < SLOTS; i++) {
 			if (targets[i] != null)
 				tag.put("Target" + i, NbtUtils.writeBlockPos(targets[i]));
@@ -127,6 +144,7 @@ public class TargetingComputerBlockEntity extends SmartBlockEntity implements IH
 		super.read(tag, registries, clientPacket);
 		link.read(tag);
 		selected = Mth.clamp(tag.getInt("Selected"), 0, SLOTS - 1);
+		lastSignal = tag.contains("LastSignal") ? tag.getInt("LastSignal") : -1;
 		for (int i = 0; i < SLOTS; i++) {
 			targets[i] = NbtUtils.readBlockPos(tag, "Target" + i).orElse(null);
 			names[i] = tag.contains("Name" + i) ? tag.getString("Name" + i) : null;

@@ -59,6 +59,12 @@ public class CreateBallistixClient {
 
 	private static void setup(FMLClientSetupEvent event) {
 		PonderIndex.addPlugin(new CBPonderPlugin());
+		// solid motor item model switches on its fill stage: 0 empty, 0.5 uncured, 1 cured
+		event.enqueueWork(() -> net.minecraft.client.renderer.item.ItemProperties.register(
+			com.scarrymany.createballistix.registry.CBBlocks.SOLID_ROCKET_MOTOR.asItem(),
+			CreateBallistix.asResource("fill"),
+			(stack, level, entity, seed) -> com.scarrymany.createballistix.content.rocket.SolidRocketMotorBlock
+				.getFill(stack).ordinal() / 2f));
 	}
 
 	private static void particles(RegisterParticleProvidersEvent event) {

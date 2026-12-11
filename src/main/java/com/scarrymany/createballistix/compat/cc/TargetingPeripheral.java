@@ -58,14 +58,20 @@ public class TargetingPeripheral implements IPeripheral {
 			t.put("x", p.getX());
 			t.put("y", p.getY());
 			t.put("z", p.getZ());
-			if (be.getName(i) != null)
+			if (!be.getName(i).isEmpty())
 				t.put("name", be.getName(i));
 			out.put(i + 1, t);
 		}
 		return out;
 	}
 
-	/** The slot chosen by the redstone level the computer receives (1..8). */
+	/** Selects a slot (1..8). Holds until the redstone level at the computer changes. */
+	@LuaFunction(mainThread = true)
+	public final void selectTarget(int slot) throws LuaException {
+		be.select(slot(slot));
+	}
+
+	/** The slot chosen by the redstone level or by selectTarget the computer receives (1..8). */
 	@LuaFunction(mainThread = true)
 	public final int getSelected() {
 		return be.getSelected() + 1;

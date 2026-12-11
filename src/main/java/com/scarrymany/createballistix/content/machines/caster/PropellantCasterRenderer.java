@@ -20,7 +20,8 @@ public class PropellantCasterRenderer extends KineticBlockEntityRenderer<Propell
 	protected void renderSafe(PropellantCasterBlockEntity be, float partialTicks, PoseStack ms, MultiBufferSource buffer,
 							  int light, int overlay) {
 		float offset = be.getNozzleOffset(partialTicks) * 13 / 16f;
-		CachedBuffers.partialFacing(CBPartialModels.CASTER_NOZZLE, be.getBlockState())
+		CachedBuffers.partialFacing(CBPartialModels.CASTER_NOZZLE, be.getBlockState(),
+				be.getBlockState().getValue(PropellantCasterBlock.HORIZONTAL_FACING))
 			.translate(0, -offset, 0)
 			.light(light)
 			.renderInto(ms, buffer.getBuffer(RenderType.cutoutMipped()));

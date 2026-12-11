@@ -29,7 +29,7 @@ public class NozzleLatheRenderer extends KineticBlockEntityRenderer<NozzleLatheB
 			Direction facing = be.getBlockState().getValue(NozzleLatheBlock.HORIZONTAL_FACING);
 			float angle = getAngleForBe(be, be.getBlockPos(), facing.getAxis());
 			ms.pushPose();
-			ms.translate(0.5, 9.5 / 16, 0.5);
+			ms.translate(0.5, 0.5, 0.5);
 			ms.mulPose(Axis.YP.rotationDegrees(-facing.toYRot()));
 			ms.mulPose(Axis.ZP.rotation(angle));
 			ms.scale(0.45f, 0.45f, 0.45f);
@@ -47,6 +47,7 @@ public class NozzleLatheRenderer extends KineticBlockEntityRenderer<NozzleLatheB
 
 	@Override
 	protected net.createmod.catnip.render.SuperByteBuffer getRotatedModel(NozzleLatheBlockEntity be, BlockState state) {
-		return CachedBuffers.partialFacing(CBPartialModels.LATHE_SPINDLE, state);
+		return CachedBuffers.partialFacing(CBPartialModels.LATHE_SPINDLE, state,
+			state.getValue(NozzleLatheBlock.HORIZONTAL_FACING));
 	}
 }

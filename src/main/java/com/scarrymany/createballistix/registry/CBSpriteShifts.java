@@ -15,9 +15,7 @@ public final class CBSpriteShifts {
 		DURALUMIN_ENCASED_COGWHEEL_OTHERSIDE = ct(AllCTTypes.HORIZONTAL, "duralumin_encased_cogwheel_side"),
 		LAUNCH_PLATING_SIDE = ct(AllCTTypes.HORIZONTAL, "launch_plating_side"),
 		LAUNCH_PLATING_TOP = omni("launch_plating_top"),
-		LAUNCH_RAIL = ct(AllCTTypes.VERTICAL, "launch_rail"),
-		CURING_WINDOW = ct(AllCTTypes.VERTICAL, "curing_chamber_window"),
-		SILO_HATCH = omni("silo_hatch_top");
+		LAUNCH_RAIL = ct(AllCTTypes.VERTICAL, "launch_rail");
 
 	private static CTSpriteShiftEntry omni(String name) {
 		return ct(AllCTTypes.OMNIDIRECTIONAL, name);

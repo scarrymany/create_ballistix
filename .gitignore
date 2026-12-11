@@ -24,3 +24,4 @@ src/generated/resources/.cache/
 reference/
 art/qa/
 art/reference_sheet.png
+__pycache__/
