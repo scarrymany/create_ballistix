@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "create_ballistix:block/nozzle_lathe/block",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "create_ballistix:block/nozzle_lathe/block",
+      "y": 270
+    },
+    "facing=south": {
+      "model": "create_ballistix:block/nozzle_lathe/block"
+    },
+    "facing=west": {
+      "model": "create_ballistix:block/nozzle_lathe/block",
+      "y": 90
+    }
+  }
+}

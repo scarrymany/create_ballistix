@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "create_ballistix:block/launch_rail",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "create_ballistix:block/launch_rail",
+      "y": 270
+    },
+    "facing=south": {
+      "model": "create_ballistix:block/launch_rail"
+    },
+    "facing=west": {
+      "model": "create_ballistix:block/launch_rail",
+      "y": 90
+    }
+  }
+}

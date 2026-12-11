@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,half=lower,lit=false": {
+      "model": "create_ballistix:block/curing_chamber/lower",
+      "y": 180
+    },
+    "facing=north,half=lower,lit=true": {
+      "model": "create_ballistix:block/curing_chamber/lower_lit",
+      "y": 180
+    },
+    "facing=north,half=upper,lit=false": {
+      "model": "create_ballistix:block/curing_chamber/upper",
+      "y": 180
+    },
+    "facing=north,half=upper,lit=true": {
+      "model": "create_ballistix:block/curing_chamber/upper_lit",
+      "y": 180
+    },
+    "facing=east,half=lower,lit=false": {
+      "model": "create_ballistix:block/curing_chamber/lower",
+      "y": 270
+    },
+    "facing=east,half=lower,lit=true": {
+      "model": "create_ballistix:block/curing_chamber/lower_lit",
+      "y": 270
+    },
+    "facing=east,half=upper,lit=false": {
+      "model": "create_ballistix:block/curing_chamber/upper",
+      "y": 270
+    },
+    "facing=east,half=upper,lit=true": {
+      "model": "create_ballistix:block/curing_chamber/upper_lit",
+      "y": 270
+    },
+    "facing=south,half=lower,lit=false": {
+      "model": "create_ballistix:block/curing_chamber/lower"
+    },
+    "facing=south,half=lower,lit=true": {
+      "model": "create_ballistix:block/curing_chamber/lower_lit"
+    },
+    "facing=south,half=upper,lit=false": {
+      "model": "create_ballistix:block/curing_chamber/upper"
+    },
+    "facing=south,half=upper,lit=true": {
+      "model": "create_ballistix:block/curing_chamber/upper_lit"
+    },
+    "facing=west,half=lower,lit=false": {
+      "model": "create_ballistix:block/curing_chamber/lower",
+      "y": 90
+    },
+    "facing=west,half=lower,lit=true": {
+      "model": "create_ballistix:block/curing_chamber/lower_lit",
+      "y": 90
+    },
+    "facing=west,half=upper,lit=false": {
+      "model": "create_ballistix:block/curing_chamber/upper",
+      "y": 90
+    },
+    "facing=west,half=upper,lit=true": {
+      "model": "create_ballistix:block/curing_chamber/upper_lit",
+      "y": 90
+    }
+  }
+}

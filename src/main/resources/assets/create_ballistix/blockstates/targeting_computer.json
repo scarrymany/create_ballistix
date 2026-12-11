@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "create_ballistix:block/targeting_computer",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "create_ballistix:block/targeting_computer",
+      "y": 270
+    },
+    "facing=south": {
+      "model": "create_ballistix:block/targeting_computer"
+    },
+    "facing=west": {
+      "model": "create_ballistix:block/targeting_computer",
+      "y": 90
+    }
+  }
+}

@@ -27,7 +27,7 @@ def simple(name, m, item=True):
         item_from_block(name)
 
 
-def horizontal_south(name, model_for, extra_props=None, item_model=None):
+def horizontal_south(name, model_for, extra_props=None, item_model=None, item=True):
     """Blockstate for a horizontal block authored facing SOUTH. model_for(props) -> model path."""
     v = {}
     combos = [{}]
@@ -38,7 +38,8 @@ def horizontal_south(name, model_for, extra_props=None, item_model=None):
             key = ",".join([f"facing={f}"] + [f"{k}={v_}" for k, v_ in c.items()])
             v[key] = entry(model_for(c), y=y_south(f))
     put_state(name, variants(v))
-    item_from_block(name, item_model)
+    if item:
+        item_from_block(name, item_model)
 
 
 # ------------------------------------------------------------------ A/B: resources and decoration
@@ -87,7 +88,7 @@ def resources():
                 suffix = ("_top" if top else "") + ("_bottom" if bottom else "")
                 put_model(f"block/{name}{suffix}", {"parent": f"create:block/{folder}/block{suffix}", "textures": {
                     "casing": b("duralumin_casing"), "particle": b("duralumin_casing"),
-                    "4": b("duralumin_gearbox"), "1": "minecraft:block/stripped_birch_log_top",
+                    "4": b("duralumin_gearbox"), "1": "minecraft:block/stripped_dark_oak_log_top",
                     "side": b("duralumin_encased_cogwheel_side" + ("_connected" if large else ""))}})
                 for axis, (x, y) in (("y", (0, 0)), ("x", (90, 90)), ("z", (90, 180))):
                     v[f"axis={axis},bottom_shaft={str(bottom).lower()},top_shaft={str(top).lower()}"] = \
@@ -136,8 +137,7 @@ def curing():
                 front = "#upper"
             faces = {"north": "#side", "east": "#side", "west": "#side", "south": front,
                      "up": "#top", "down": "#top"}
-            els = [el((0, 0, 0), (16, h, 16), faces,
-                      cull={"down": "down"} if half == "lower" else {"up": "up"} if h == 16 else {"down": "down"})]
+            els = [el((0, 0, 0), (16, h, 16), faces, cull={"down": "down"} if half == "lower" else None)]
             if half == "upper":
                 els.append(el((5, 14, 5), (11, 16, 11), "#side", faces=("north", "east", "south", "west", "up")))
             put_model(f"block/curing_chamber/{half}{'_lit' if lit else ''}", model(t, els))
@@ -172,9 +172,7 @@ def lathe():
     put_model("block/nozzle_lathe/spindle", model(sp, spindle))
     put_model("item/nozzle_lathe", model(dict(t, **sp), els + spindle))
     # input on the back: front (tailstock side, facing) = SOUTH as authored
-    horizontal_south("nozzle_lathe", lambda c: b("nozzle_lathe/block"), item_model=f"{NS}:item/nozzle_lathe")
-    # horizontal_south wrote item -> block; restore the dedicated item model
-    put_model("item/nozzle_lathe", model(dict(t, **sp), els + spindle))
+    horizontal_south("nozzle_lathe", lambda c: b("nozzle_lathe/block"), item=False)
 
 
 # ------------------------------------------------------------------ D: rocket segments
@@ -232,9 +230,13 @@ def rocket():
         {"predicate": {f"{NS}:fill": 0.0}, "model": b("solid_rocket_motor_empty")},
         {"predicate": {f"{NS}:fill": 0.5}, "model": b("solid_rocket_motor_uncured")},
         {"predicate": {f"{NS}:fill": 1.0}, "model": b("solid_rocket_motor_cured")}]})
-    fins = [hull_el(0, 16),
-            el((0, 0, 7.5), (2, 9, 8.5), "#fin"), el((14, 0, 7.5), (16, 9, 8.5), "#fin"),
-            el((7.5, 0, 0), (8.5, 9, 2), "#fin"), el((7.5, 0, 14), (8.5, 9, 16), "#fin")]
+    fins = [hull_el(0, 16)]
+    for (a, c) in (((0, 7.5), (2, 8.5)), ((14, 7.5), (16, 8.5))):
+        fins += [el((a[0], 0, a[1]), (c[0], 9, c[1]), "#fin"), el((a[0] + (1 if a[0] == 0 else 0), 9, a[1]),
+                                                                  (c[0] - (1 if a[0] == 14 else 0), 12, c[1]), "#fin")]
+    for (a, c) in (((7.5, 0), (8.5, 2)), ((7.5, 14), (8.5, 16))):
+        fins += [el((a[0], 0, a[1]), (c[0], 9, c[1]), "#fin"), el((a[0], 9, a[1] + (1 if a[1] == 0 else 0)),
+                                                                  (c[0], 12, c[1] - (1 if a[1] == 14 else 0)), "#fin")]
     segment("fin_section", {"side": b("rocket_hull"), "end": end, "fin": b("fin_section_fin")}, fins)
     segment("stage_separator", {"side": b("stage_separator"), "end": end}, [
         hull_el(0, 7), el((1.5, 7, 1.5), (14.5, 9, 14.5), "#side"), hull_el(9, 16)])
@@ -270,7 +272,6 @@ def rail():
     # facing points at the rocket; authored facing SOUTH: truss on the north side, guide reaching south
     t = {"truss": b("launch_rail"), "frame": b("rocket_hull"), "particle": b("launch_rail")}
     els = [el((1, 0, 0), (15, 16, 5), "#truss", cull={"up": "up", "down": "down"}),
-           el((1, 0, 5), (15, 16, 0), "#truss", faces=("north",)),
            el((6.5, 0, 5), (9.5, 16, 16), {"east": "#frame", "west": "#frame", "south": "#frame", "up": "#frame",
                                            "down": "#frame"}, cull={"up": "up", "down": "down"})]
     put_model("block/launch_rail", model(t, els, render_type="cutout"))
@@ -282,6 +283,7 @@ def mast():
          "particle": b("umbilical_mast_base")}
     els = [el((2, 0, 2), (14, 4, 14), "#base", cull={"down": "down"}),
            el((5, 4, 5), (11, 16, 11), "#tower", faces=HULL_FACES),
+           el((7, 4, 7), (9, 16, 9), "#base", faces=HULL_FACES),
            el((5, 16, 5), (11, 16, 11), "#base", faces=("up",)),
            el((4, 6, 11), (12, 10, 13), "#valve")]
     put_model("block/umbilical_mast/block", model(t, els, render_type="cutout"))

@@ -18,7 +18,7 @@ def el(frm, to, tex, faces=None, rot=None, name=None, cull=None, uv=None, shade=
     if name:
         e["name"] = name
     for f in faces:
-        t = tex[f] if isinstance(tex, dict) else tex
+        t = tex.get(f) if isinstance(tex, dict) else tex
         if t is None:
             continue
         fd = {"texture": t}

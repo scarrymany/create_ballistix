@@ -1,0 +1,37 @@
+{
+  "variants": {
+    "part=north": {
+      "model": "create_ballistix:block/launch_pad/edge"
+    },
+    "part=east": {
+      "model": "create_ballistix:block/launch_pad/edge",
+      "y": 90
+    },
+    "part=south": {
+      "model": "create_ballistix:block/launch_pad/edge",
+      "y": 180
+    },
+    "part=west": {
+      "model": "create_ballistix:block/launch_pad/edge",
+      "y": 270
+    },
+    "part=north_west": {
+      "model": "create_ballistix:block/launch_pad/corner"
+    },
+    "part=north_east": {
+      "model": "create_ballistix:block/launch_pad/corner",
+      "y": 90
+    },
+    "part=south_east": {
+      "model": "create_ballistix:block/launch_pad/corner",
+      "y": 180
+    },
+    "part=south_west": {
+      "model": "create_ballistix:block/launch_pad/corner",
+      "y": 270
+    },
+    "part=center": {
+      "model": "create_ballistix:block/launch_pad/center"
+    }
+  }
+}
