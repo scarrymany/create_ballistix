@@ -18,7 +18,11 @@ public enum DroneMode {
 	/** Shot down or out of battery: falls until it hits something. */
 	FALLING(false),
 	/** Carries a package from a Drone Dock to a drop point, lets it down on a parachute and flies back. */
-	DELIVER(true);
+	DELIVER(true),
+	/** Flown by hand from the tablet: WASD, space and sneak; hovers in place when the keys are let go. */
+	MANUAL(true),
+	/** Battery empty: the motors only just hold the fall, so it sinks slowly and lands wherever it is. */
+	DESCENT(false);
 
 	private final boolean powered;
 

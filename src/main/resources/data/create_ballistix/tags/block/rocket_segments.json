@@ -12,6 +12,7 @@
     "create_ballistix:liquid_rocket_engine",
     "create_ballistix:solid_rocket_motor",
     "create_ballistix:fin_section",
-    "create_ballistix:stage_separator"
+    "create_ballistix:stage_separator",
+    "create_ballistix:decoy_dispenser"
   ]
 }

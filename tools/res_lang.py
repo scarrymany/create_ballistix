@@ -63,6 +63,11 @@ BLOCKS = [
 	("launch_clamp", "Launch Clamp", "Стартовый захват", "Стартовий захват"),
 	("warning_siren", "Warning Siren", "Сирена оповещения", "Сирена оповіщення"),
 	("drone_dock", "Drone Dock", "Станция дрона", "Станція дрона"),
+	("decoy_dispenser", "Decoy Dispenser", "Отстрел ловушек", "Відстріл пасток"),
+	("interceptor_launcher", "Interceptor Launcher", "Пусковая установка перехватчиков",
+		"Пускова установка перехоплювачів"),
+	("air_defence_console", "Air Defence Console", "Пульт ПВО", "Пульт ППО"),
+	("drone_jammer", "Drone Jammer", "Глушилка дронов", "Глушилка дронів"),
 	("rocket_fuel", "Rocket Fuel", "Ракетное топливо", "Ракетне паливо"),
 	("propellant_slurry", "Propellant Slurry", "Топливная масса", "Паливна маса"),
 ]
@@ -86,6 +91,8 @@ ITEMS = [
 	("packed_rocket", "Packed Rocket", "Собранная ракета", "Зібрана ракета"),
 	("recon_drone", "Recon Drone", "Разведывательный дрон", "Розвідувальний дрон"),
 	("drone_tablet", "Drone Tablet", "Планшет оператора дрона", "Планшет оператора дрона"),
+	("interceptor", "Interceptor", "Ракета-перехватчик", "Ракета-перехоплювач"),
+	("rocket_scrap", "Rocket Scrap", "Ракетный лом", "Ракетний брухт"),
 	("rocket_fuel_bucket", "Rocket Fuel Bucket", "Ведро ракетного топлива", "Відро ракетного палива"),
 	("propellant_slurry_bucket", "Propellant Slurry Bucket", "Ведро топливной массы", "Відро паливної маси"),
 ]
@@ -96,6 +103,9 @@ ENTITIES = [
 	("submunition", "Submunition", "Суббоеприпас", "Суббоєприпас"),
 	("recon_drone", "Recon Drone", "Разведывательный дрон", "Розвідувальний дрон"),
 	("cargo_drop", "Parachute Drop", "Груз на парашюте", "Вантаж на парашуті"),
+	("interceptor", "Interceptor", "Ракета-перехватчик", "Ракета-перехоплювач"),
+	("decoy_flare", "Decoy Flare", "Тепловая ловушка", "Теплова пастка"),
+	("rocket_debris", "Rocket Debris", "Обломок ракеты", "Уламок ракети"),
 ]
 
 SOUNDS = [
@@ -126,6 +136,9 @@ SOUNDS = [
 	("drone_rotor", "Drone buzzes", "Жужжит дрон", "Дзижчить дрон"),
 	("drone_feed_static", "Video static hisses", "Шипят помехи видеосигнала", "Шиплять завади відеосигналу"),
 	("drone_battery_low", "Drone battery beeps", "Пищит батарея дрона", "Пищить батарея дрона"),
+	("interceptor_launch", "Interceptor launches", "Стартует перехватчик", "Стартує перехоплювач"),
+	("intercept_burst", "Rocket shot down", "Ракета сбита", "Ракету збито"),
+	("decoy_flare", "Decoy flare fired", "Отстрел ловушки", "Відстріл пастки"),
 ]
 
 # ---------------------------------------------------------------- everything else (full keys)
@@ -137,6 +150,10 @@ MISC = [
 	("key.create_ballistix.drone_strike_here", "Drone: Strike Here", "Дрон: удар сюда", "Дрон: удар сюди"),
 	("key.create_ballistix.drone_disconnect", "Drone: Leave Camera", "Дрон: выйти из камеры",
 		"Дрон: вийти з камери"),
+	("key.create_ballistix.drone_manual", "Drone: Fly by Hand", "Дрон: ручное управление", "Дрон: ручне керування"),
+	("key.create_ballistix.drone_vision", "Drone: Camera Mode", "Дрон: режим камеры", "Дрон: режим камери"),
+	("key.create_ballistix.drone_photo", "Drone: Take Photo", "Дрон: сделать фото", "Дрон: зробити фото"),
+	("item.create_ballistix.drone_photo", "Drone Photo", "Фото с дрона", "Фото з дрона"),
 	("gamerule.ballistixBlockDamage", "Ballistix explosions break blocks", "Взрывы Ballistix разрушают блоки",
 		"Вибухи Ballistix руйнують блоки"),
 	("gamerule.ballistixBlockDamage.description",
@@ -166,6 +183,10 @@ MISC = [
 		"У %1$s влучила ракета"),
 	("death.attack.create_ballistix.rocket_impact.player", "%1$s was hit by a rocket launched by %2$s",
 		"В %1$s попала ракета игрока %2$s", "У %1$s влучила ракета гравця %2$s"),
+	("death.attack.create_ballistix.shrapnel", "%1$s was cut down by shrapnel", "%1$s посекло осколками",
+		"%1$s посікло уламками"),
+	("death.attack.create_ballistix.shrapnel.player", "%1$s was cut down by shrapnel from %2$s's rocket",
+		"%1$s посекло осколками ракеты игрока %2$s", "%1$s посікло уламками ракети гравця %2$s"),
 	("death.attack.create_ballistix.rocket_exhaust", "%1$s was burnt to a crisp by rocket exhaust",
 		"%1$s испепелило реактивной струёй", "%1$s спопелило реактивним струменем"),
 	("death.attack.create_ballistix.rocket_exhaust.player", "%1$s stood under %2$s's rocket at liftoff",
@@ -229,6 +250,11 @@ MOD = [
 	("drone.mode.land", "Landing", "Посадка", "Посадка"),
 	("drone.mode.falling", "Falling", "Падение", "Падіння"),
 	("drone.mode.deliver", "Delivering", "Доставка", "Доставка"),
+	("drone.mode.manual", "Manual", "Ручной", "Ручний"),
+	("drone.mode.descent", "Battery empty", "Батарея пуста", "Батарея порожня"),
+	("drone.photo_taken", "Photo taken", "Снимок сделан", "Знімок зроблено"),
+	("drone.photo_no_paper", "A photo needs a sheet of paper", "Для снимка нужен лист бумаги",
+		"Для знімка потрібен аркуш паперу"),
 	("drone.has_cargo", "The drone is carrying a package", "Дрон везёт груз", "Дрон везе вантаж"),
 	("drone.cargo_dropped", "Drone: package dropped at %s / %s", "Дрон: груз сброшен в %s / %s",
 		"Дрон: вантаж скинуто в %s / %s"),
@@ -240,6 +266,8 @@ MOD = [
 	("dock.needed", "Battery needed", "Нужно заряда", "Потрібно заряду"),
 	("dock.none", "None", "Нет", "Немає"),
 	("dock.empty", "No package", "Груза нет", "Вантажу немає"),
+	("dock.charge_rate", "Charging x%s", "Зарядка x%s", "Заряджання x%s"),
+	("dock.drone_battery", "Drone battery %s%%", "Батарея дрона %s%%", "Батарея дрона %s%%"),
 	("dock.battery", "Battery %s%%", "Батарея %s%%", "Батарея %s%%"),
 	("dock.blocks", "%s blocks", "%s блоков", "%s блоків"),
 	("dock.send", "Send", "Отправить", "Надіслати"),
@@ -282,8 +310,9 @@ MOD = [
 		"Взяти позначку цілевказівника"),
 	("tablet.no_designator", "No Target Designator with a mark in your inventory",
 		"В инвентаре нет целеуказателя с отметкой", "В інвентарі немає цілевказівника з позначкою"),
-	("tablet.help", "Camera: WASD, Space, Shift, wheel; G, H, V", "Камера: WASD, пробел, Shift, колесо; G, H, V",
-		"Камера: WASD, пробіл, Shift, коліщатко; G, H, V"),
+	("tablet.help", "Camera: WASD, Space, Shift, wheel; B hand flight, J mode, K photo; G, H, V",
+		"Камера: WASD, пробел, Shift, колесо; B ручной полёт, J режим, K фото; G, H, V",
+		"Камера: WASD, пробіл, Shift, коліщатко; B ручний політ, J режим, K фото; G, H, V"),
 
 	("osd.no_signal", "NO SIGNAL", "НЕТ СИГНАЛА", "НЕМАЄ СИГНАЛУ"),
 	("osd.low_battery", "LOW BATTERY", "БАТАРЕЯ РАЗРЯЖЕНА", "БАТАРЕЯ РОЗРЯДЖЕНА"),
@@ -293,6 +322,18 @@ MOD = [
 	("osd.strike_sent", "Striking %s %s %s", "Удар по %s %s %s", "Удар по %s %s %s"),
 	("osd.orbit_set", "Circling %s %s %s", "Кружу над %s %s %s", "Кружляю над %s %s %s"),
 	("osd.no_point", "Nothing under the crosshair", "Под перекрестием ничего нет", "Під перехрестям нічого немає"),
+	("osd.body_hit", "You were hit: link dropped", "Вас ранили: связь с дроном прервана",
+		"Вас поранено: зв'язок із дроном перервано"),
+	("osd.battery_empty", "BATTERY EMPTY: LANDING", "БАТАРЕЯ ПУСТА: ПОСАДКА", "БАТАРЕЯ ПОРОЖНЯ: ПОСАДКА"),
+	("osd.manual_on", "Hand flight: WASD, Space, Shift, Sprint", "Ручной полёт: WASD, пробел, Shift, бег",
+		"Ручний політ: WASD, пробіл, Shift, біг"),
+	("osd.manual_off", "Autopilot: circling here", "Автопилот: кружу здесь", "Автопілот: кружляю тут"),
+	("osd.vision.day", "Camera: day", "Камера: дневная", "Камера: денна"),
+	("osd.vision.night", "Camera: night vision", "Камера: ночное видение", "Камера: нічне бачення"),
+	("osd.vision.thermal", "Camera: thermal", "Камера: тепловизор", "Камера: тепловізор"),
+	("osd.vision_short.day", "DAY", "ДЕНЬ", "ДЕНЬ"),
+	("osd.vision_short.night", "NV", "НВ", "НБ"),
+	("osd.vision_short.thermal", "IR", "ИК", "ІЧ"),
 
 	# rocket errors
 	("rocket.error.no_pad", "No Launch Pad next to the controller", "Рядом с пультом нет стартовой площадки",
@@ -337,6 +378,7 @@ MOD = [
 	("telemetry.result.hit", "Impact", "Попадание", "Влучання"),
 	("telemetry.result.self_destruct", "Self-destructed", "Самоликвидация", "Самоліквідація"),
 	("telemetry.result.lost", "Signal lost", "Сигнал потерян", "Сигнал втрачено"),
+	("telemetry.result.intercepted", "Shot down", "Сбита", "Збито"),
 
 	("telemetry.altitude", "Altitude: %s", "Высота: %s", "Висота: %s"),
 	("telemetry.speed", "Speed: %s m/s", "Скорость: %s м/с", "Швидкість: %s м/с"),
@@ -408,6 +450,42 @@ MOD = [
 	("gui.goggles.mast_retracted", "Arm retracted", "Стрела отведена", "Стрілу відведено"),
 	("gui.goggles.mast_connected", "Docked to the rocket", "Пристыкована к ракете", "Пристикована до ракети"),
 	("gui.goggles.mast_fuelling", "Fuelling the rocket", "Заправляет ракету", "Заправляє ракету"),
+
+	# air defence
+	("gui.goggles.interceptor_launcher", "Interceptor Launcher:", "Пусковая установка перехватчиков:",
+		"Пускова установка перехоплювачів:"),
+	("gui.goggles.air_defence", "Air Defence Console:", "Пульт ПВО:", "Пульт ППО:"),
+	("gui.goggles.drone_jammer", "Drone Jammer:", "Глушилка дронов:", "Глушилка дронів:"),
+	("jammer.range", "Jamming drones within %s blocks", "Глушит дроны в радиусе %s блоков",
+		"Глушить дрони в радіусі %s блоків"),
+	("jammer.off", "Switched off by redstone", "Выключена редстоун-сигналом", "Вимкнена редстоун-сигналом"),
+	("launcher.loaded", "Loaded: %s / %s", "Заряжено: %s / %s", "Заряджено: %s / %s"),
+	("launcher.safe", "On safe: redstone signal", "На предохранителе: редстоун-сигнал",
+		"На запобіжнику: редстоун-сигнал"),
+	("launcher.empty", "Empty", "Не заряжена", "Не заряджена"),
+	("launcher.tracking", "Tracking a target", "Ведёт цель", "Веде ціль"),
+	("launcher.ready", "Ready", "Готова", "Готова"),
+	("defence.no_radar", "No Radar Dish linked", "Нет связи с радаром", "Немає зв'язку з радаром"),
+	("defence.range", "Radar range: %s blocks", "Дальность радара: %s блоков", "Дальність радара: %s блоків"),
+	("defence.zone", "Protected zone: %s blocks", "Зона защиты: %s блоков", "Зона захисту: %s блоків"),
+	("defence.launchers", "Launchers: %s, interceptors: %s", "Пусковых: %s, перехватчиков: %s",
+		"Пускових: %s, перехоплювачів: %s"),
+	("defence.armed", "Firing at threats", "Огонь по угрозам", "Вогонь по загрозах"),
+	("defence.holding", "Holding fire", "Огонь запрещён", "Вогонь заборонено"),
+	("defence.threats", "Threats: %s", "Угроз: %s", "Загроз: %s"),
+	("screen.defence.no_radar", "No radar", "Нет радара", "Немає радара"),
+	("screen.defence.clear", "Sky clear", "Небо чистое", "Небо чисте"),
+	("screen.defence.zone", "Zone", "Зона", "Зона"),
+	("screen.defence.armed", "Fire: on", "Огонь: да", "Вогонь: так"),
+	("screen.defence.holding", "Fire: held", "Огонь: нет", "Вогонь: ні"),
+	("screen.defence.links", "Radars %s · launchers %s · ready %s", "Радаров %s · пусковых %s · заряжено %s",
+		"Радарів %s · пускових %s · заряджено %s"),
+	("screen.defence.alert", "THREATS: %s", "УГРОЗ: %s", "ЗАГРОЗ: %s"),
+	("screen.defence.kind.threat", "THR", "УГР", "ЗАГ"),
+	("screen.defence.kind.friendly", "OWN", "СВОЯ", "СВОЯ"),
+	("screen.defence.kind.passing", "PASS", "МИМО", "ПОВЗ"),
+	("screen.defence.kind.interceptor", "INT", "ПЕРЕХ", "ПЕРЕХ"),
+	("screen.defence.kind.falling", "DOWN", "ПАДАЕТ", "ПАДАЄ"),
 
 	# radar
 	("radar.clear", "No contacts within %s blocks", "Нет целей в радиусе %s блоков", "Немає цілей у радіусі %s блоків"),
@@ -605,17 +683,20 @@ TOOLTIPS = {
 			"and lands here.",
 			[("When a package is used on it", "Puts it in the _cradle_."),
 				("When used", "Opens the screen: drop point and _Send_."),
-				("Sneak-use with an empty hand", "Takes the package back.")]),
+				("Sneak-use with an empty hand", "Takes the package back."),
+				("When rotated from below", "Charges a landed drone faster: _one more charge rate_ for every 32 RPM.")]),
 		("Отправляет дрон сбросить _коробку Create_ на парашюте, хоть за тысячи блоков; дрон возвращается и садится "
 			"сюда же.",
 			[("Если применить коробку", "Кладёт её в _гнездо_."),
 				("При использовании", "Открывает экран: точка сброса и _отправка_."),
-				("Shift + ПКМ пустой рукой", "Забирает коробку обратно.")]),
+				("Shift + ПКМ пустой рукой", "Забирает коробку обратно."),
+				("При вращении снизу", "Заряжает дрон быстрее: _ещё одна скорость зарядки_ за каждые 32 об/мин.")]),
 		("Надсилає дрон скинути _коробку Create_ на парашуті, хоч за тисячі блоків; дрон повертається й сідає "
 			"сюди ж.",
 			[("Якщо застосувати коробку", "Кладе її в _гніздо_."),
 				("Під час використання", "Відкриває екран: точка скидання та _відправлення_."),
-				("Shift + ПКМ порожньою рукою", "Забирає коробку назад.")])),
+				("Shift + ПКМ порожньою рукою", "Забирає коробку назад."),
+				("Під час обертання знизу", "Заряджає дрон швидше: _ще одна швидкість заряджання_ за кожні 32 об/хв.")])),
 	"drone_tablet": (
 		("Ground station for drones. Shows the strongest drone on its _5.8 GHz_ channel.",
 			[("When used", "Opens the screen: channel, scanner, commands and the _camera_."),
@@ -626,8 +707,68 @@ TOOLTIPS = {
 		("Наземна станція для дронів. Показує найсильніший дрон на своєму каналі _5,8 ГГц_.",
 			[("Під час використання", "Відкриває екран: канал, сканер, команди та _камера_."),
 				("Під час використання на дроні", "Переводить дрон на цей _канал_.")])),
+	"air_defence_console": (
+		("Watches the sky through _Radar Dishes_ within 16 blocks and sends _Interceptor Launchers_ after rockets that "
+			"would come down inside its _zone_.",
+			[("When used", "Opens the scope: marks, courses, impact points and the _zone_ setting."),
+				("Redstone output", "A full signal while a _threat_ is tracked, for sirens.")]),
+		("Следит за небом через _радары_ в радиусе 16 блоков и посылает _пусковые установки_ на ракеты, которые "
+			"упадут внутри его _зоны_.",
+			[("При использовании", "Открывает экран: метки, курсы, точки падения и настройка _зоны_."),
+				("Редстоун-сигнал", "Полный сигнал, пока ведётся _угроза_, для сирен.")]),
+		("Стежить за небом через _радари_ в радіусі 16 блоків і посилає _пускові установки_ на ракети, які "
+			"впадуть усередині його _зони_.",
+			[("Під час використання", "Відкриває екран: мітки, курси, точки падіння та налаштування _зони_."),
+				("Редстоун-сигнал", "Повний сигнал, поки ведеться _загроза_, для сирен.")])),
+	"interceptor_launcher": (
+		("A turret with four _Interceptors_. An _Air Defence Console_ nearby picks its targets.",
+			[("When powered", "Needs a shaft from _below_: faster rotation turns the turret faster."),
+				("When used with an Interceptor", "Loads it. _Funnels_ and _hoppers_ load it too."),
+				("When powered by redstone", "Puts it on _safe_: it holds fire.")]),
+		("Турель на четыре _перехватчика_. Цели выбирает _пульт ПВО_ рядом.",
+			[("При вращении", "Нужен вал _снизу_: чем быстрее, тем быстрее поворачивается турель."),
+				("Если применить перехватчик", "Заряжает его. Заряжают и _воронки_."),
+				("При редстоун-сигнале", "Ставит на _предохранитель_: огонь не ведёт.")]),
+		("Турель на чотири _перехоплювачі_. Цілі обирає _пульт ППО_ поруч.",
+			[("Під час обертання", "Потрібен вал _знизу_: що швидше, то швидше повертається турель."),
+				("Якщо застосувати перехоплювач", "Заряджає його. Заряджають і _лійки_."),
+				("При редстоун-сигналі", "Ставить на _запобіжник_: вогонь не веде.")])),
+	"drone_jammer": (
+		("Floods the _drone channels_ around it with noise. A drone close in loses its _link_ and flies home; "
+			"further out its picture breaks up.",
+			[("When powered", "Needs a shaft from _below_: faster rotation covers a _wider_ area."),
+				("When powered by redstone", "Switches it _off_, so your own drones can fly.")]),
+		("Забивает шумом _каналы дронов_ вокруг. Дрон вблизи теряет _связь_ и летит домой, дальше у него "
+			"_рассыпается_ картинка.",
+			[("При вращении", "Нужен вал _снизу_: чем быстрее, тем _шире_ зона."),
+				("При редстоун-сигнале", "_Выключается_, чтобы могли летать свои дроны.")]),
+		("Забиває шумом _канали дронів_ навколо. Дрон поблизу втрачає _зв'язок_ і летить додому, далі в нього "
+			"_розсипається_ картинка.",
+			[("Під час обертання", "Потрібен вал _знизу_: що швидше, то _ширша_ зона."),
+				("При редстоун-сигналі", "_Вимикається_, щоб могли літати свої дрони.")])),
+	"decoy_dispenser": (
+		("A rocket segment that fires _flares_ when an _Interceptor_ closes in. It goes where _fins_ go.",
+			[("In flight", "Three flares; each can pull an interceptor away.")]),
+		("Сегмент ракеты, который отстреливает _ловушки_, когда приближается _перехватчик_. Ставится туда же, "
+			"где _стабилизаторы_.",
+			[("В полёте", "Три ловушки; каждая может увести перехватчик.")]),
+		("Сегмент ракети, який відстрілює _пастки_, коли наближається _перехоплювач_. Ставиться туди ж, де "
+			"_стабілізатори_.",
+			[("У польоті", "Три пастки; кожна може відвести перехоплювач.")])),
+	"interceptor": (
+		("A small, fast guided missile for the _Interceptor Launcher_. Its proximity fuse goes off next to the target.",
+			[]),
+		("Маленькая быстрая управляемая ракета для _пусковой установки перехватчиков_. Неконтактный взрыватель "
+			"срабатывает рядом с целью.", []),
+		("Маленька швидка керована ракета для _пускової установки перехоплювачів_. Неконтактний підривник "
+			"спрацьовує поруч із ціллю.", [])),
+	"rocket_scrap": (
+		("What is left of a rocket that was shot down. _Crush_ it to get some metal back.", []),
+		("Что осталось от сбитой ракеты. _Измельчите_, чтобы вернуть часть металла.", []),
+		("Що лишилося від збитої ракети. _Подрібніть_, щоб повернути частину металу.", [])),
 }
-TOOLTIP_ITEMS = {"tungsten_ingot", "raw_wolframite", "target_designator", "recon_drone", "drone_tablet"}
+TOOLTIP_ITEMS = {"tungsten_ingot", "raw_wolframite", "target_designator", "recon_drone", "drone_tablet", "interceptor",
+	"rocket_scrap"}
 
 # ---------------------------------------------------------------- Ponder translations, keyed by English
 PONDER = {
@@ -759,6 +900,41 @@ PONDER = {
 	"Reverse the rotation to close it again. Moving leaves need stress, idle ones none": (
 		"Обратное вращение закрывает люк. Нагрузку создают только движущиеся створки",
 		"Зворотне обертання закриває люк. Навантаження створюють лише стулки, що рухаються"),
+	# air defence
+	"Air Defence": ("Противовоздушная оборона", "Протиповітряна оборона"),
+	"The Air Defence Console watches the sky and defends the area around it": (
+		"Пульт ПВО следит за небом и защищает область вокруг себя",
+		"Пульт ППО стежить за небом і захищає область навколо себе"),
+	"It sees through every spinning Radar Dish nearby; the fastest dish sets the scope range": (
+		"Он видит через каждую вращающуюся радарную антенну рядом; самая быстрая задаёт дальность экрана",
+		"Він бачить через кожну радарну антену, що обертається поруч; найшвидша задає дальність екрана"),
+	"Rockets show up as marks; a red mark is coming down inside the dashed defended zone": (
+		"Ракеты видны как отметки; красная отметка падает внутри пунктирной зоны защиты",
+		"Ракети видно як позначки; червона позначка падає всередині пунктирної зони захисту"),
+	"Open the console to change the zone radius and to arm or hold the defence": (
+		"Откройте пульт, чтобы изменить радиус зоны и включить или придержать оборону",
+		"Відкрийте пульт, щоб змінити радіус зони та увімкнути або притримати оборону"),
+	"An Interceptor Launcher takes Rotational Force from below to turn its rack": (
+		"Пусковая установка перехватчиков получает силу вращения снизу и ею поворачивает направляющие",
+		"Пускова установка перехоплювачів отримує силу обертання знизу й нею повертає напрямні"),
+	"Load up to four Interceptors by hand or with a Funnel": (
+		"Зарядите до четырёх перехватчиков рукой или через воронку",
+		"Зарядіть до чотирьох перехоплювачів рукою або через лійку"),
+	"While armed, the console hands each threat to a loaded launcher in reach, which aims ahead of it and fires": (
+		"Во включённом режиме пульт отдаёт каждую угрозу заряженной установке в зоне досягаемости; она берёт упреждение и стреляет",
+		"В увімкненому режимі пульт віддає кожну загрозу зарядженій установці в межах досяжності; вона бере упередження і стріляє"),
+	"A hit breaks the rocket apart; burning pieces fall and may set fires where they land": (
+		"Попадание разрывает ракету; горящие обломки падают и могут поджечь место падения",
+		"Влучання розриває ракету; палаючі уламки падають і можуть підпалити місце падіння"),
+	"Caught too low, a warhead can still go off, so set the zone wider than what you defend": (
+		"Сбитая слишком низко боеголовка всё ещё может взорваться, поэтому делайте зону шире защищаемого",
+		"Збита занадто низько бойова частина все ще може вибухнути, тому робіть зону ширшою за те, що захищаєте"),
+	"Attackers can fit a Decoy Dispenser: its flares may lure an interceptor away": (
+		"Нападающий может поставить отстрел ловушек: его ракеты-приманки могут увести перехватчик",
+		"Нападник може поставити відстріл пасток: його ракети-приманки можуть відвести перехоплювач"),
+	"The console gives a redstone signal while a threat is inside the zone": (
+		"Пульт выдаёт сигнал редстоуна, пока угроза находится в зоне",
+		"Пульт видає сигнал редстоуну, поки загроза перебуває в зоні"),
 }
 
 LOCALES = ("en_us", "ru_ru", "uk_ua")

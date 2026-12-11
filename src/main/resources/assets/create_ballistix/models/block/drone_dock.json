@@ -5,7 +5,8 @@
     "frame": "create_ballistix:block/drone_dock_frame",
     "rim": "create_ballistix:block/drone_dock_rim",
     "floor": "create_ballistix:block/drone_dock_floor",
-    "particle": "create_ballistix:block/drone_dock_frame"
+    "particle": "create_ballistix:block/drone_dock_frame",
+    "gearbox": "create:block/gearbox"
   },
   "render_type": "minecraft:cutout",
   "elements": [
@@ -37,7 +38,7 @@
           "texture": "#floor"
         },
         "down": {
-          "texture": "#frame",
+          "texture": "#gearbox",
           "cullface": "down"
         }
       },

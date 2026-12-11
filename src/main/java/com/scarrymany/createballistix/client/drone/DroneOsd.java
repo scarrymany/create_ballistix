@@ -73,6 +73,10 @@ public final class DroneOsd {
 			WHITE);
 		if (DroneFeed.zoom() > 1.01f)
 			textRight(g, font, String.format(Locale.ROOT, "x%.1f", DroneFeed.zoom()), w - MARGIN, MARGIN + LINE, WHITE);
+		DroneFeed.Vision vision = DroneFeed.vision();
+		if (vision != DroneFeed.Vision.DAY)
+			textRight(g, font, Component.translatable("create_ballistix.osd.vision_short." + vision.key()).getString(),
+				w - MARGIN, MARGIN + LINE * 3, vision == DroneFeed.Vision.NIGHT ? OK : WHITE);
 		WarheadType warhead = drone.getWarhead();
 		if (warhead != null)
 			textRight(g, font, "ARMED " + warhead.getSerializedName().toUpperCase(Locale.ROOT), w - MARGIN,
@@ -83,6 +87,7 @@ public final class DroneOsd {
 		int batteryColor = battery < LOW_BATTERY ? ALERT : battery < 0.4f ? WARN : WHITE;
 		text(g, font, String.format(Locale.ROOT, "BAT %3d%%  %.1fV", Math.round(battery * 100),
 			BATTERY_EMPTY_V + BATTERY_SPAN_V * battery), MARGIN, h - MARGIN - LINE, batteryColor);
+		batteryBar(g, MARGIN, h - MARGIN - LINE - 9, battery, batteryColor, blink);
 
 		// --- bottom right: altitude and speed
 		double speed = drone.getDeltaMovement().length() * TICKS_PER_SECOND;
@@ -98,7 +103,10 @@ public final class DroneOsd {
 		if (DroneFeed.strikeAwaitingConfirm() && blink)
 			g.drawCenteredString(font, Component.translatable("create_ballistix.osd.strike_confirm"), w / 2,
 				h / 2 + 18, ALERT);
-		if (battery < LOW_BATTERY && blink)
+		if (drone.getMode() == DroneMode.DESCENT && blink)
+			g.drawCenteredString(font, Component.translatable("create_ballistix.osd.battery_empty"), w / 2,
+				h / 2 - 30, ALERT);
+		else if (battery < LOW_BATTERY && blink)
 			g.drawCenteredString(font, Component.translatable("create_ballistix.osd.low_battery"), w / 2,
 				h / 2 - 30, ALERT);
 		else if (signal < WEAK_SIGNAL && blink)
@@ -121,6 +129,23 @@ public final class DroneOsd {
 		g.fill(x + 3, y, x + 8, y + 1, color);
 		g.fill(x, y - 6, x + 1, y - 2, color);
 		g.fill(x, y + 3, x + 1, y + 7, color);
+	}
+
+	/** A cell-style battery gauge: ten segments in an outlined case with a terminal nub. */
+	private static void batteryBar(GuiGraphics g, int x, int y, float battery, int color, boolean blink) {
+		int segments = 10, segW = 4, gap = 1;
+		int width = segments * (segW + gap) + gap;
+		g.fill(x, y, x + width + 2, y + 1, WHITE);
+		g.fill(x, y + 7, x + width + 2, y + 8, WHITE);
+		g.fill(x, y, x + 1, y + 8, WHITE);
+		g.fill(x + width + 1, y, x + width + 2, y + 8, WHITE);
+		g.fill(x + width + 2, y + 2, x + width + 4, y + 6, WHITE);
+		int lit = (int) Math.ceil(battery * segments);
+		if (battery < LOW_BATTERY && !blink)
+			lit = 0;
+		for (int i = 0; i < segments; i++)
+			g.fill(x + 1 + gap + i * (segW + gap), y + 2, x + 1 + gap + i * (segW + gap) + segW, y + 6,
+				i < lit ? color : 0x40FFFFFF);
 	}
 
 	private static void bars(GuiGraphics g, int x, int y, float signal) {

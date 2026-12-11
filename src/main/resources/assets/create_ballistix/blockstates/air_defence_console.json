@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "create_ballistix:block/air_defence_console",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "create_ballistix:block/air_defence_console",
+      "y": 270
+    },
+    "facing=south": {
+      "model": "create_ballistix:block/air_defence_console"
+    },
+    "facing=west": {
+      "model": "create_ballistix:block/air_defence_console",
+      "y": 90
+    }
+  }
+}

@@ -3,6 +3,7 @@
 // Analogue 5.8 GHz FPV video: a soft, slightly smeared picture that loses colour, grows grain and tears into
 // shifted lines as the link weakens, jolts on hits and blasts, and gives way to snow when the signal is gone.
 // Noise and Snow are 0..1 from DroneFeed; Tear is a short-lived jolt; Clock is seconds since connecting.
+// Vision picks the camera mode: 0 day, 1 night (amplified green), 2 thermal (cold grey world, white-hot outlines).
 
 uniform sampler2D DiffuseSampler;
 uniform vec2 InSize;
@@ -11,6 +12,7 @@ uniform float Noise;
 uniform float Tear;
 uniform float Snow;
 uniform float Clock;
+uniform float Vision;
 
 in vec2 texCoord;
 in vec2 oneTexel;
@@ -53,10 +55,22 @@ void main() {
     // colour goes first when the signal drops
     col = mix(col, vec3(dot(col, LUMA)), clamp(Noise * 1.2, 0.0, 0.85));
 
+    float luma = dot(col, LUMA);
+    if (Vision > 0.5 && Vision < 1.5) {
+        // image intensifier: lifts the dark hard, flattens the highlights, all in phosphor green with heavy grain
+        float lifted = pow(clamp(luma, 0.0, 1.0), 0.4) * 1.15;
+        col = vec3(0.18, 1.0, 0.32) * lifted;
+    } else if (Vision > 1.5) {
+        // thermal: the world is cold and dim; the glowing outlines of living things stay bright white
+        float hot = smoothstep(0.86, 0.97, min(col.r, min(col.g, col.b)));
+        col = vec3(luma * 0.45 + 0.05);
+        col = mix(col, vec3(1.0), hot);
+    }
+
     // grain, and white sparkles on a weak link
     vec2 px = floor(texCoord * InSize / 2.0);
     float grain = hash(px + fract(t * 13.7) * 100.0);
-    col += (grain - 0.5) * (0.05 + Noise * 0.55);
+    col += (grain - 0.5) * (0.05 + Noise * 0.55 + (Vision > 0.5 && Vision < 1.5 ? 0.12 : 0.0));
     float sparkle = step(1.0 - Noise * Noise * 0.08, hash(px * 1.3 + vec2(t, -t)));
     col = mix(col, vec3(1.0), sparkle * 0.8);
 

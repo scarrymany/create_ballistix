@@ -80,6 +80,12 @@ public class DroneEntity extends Entity {
 	private static final double APPROACH_GAIN = 0.15;
 	private static final double GRAVITY = 0.06, FALL_DRAG = 0.98;
 	private static final double LAND_SPEED = 0.12;
+	/** A landing drone holds its height until it is this close above its landing spot, then comes straight down. */
+	private static final double LAND_CENTRE = 0.2;
+	/** Sink rate of a drone with a flat battery, and how fast it gets there. */
+	private static final double DESCENT_SPEED = 0.12, DESCENT_ACCEL = 0.02;
+	/** Manual flight: change of velocity per tick speeding up and braking, climb as a share of the top speed. */
+	private static final double MANUAL_ACCEL = 0.035, MANUAL_BRAKE = 0.05, MANUAL_CLIMB = 0.6, MANUAL_BOOST = 1.6;
 	private static final double CLEARANCE = 3;
 	private static final double RETURN_HEIGHT = 12;
 	/** The dive starts when the target is this many times closer horizontally than it is below. */
@@ -107,7 +113,9 @@ public class DroneEntity extends Entity {
 	private static final double CLIMB_MARGIN = 3;
 
 	public enum Command {
-		SURVEIL, STRIKE, RETURN, LAND, ORBIT_HERE
+		SURVEIL, STRIKE, RETURN, LAND, ORBIT_HERE,
+		/** Takes the drone into hand flight, or out of it again (it then circles where it is). */
+		MANUAL
 	}
 
 	private Vec3 orbitCenter = Vec3.ZERO;
@@ -130,6 +138,11 @@ public class DroneEntity extends Entity {
 	private float health;
 	private int noLinkTicks;
 	private int inputForward, inputStrafe, inputVertical, inputUntil;
+	private float inputYaw;
+	private boolean inputBoost;
+	/** Where a landing drone sets down: its dock when it comes home, else the spot under it when told to land. */
+	@Nullable
+	private Vec3 landSpot;
 	@Nullable
 	private ChunkPos ticketChunk;
 
@@ -251,7 +264,7 @@ public class DroneEntity extends Entity {
 	/** Applies a pilot command. {@code point} is the orbit centre or strike point where the command needs one. */
 	public void command(Command command, @Nullable Vec3 point) {
 		DroneMode mode = getMode();
-		if (mode == DroneMode.FALLING)
+		if (mode == DroneMode.FALLING || mode == DroneMode.DESCENT)
 			return;
 		boolean canFly = mode.powered() || getBattery() > 0;
 		switch (command) {
@@ -282,7 +295,22 @@ public class DroneEntity extends Entity {
 			}
 			case LAND -> {
 				if (mode.powered())
-					setMode(DroneMode.LAND);
+					land(position());
+			}
+			case MANUAL -> {
+				if (mode == DroneMode.MANUAL) {
+					orbitCenter = position();
+					orbitRadius = MIN_ORBIT_RADIUS;
+					orbitAltitude = Mth.clamp(altitude(), MIN_ORBIT_ALTITUDE, MAX_ORBIT_ALTITUDE);
+					startOrbit();
+				} else if (canFly && mode != DroneMode.DELIVER) {
+					strikePoint = null;
+					diving = false;
+					entityData.set(TARGET, Optional.empty());
+					inputYaw = getYRot();
+					noLinkTicks = 0;
+					setMode(DroneMode.MANUAL);
+				}
 			}
 		}
 	}
@@ -317,12 +345,23 @@ public class DroneEntity extends Entity {
 		setMode(DroneMode.SURVEIL);
 	}
 
-	/** Stick input from the pilot's camera view, each axis -1, 0 or 1; it lapses unless repeated. */
-	public void input(int forward, int strafe, int vertical) {
+	/**
+	 * Stick input from the pilot's camera view, each axis -1, 0 or 1, and the way the camera faces; it lapses unless
+	 * repeated, and a drone in hand flight then stops and hovers.
+	 */
+	public void input(int forward, int strafe, int vertical, float yaw, boolean boost) {
 		inputForward = Mth.clamp(forward, -1, 1);
 		inputStrafe = Mth.clamp(strafe, -1, 1);
 		inputVertical = Mth.clamp(vertical, -1, 1);
+		inputYaw = Mth.wrapDegrees(yaw);
+		inputBoost = boost;
 		inputUntil = tickCount + INPUT_TIMEOUT;
+	}
+
+	/** Starts a straight landing on {@code spot}: the drone first lines up over it, then comes down. */
+	private void land(Vec3 spot) {
+		landSpot = spot;
+		setMode(DroneMode.LAND);
 	}
 
 	// ================================================================== tick
@@ -342,11 +381,11 @@ public class DroneEntity extends Entity {
 			float drain = 1f / cfg.droneFlightTicks.get() * (getWarhead() == null ? 1 : WARHEAD_DRAIN);
 			setBattery(getBattery() - drain);
 			if (getBattery() <= 0)
-				setMode(DroneMode.FALLING);
-			else if (mode == DroneMode.SURVEIL && tickCount % LINK_CHECK_INTERVAL == 0)
+				setMode(DroneMode.DESCENT);
+			else if ((mode == DroneMode.SURVEIL || mode == DroneMode.MANUAL) && tickCount % LINK_CHECK_INTERVAL == 0)
 				checkLink(server, cfg);
 		} else if (mode == DroneMode.LANDED && onGround()) {
-			setBattery(getBattery() + 1f / cfg.droneChargeTicks.get());
+			setBattery(getBattery() + chargeRate(cfg));
 		}
 
 		mode = getMode();
@@ -357,8 +396,10 @@ public class DroneEntity extends Entity {
 			case SURVEIL -> orbit(cfg);
 			case STRIKE -> strike(cfg);
 			case RETURN -> returnHome(cfg);
-			case LAND -> steer(new Vec3(getX(), getY() - 2, getZ()), LAND_SPEED, ACCEL);
+			case LAND -> landing();
 			case DELIVER -> deliverCargo(server, cfg);
+			case MANUAL -> manual(cfg);
+			case DESCENT -> descent();
 		};
 		setDeltaMovement(velocity);
 		move(MoverType.SELF, velocity);
@@ -369,6 +410,57 @@ public class DroneEntity extends Entity {
 			return;
 		face(getDeltaMovement());
 		updateTickets(server, mode);
+	}
+
+	/** Battery share gained per tick while landed: plain trickle on the ground, faster on a turning Drone Dock. */
+	private float chargeRate(CBServerConfig cfg) {
+		float base = 1f / cfg.droneChargeTicks.get();
+		for (BlockPos p : new BlockPos[] {blockPosition(), blockPosition().below()})
+			if (level().getBlockEntity(p) instanceof DroneDockBlockEntity dock)
+				return base * dock.chargeMultiplier();
+		return base;
+	}
+
+	/** Lines up over the landing spot at the current height, then sinks straight onto it. */
+	private Vec3 landing() {
+		Vec3 spot = landSpot != null ? landSpot : position();
+		boolean over = horizontalDistance(spot) < LAND_CENTRE;
+		return steer(new Vec3(spot.x, over ? getY() - 2 : getY(), spot.z), LAND_SPEED, ACCEL);
+	}
+
+	/** Flat battery: the drone drifts to a stop and sinks slowly instead of dropping like a stone. */
+	private Vec3 descent() {
+		Vec3 v = getDeltaMovement();
+		double vy = v.y > -DESCENT_SPEED ? Math.max(-DESCENT_SPEED, v.y - DESCENT_ACCEL)
+			: Math.min(-DESCENT_SPEED, v.y + DESCENT_ACCEL);
+		return new Vec3(v.x * 0.9, vy, v.z * 0.9);
+	}
+
+	/**
+	 * Hand flight: the keys set a wanted velocity relative to where the pilot looks, and the drone eases towards it,
+	 * so it drifts on a little after a turn and comes to a hover when the keys are let go.
+	 */
+	private Vec3 manual(CBServerConfig cfg) {
+		boolean live = tickCount < inputUntil;
+		double forward = live ? inputForward : 0, strafe = live ? inputStrafe : 0, vertical = live ? inputVertical : 0;
+		float yaw = inputYaw * Mth.DEG_TO_RAD;
+		double sin = Mth.sin(yaw), cos = Mth.cos(yaw);
+		Vec3 flat = new Vec3(strafe * cos - forward * sin, 0, forward * cos + strafe * sin);
+		if (flat.lengthSqr() > 1)
+			flat = flat.normalize();
+		double top = cfg.droneManualSpeed.get() * (live && inputBoost ? MANUAL_BOOST : 1);
+		// near the ground the drone slows its sink so that touching down never counts as a crash
+		double climb = cfg.droneManualSpeed.get() * MANUAL_CLIMB;
+		if (vertical < 0 && altitude() < 3)
+			climb = Math.min(climb, LAND_SPEED);
+		Vec3 want = flat.scale(top).add(0, vertical * climb, 0);
+		Vec3 v = getDeltaMovement();
+		Vec3 change = want.subtract(v);
+		double limit = want.lengthSqr() < v.lengthSqr() ? MANUAL_BRAKE : MANUAL_ACCEL;
+		double c = change.length();
+		if (c > limit)
+			change = change.scale(limit / c);
+		return v.add(change);
 	}
 
 	private Vec3 landed() {
@@ -412,8 +504,8 @@ public class DroneEntity extends Entity {
 	private Vec3 returnHome(CBServerConfig cfg) {
 		Vec3 home = Vec3.atBottomCenterOf(getHome());
 		if (horizontalDistance(home) < DROP_RADIUS) {
-			setMode(DroneMode.LAND);
-			return steer(new Vec3(home.x, getY() - 2, home.z), LAND_SPEED, ACCEL);
+			land(home);
+			return landing();
 		}
 		return cruiseTowards(home, Math.max(cruiseY(home, RETURN_HEIGHT), getY() - 1), cfg.droneCruiseSpeed.get());
 	}
@@ -511,11 +603,19 @@ public class DroneEntity extends Entity {
 			impact(server);
 			return;
 		}
-		if (mode == DroneMode.LAND && onGround()) {
+		if ((mode == DroneMode.LAND || mode == DroneMode.DESCENT) && onGround()) {
 			setMode(DroneMode.LANDED);
 			setDeltaMovement(Vec3.ZERO);
-			tellSender(server, "drone.cargo_home");
+			landSpot = null;
+			if (mode == DroneMode.LAND)
+				tellSender(server, "drone.cargo_home");
 			sender = null;
+			return;
+		}
+		if (mode == DroneMode.MANUAL && onGround() && !horizontalCollision && inputVertical < 0 && tickCount < inputUntil) {
+			// the pilot held sneak all the way down: set it down gently wherever it touched
+			setMode(DroneMode.LANDED);
+			setDeltaMovement(Vec3.ZERO);
 			return;
 		}
 		if (collided && speedBefore > CRASH_SPEED)
@@ -567,14 +667,18 @@ public class DroneEntity extends Entity {
 			}
 		}
 		noLinkTicks += LINK_CHECK_INTERVAL;
-		if (noLinkTicks >= FAILSAFE_TICKS)
+		if (noLinkTicks >= FAILSAFE_TICKS) {
+			noLinkTicks = 0;
 			setMode(DroneMode.RETURN);
+		}
 	}
 
 	/** Turns the body towards the direction of travel; the pitch follows the flight path (the strike camera uses it). */
 	private void face(Vec3 v) {
 		double horizontal = Math.sqrt(v.x * v.x + v.z * v.z);
-		if (horizontal > 0.05) {
+		if (getMode() == DroneMode.MANUAL) {
+			setYRot(getYRot() + Mth.clamp(Mth.wrapDegrees(inputYaw - getYRot()), -MAX_YAW_STEP * 2, MAX_YAW_STEP * 2));
+		} else if (horizontal > 0.05) {
 			float yaw = (float) (Mth.atan2(-v.x, v.z) * Mth.RAD_TO_DEG);
 			setYRot(getYRot() + Mth.clamp(Mth.wrapDegrees(yaw - getYRot()), -MAX_YAW_STEP, MAX_YAW_STEP));
 		}
@@ -744,11 +848,11 @@ public class DroneEntity extends Entity {
 			setYRot(getYRot() + Mth.wrapDegrees(lerpYRot - getYRot()) * (float) f);
 			setXRot(getXRot() + (lerpXRot - getXRot()) * (float) f);
 			lerpSteps--;
-		} else if (getMode().powered() || getMode() == DroneMode.FALLING) {
+		} else if (getMode().powered() || getMode() == DroneMode.FALLING || getMode() == DroneMode.DESCENT) {
 			setPos(position().add(getDeltaMovement()));
 		}
 
-		boolean spinning = getMode().powered();
+		boolean spinning = getMode().powered() || getMode() == DroneMode.DESCENT;
 		rotorSpeed = spinning ? Math.min(ROTOR_MAX_SPEED, rotorSpeed + ROTOR_SPIN_UP)
 			: Math.max(0, rotorSpeed - ROTOR_SPIN_DOWN);
 		rotorAngleO = rotorAngle;
@@ -799,6 +903,8 @@ public class DroneEntity extends Entity {
 			tag.putUUID("Crate", crate);
 		if (sender != null)
 			tag.putUUID("Sender", sender);
+		if (landSpot != null)
+			tag.put("LandSpot", DVecs.write(DVecs.of(landSpot)));
 	}
 
 	@Override
@@ -832,5 +938,6 @@ public class DroneEntity extends Entity {
 		dropWait = tag.contains("DropWait") ? tag.getInt("DropWait") : -1;
 		crate = tag.hasUUID("Crate") ? tag.getUUID("Crate") : null;
 		sender = tag.hasUUID("Sender") ? tag.getUUID("Sender") : null;
+		landSpot = tag.contains("LandSpot") ? DVecs.vec(DVecs.read(tag.getCompound("LandSpot"))) : null;
 	}
 }

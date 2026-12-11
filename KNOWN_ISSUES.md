@@ -1,6 +1,6 @@
 # Known issues
 
-- **Not play-tested in a world yet.** The mod builds, the 40 JUnit tests and 12 GameTests pass, and the client
+- **Not play-tested in a world yet.** The mod builds, the 40 JUnit tests and 21 GameTests pass, and the client
   reaches the title screen with no model, texture or sound errors. Textures, models, renderers, Ponder scenes
   and sounds have not been looked at in a world.
 - **EMI, Jade and CC: Tweaked** compile against their APIs, but only JEI runs in the dev client.
@@ -15,5 +15,8 @@
   or `industrial_iron_block`, those parts show the missing texture until the names are updated.
 - **Effects are tuned blind.** Particle colours and sizes, sound layer distances, shake and flash were set without
   a client; `BUILD_NOTES.md` section 5a lists what to check first.
-- **The engine loop does not switch** from the solid motor sound to the liquid engine sound when a later stage
-  lights; it keeps the sound of the stage that was burning when the rocket came into view.
+- **Update 1.2.0 is built and tested, not yet played.** It compiles, its GameTests pass and the client loads it
+  cleanly. Air defence, the Drone Jammer, shrapnel, wreckage, the night tail and ceiling dust have not been tried
+  in a world: `BUILD_NOTES.md` section 7 lists what to check in game.
+- **The Drone Jammer has no Ponder scene yet**, and it jams every drone, your own included, unless it is switched
+  off by redstone.

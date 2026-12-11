@@ -1,5 +1,6 @@
 package com.scarrymany.createballistix.client.drone;
 
+import java.util.Locale;
 import java.util.Optional;
 
 import javax.annotation.Nullable;
@@ -15,6 +16,7 @@ import com.scarrymany.createballistix.network.DroneCommandPacket;
 import com.scarrymany.createballistix.network.DroneInputPacket;
 import com.scarrymany.createballistix.registry.CBSounds;
 
+import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.Input;
 import net.minecraft.client.player.LocalPlayer;
@@ -61,8 +63,27 @@ public final class DroneFeed {
 	private static int connectedTicks;
 	private static int strikeArmedUntil;
 	private static byte inForward, inStrafe, inVertical;
+	private static boolean inBoost;
 	@Nullable
 	private static FeedStaticSound hiss;
+	/** The camera gimbal: turned by the mouse, kept apart from the pilot's body, which stays as it was. */
+	private static float camYaw, camPitch;
+	/** Where the pilot's body faced when the link came up; the mouse turns the camera, never the body. */
+	private static float bodyYaw, bodyPitch;
+	@Nullable
+	private static CameraType savedCameraType;
+	private static int lastHurtTime;
+	private static Vision vision = Vision.DAY;
+	private static boolean photoRequested;
+
+	/** Picture modes of the camera, cycled with a key. */
+	public enum Vision {
+		DAY, NIGHT, THERMAL;
+
+		public String key() {
+			return name().toLowerCase(Locale.ROOT);
+		}
+	}
 
 	public static boolean active() {
 		return droneId >= 0;
@@ -93,8 +114,19 @@ public final class DroneFeed {
 		return connectedTicks;
 	}
 
+	public static Vision vision() {
+		return active() ? vision : Vision.DAY;
+	}
+
+	/** True while the thermal camera is on: living things show up as white-hot outlines. */
+	public static boolean thermal() {
+		return active() && !lost() && vision == Vision.THERMAL;
+	}
+
 	/** Overall picture degradation, 0 clean to 1 unwatchable. */
 	public static float noise() {
+		if (!active())
+			return 0;
 		if (lost())
 			return 1;
 		float scale = CBConfigs.client().droneFeedNoise.get().floatValue();
@@ -102,9 +134,9 @@ public final class DroneFeed {
 		return Mth.clamp((weak * 0.9f + batteryFlicker() * 0.35f) * scale + spike, 0, 1);
 	}
 
-	/** Short jolts from hits and blasts; drives tearing and frame roll. */
+	/** Short jolts from hits and blasts; drives tearing and frame roll. Nothing once the link is closed. */
 	public static float tear() {
-		return lost() ? 0 : Mth.clamp(spike, 0, 1);
+		return !active() || lost() ? 0 : Mth.clamp(spike, 0, 1);
 	}
 
 	/** How far the picture has given way to snow: 1 is no picture at all. */
@@ -134,6 +166,19 @@ public final class DroneFeed {
 		lostTicks = 0;
 		connectedTicks = 0;
 		strikeArmedUntil = 0;
+		photoRequested = false;
+		inForward = inStrafe = inVertical = 0;
+		camYaw = drone.getYRot();
+		camPitch = 15;
+		if (mc.player != null) {
+			bodyYaw = mc.player.getYRot();
+			bodyPitch = mc.player.getXRot();
+			lastHurtTime = mc.player.hurtTime;
+		}
+		// the feed is always first person: no third-person view of the drone while flying it
+		if (savedCameraType == null)
+			savedCameraType = mc.options.getCameraType();
+		mc.options.setCameraType(CameraType.FIRST_PERSON);
 		mc.setCameraEntity(drone);
 		if (hiss == null || hiss.isStopped()) {
 			hiss = new FeedStaticSound();
@@ -143,8 +188,15 @@ public final class DroneFeed {
 
 	public static void disconnect() {
 		Minecraft mc = Minecraft.getInstance();
+		holdBody(mc.player);
 		droneId = -1;
 		lostTicks = 0;
+		spike = 0;
+		photoRequested = false;
+		if (savedCameraType != null) {
+			mc.options.setCameraType(savedCameraType);
+			savedCameraType = null;
+		}
 		if (hiss != null) {
 			hiss.finish();
 			hiss = null;
@@ -200,6 +252,19 @@ public final class DroneFeed {
 			disconnect();
 			return;
 		}
+		if (player.hurtTime > lastHurtTime) {
+			// the pilot's own body took a hit: the goggles come off and the view snaps back
+			disconnect();
+			message(Component.translatable("create_ballistix.osd.body_hit"));
+			return;
+		}
+		lastHurtTime = player.hurtTime;
+		if (mc.options.getCameraType() != CameraType.FIRST_PERSON)
+			mc.options.setCameraType(CameraType.FIRST_PERSON);
+		if (drone.getMode() == DroneMode.STRIKE) {
+			camYaw = drone.getYRot();
+			camPitch = drone.getXRot();
+		}
 		connectedTicks++;
 
 		double range = linkRange();
@@ -217,13 +282,78 @@ public final class DroneFeed {
 		if (drone.getBattery() < LOW_BATTERY && connectedTicks % BATTERY_BEEP_INTERVAL == 0)
 			mc.getSoundManager().play(SimpleSoundInstance.forUI(CBSounds.DRONE_BATTERY_LOW.get(), 1, 0.5f));
 
-		if (drone.getMode() == DroneMode.SURVEIL && (inForward != 0 || inStrafe != 0 || inVertical != 0))
-			PacketDistributor.sendToServer(new DroneInputPacket(drone.getId(), inForward, inStrafe, inVertical));
+		boolean manual = drone.getMode() == DroneMode.MANUAL;
+		if (manual || drone.getMode() == DroneMode.SURVEIL && (inForward != 0 || inStrafe != 0 || inVertical != 0))
+			PacketDistributor.sendToServer(new DroneInputPacket(drone.getId(), inForward, inStrafe, inVertical,
+				camYaw, inBoost));
+	}
+
+	/**
+	 * Takes whatever the mouse turned the pilot's body by since the last call and puts it on the camera gimbal
+	 * instead, then sets the body back. Called every tick and every frame, so the body never turns while flying.
+	 */
+	public static void absorbMouse() {
+		if (!active() || lost())
+			return;
+		LocalPlayer player = Minecraft.getInstance().player;
+		if (player == null)
+			return;
+		float dYaw = player.getYRot() - bodyYaw, dPitch = player.getXRot() - bodyPitch;
+		if (dYaw != 0 || dPitch != 0) {
+			camYaw = Mth.wrapDegrees(camYaw + dYaw);
+			camPitch = Mth.clamp(camPitch + dPitch, -90, 90);
+		}
+		holdBody(player);
+	}
+
+	private static void holdBody(@Nullable LocalPlayer player) {
+		if (player == null || !active())
+			return;
+		player.setYRot(bodyYaw);
+		player.setXRot(bodyPitch);
+		player.yRotO = bodyYaw;
+		player.xRotO = bodyPitch;
+	}
+
+	/** Switches day, night and thermal picture. */
+	public static void cycleVision() {
+		if (!active() || lost())
+			return;
+		vision = Vision.values()[(vision.ordinal() + 1) % Vision.values().length];
+		message(Component.translatable("create_ballistix.osd.vision." + vision.key()));
+	}
+
+	/** Takes the drone into hand flight, or back out of it into circling. */
+	public static void toggleManual() {
+		DroneEntity drone = drone();
+		if (drone == null || lost())
+			return;
+		if (!drone.getMode().powered() && drone.getMode() != DroneMode.LANDED)
+			return;
+		PacketDistributor.sendToServer(new DroneCommandPacket(drone.getId(), DroneEntity.Command.MANUAL,
+			Optional.empty()));
+		message(Component.translatable(drone.getMode() == DroneMode.MANUAL ? "create_ballistix.osd.manual_off"
+			: "create_ballistix.osd.manual_on"));
+	}
+
+	/** Asks for a photo of the next frame; the picture is taken once the world has been drawn. */
+	public static void requestPhoto() {
+		if (drone() != null && !lost() && snow() < 0.5f)
+			photoRequested = true;
+	}
+
+	/** True once, right after a photo was asked for. */
+	public static boolean takePhotoRequest() {
+		boolean r = photoRequested && active() && !lost();
+		photoRequested = false;
+		return r;
 	}
 
 	/** The drone is gone (blown up, crashed, out of reach): hold the snow for a moment, then hand the view back. */
 	private static void lose(Minecraft mc) {
+		holdBody(mc.player);
 		lostTicks = LOST_HOLD_TICKS;
+		spike = 0;
 		if (mc.player != null)
 			mc.setCameraEntity(mc.player);
 		mc.gameRenderer.loadEffect(SHADER);
@@ -241,6 +371,7 @@ public final class DroneFeed {
 		chain.setUniform("Tear", tear());
 		chain.setUniform("Snow", snow());
 		chain.setUniform("Clock", seconds % 1000);
+		chain.setUniform("Vision", lost() ? 0 : vision.ordinal());
 	}
 
 	/** A blast near the drone shakes the picture, more the closer and bigger it is. */
@@ -259,6 +390,7 @@ public final class DroneFeed {
 		inForward = (byte) Math.signum(input.forwardImpulse);
 		inStrafe = (byte) Math.signum(input.leftImpulse);
 		inVertical = (byte) ((input.jumping ? 1 : 0) - (input.shiftKeyDown ? 1 : 0));
+		inBoost = Minecraft.getInstance().options.keySprint.isDown();
 		input.forwardImpulse = 0;
 		input.leftImpulse = 0;
 		input.up = input.down = input.left = input.right = false;
@@ -322,18 +454,16 @@ public final class DroneFeed {
 
 	public static float cameraYaw(float partial) {
 		DroneEntity drone = drone();
-		LocalPlayer player = Minecraft.getInstance().player;
-		if (lockedToFlightPath(drone) || player == null)
-			return drone == null ? 0 : drone.getViewYRot(partial);
-		return player.getViewYRot(partial);
+		if (lockedToFlightPath(drone))
+			return drone.getViewYRot(partial);
+		return camYaw;
 	}
 
 	public static float cameraPitch(float partial) {
 		DroneEntity drone = drone();
-		LocalPlayer player = Minecraft.getInstance().player;
-		if (lockedToFlightPath(drone) || player == null)
-			return drone == null ? 0 : drone.getViewXRot(partial);
-		return player.getViewXRot(partial);
+		if (lockedToFlightPath(drone))
+			return drone.getViewXRot(partial);
+		return camPitch;
 	}
 
 	private static void message(Component text) {

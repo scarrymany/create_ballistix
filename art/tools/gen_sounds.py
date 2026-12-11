@@ -3,7 +3,7 @@
 Usage (repo root): python3 art/tools/gen_sounds.py   (needs numpy and ffmpeg with libvorbis)
 Writes src/main/resources/assets/create_ballistix/sounds/*.ogg. Deterministic: fixed seeds.
 """
-import os, subprocess, tempfile, wave
+import os, subprocess, sys, tempfile, wave
 import numpy as np
 
 SR = 44100
@@ -558,6 +558,51 @@ def drone_battery_low():
     return norm(lp_f(x * gate, 6000, 2) * env(n, 0.002, 0.05), 0.45)
 
 
+def interceptor_launch():
+    """A small solid motor lighting on the rail: a hard bang, a tearing roar that drops in pitch as the missile
+    leaves, and the hiss of its exhaust going away (1.8 s)."""
+    sec = 1.8
+    n = int(SR * sec)
+    tt = t(sec)
+    bang = blast(sec, 711, cut0=7000, cut1=400, tau=0.08, sub=0.4, roll=0.2)
+    cutoff = 600 + 5000 * np.exp(-tt / 0.5)
+    roar = lowpass(lowpass(noise(sec, 712), cutoff), cutoff) * np.clip(tt / 0.03, 0, 1) * expdecay(n, 0.45) * 4
+    roar *= wobble(sec, 713, 25, 0.4)
+    crackle_ = rocket_crackle(sec, 90, 714, 5000) * expdecay(n, 0.35) * 0.7
+    x = outdoor(bang * 0.6 + roar + crackle_, 715, tail=1.2, cutoff=3000, wet=0.3, echoes=((0.25, 0.3), (0.6, 0.15)))
+    return norm(softclip(x / (np.max(np.abs(x)) or 1) * 1.4, 1.8), 0.9)
+
+
+def intercept_burst():
+    """A warhead hit high in the air: a sharp double crack, then thunder rolling across the sky with nothing
+    close by to echo from (4 s)."""
+    sec = 4.0
+    n = int(SR * sec)
+    x = np.zeros(n)
+    for at, amp in ((0, 1.0), (int(SR * 0.05), 0.6)):
+        k = int(SR * 0.004)
+        x[at:at + k] += np.linspace(amp, -amp, k)
+    x += hp_f(noise(sec, 721), 1200) * expdecay(n, 0.04) * 0.8
+    body = lp_f(blast(sec, 722, cut0=2500, cut1=120, tau=0.9, sub=0.9, roll=0.7), 1200, 2)
+    x = outdoor(x * 0.8 + body, 723, tail=3.0, cutoff=700, wet=0.6,
+                echoes=((0.5, 0.35), (1.2, 0.25), (2.1, 0.15)))
+    return norm(x * env(len(x), 0.001, 1.2), 0.9)
+
+
+def decoy_flare():
+    """A flare punched out of its tube: a pop and a bright fizzing hiss that burns down (1.2 s)."""
+    sec = 1.2
+    n = int(SR * sec)
+    pop = np.zeros(n)
+    k = int(SR * 0.003)
+    pop[:k] = np.linspace(1, -1, k)
+    pop += lp_f(noise(sec, 731), 2500) * expdecay(n, 0.02)
+    fizz = hp_f(noise(sec, 732), 2500) * wobble(sec, 733, 30, 0.5) * np.clip((t(sec) - 0.02) / 0.05, 0, 1)
+    fizz *= expdecay(n, 0.5) * 0.5
+    fizz += crackle(sec, 60, 734) * expdecay(n, 0.4) * 0.3
+    return norm((pop * 0.8 + fizz) * env(n, 0.001, 0.2), 0.7)
+
+
 SOUNDS = {
     "countdown_beep": [countdown_beep], "countdown_final": [countdown_final], "ignition": [ignition],
     "engine_loop": [engine_loop], "solid_motor_loop": [solid_motor_loop], "staging": [staging],
@@ -568,6 +613,7 @@ SOUNDS = {
     "lathe_cut": [lathe_cut], "curing_hiss": [curing_hiss], "hatch_move": [hatch_move], "radar_ping": [radar_ping],
     "clamp_release": [clamp_release], "umbilical_detach": [umbilical_detach], "designator_mark": [designator_mark],
     "drone_rotor": [drone_rotor], "drone_feed_static": [drone_feed_static], "drone_battery_low": [drone_battery_low],
+    "interceptor_launch": [interceptor_launch], "intercept_burst": [intercept_burst], "decoy_flare": [decoy_flare],
 }
 
 
@@ -592,7 +638,10 @@ def write_ogg(path, x):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
+    only = set(sys.argv[1:])  # sound names to regenerate; all when none are given
     for name, fns in SOUNDS.items():
+        if only and name not in only:
+            continue
         for fn, fname in zip(fns, files_for(name)):
             write_ogg(os.path.join(OUT, fname + ".ogg"), fn())
     print(sum(len(v) for v in SOUNDS.values()), "sounds written")

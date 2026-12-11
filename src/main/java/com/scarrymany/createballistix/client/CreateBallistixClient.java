@@ -6,6 +6,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.scarrymany.createballistix.CreateBallistix;
 import com.scarrymany.createballistix.client.drone.DroneFeed;
 import com.scarrymany.createballistix.client.drone.DroneOsd;
+import com.scarrymany.createballistix.client.drone.DronePhoto;
 import com.scarrymany.createballistix.client.fx.ClientFx;
 import com.scarrymany.createballistix.client.particle.CBParticle;
 import com.scarrymany.createballistix.client.particle.CBParticle.Style;
@@ -63,6 +64,9 @@ public class CreateBallistixClient {
 	public static final KeyMapping DRONE_ORBIT_HERE = droneKey("drone_orbit_here", GLFW.GLFW_KEY_G);
 	public static final KeyMapping DRONE_STRIKE_HERE = droneKey("drone_strike_here", GLFW.GLFW_KEY_H);
 	public static final KeyMapping DRONE_DISCONNECT = droneKey("drone_disconnect", GLFW.GLFW_KEY_V);
+	public static final KeyMapping DRONE_MANUAL = droneKey("drone_manual", GLFW.GLFW_KEY_B);
+	public static final KeyMapping DRONE_VISION = droneKey("drone_vision", GLFW.GLFW_KEY_J);
+	public static final KeyMapping DRONE_PHOTO = droneKey("drone_photo", GLFW.GLFW_KEY_K);
 
 	/** Degrees of camera jolt per unit of drone picture tear. */
 	private static final float DRONE_JOLT = 2.5f;
@@ -77,6 +81,9 @@ public class CreateBallistixClient {
 		modBus.addListener(CreateBallistixClient::itemExtensions);
 		modBus.addListener(CreateBallistixClient::spectatorShaders);
 		NeoForge.EVENT_BUS.addListener(CreateBallistixClient::clientTick);
+		NeoForge.EVENT_BUS.addListener(CreateBallistixClient::clientTickPre);
+		NeoForge.EVENT_BUS.addListener(CreateBallistixClient::droneInteraction);
+		NeoForge.EVENT_BUS.addListener(DronePhoto::capture);
 		NeoForge.EVENT_BUS.addListener(CreateBallistixClient::fov);
 		NeoForge.EVENT_BUS.addListener(CreateBallistixClient::cameraAngles);
 		NeoForge.EVENT_BUS.addListener(CreateBallistixClient::droneFov);
@@ -131,6 +138,9 @@ public class CreateBallistixClient {
 			s -> new CBParticle.Provider(s, Style.smoke(500, 3.4f, 1.005f), 0x3E3A36));
 		event.registerSpriteSet(CBParticles.GROUND_FIRE.get(),
 			s -> new CBParticle.Provider(s, new Style(12, 24, 0.8f, 1.5f, 1.02f, -0.02f, 0.9f, true, true, false), 0xFFC060));
+		// the hot exhaust behind the flame, seen at night as a glowing tail
+		event.registerSpriteSet(CBParticles.TRAIL_GLOW.get(),
+			s -> new CBParticle.Provider(s, new Style(30, 60, 0.9f, 1.3f, 0.985f, 0, 0.9f, true, true, false), 0xFF8A3C));
 	}
 
 	private static void itemExtensions(RegisterClientExtensionsEvent event) {
@@ -157,6 +167,9 @@ public class CreateBallistixClient {
 		event.register(DRONE_ORBIT_HERE);
 		event.register(DRONE_STRIKE_HERE);
 		event.register(DRONE_DISCONNECT);
+		event.register(DRONE_MANUAL);
+		event.register(DRONE_VISION);
+		event.register(DRONE_PHOTO);
 	}
 
 	/** Watching a drone runs the world through the analogue-video shader (DroneFeed sets its uniforms). */
@@ -207,6 +220,7 @@ public class CreateBallistixClient {
 	}
 
 	private static void cameraAngles(ViewportEvent.ComputeCameraAngles event) {
+		DroneFeed.absorbMouse();
 		if (DroneFeed.active() && !DroneFeed.lost()) {
 			float partial = (float) event.getPartialTick();
 			event.setYaw(DroneFeed.cameraYaw(partial));
@@ -255,6 +269,7 @@ public class CreateBallistixClient {
 	}
 
 	private static void frame(RenderFrameEvent.Pre event) {
+		DroneFeed.absorbMouse();
 		DroneFeed.updateShader(event.getPartialTick().getGameTimeDeltaPartialTick(false));
 	}
 
@@ -268,6 +283,46 @@ public class CreateBallistixClient {
 		while (DRONE_DISCONNECT.consumeClick())
 			if (DroneFeed.active())
 				DroneFeed.disconnect();
+		while (DRONE_MANUAL.consumeClick())
+			if (DroneFeed.active())
+				DroneFeed.toggleManual();
+		while (DRONE_VISION.consumeClick())
+			if (DroneFeed.active())
+				DroneFeed.cycleVision();
+		while (DRONE_PHOTO.consumeClick())
+			if (DroneFeed.active())
+				DroneFeed.requestPhoto();
+	}
+
+	/**
+	 * While the view is on a drone, the pilot's own hands and keys do nothing: no hotbar switching, dropping, swapping,
+	 * inventory or third-person view. The keys are emptied before vanilla reads them this tick.
+	 */
+	private static void clientTickPre(ClientTickEvent.Pre event) {
+		DroneFeed.absorbMouse();
+		if (!DroneFeed.active())
+			return;
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.screen != null)
+			return;
+		var o = mc.options;
+		drain(o.keyTogglePerspective, o.keyDrop, o.keySwapOffhand, o.keyInventory, o.keyPickItem, o.keyAttack,
+			o.keyUse, o.keyAdvancements, o.keySocialInteractions);
+		drain(o.keyHotbarSlots);
+	}
+
+	private static void drain(KeyMapping... keys) {
+		for (KeyMapping key : keys)
+			while (key.consumeClick()) {
+			}
+	}
+
+	/** Clicking while flying the drone must not hit, place or use anything with the pilot's body. */
+	private static void droneInteraction(InputEvent.InteractionKeyMappingTriggered event) {
+		if (DroneFeed.active()) {
+			event.setSwingHand(false);
+			event.setCanceled(true);
+		}
 	}
 
 	private static void clientTick(ClientTickEvent.Post event) {

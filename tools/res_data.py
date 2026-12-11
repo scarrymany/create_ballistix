@@ -47,7 +47,8 @@ SIMPLE_BLOCKS = ["bauxite", "raw_wolframite_block", "tungsten_block", "duralumin
                  "incendiary_warhead", "cluster_warhead", "bunker_buster_warhead", "mining_charge_warhead",
                  "liquid_fuel_tank", "liquid_rocket_engine", "fin_section", "stage_separator", "launch_rail",
                  "umbilical_mast", "launch_controller", "targeting_computer", "blast_deflector", "silo_hatch",
-                 "radar_dish", "telemetry_receiver", "launch_clamp", "warning_siren", "drone_dock"]
+                 "radar_dish", "telemetry_receiver", "launch_clamp", "warning_siren", "drone_dock",
+                 "decoy_dispenser", "interceptor_launcher", "air_defence_console", "drone_jammer"]
 
 
 def loot():
@@ -81,11 +82,12 @@ def tag(kind, ns, path, values, replace=False):
 
 SEGMENTS = ["nose_cone", "guidance_module", "he_warhead", "incendiary_warhead", "cluster_warhead",
             "bunker_buster_warhead", "mining_charge_warhead", "liquid_fuel_tank", "liquid_rocket_engine",
-            "solid_rocket_motor", "fin_section", "stage_separator"]
+            "solid_rocket_motor", "fin_section", "stage_separator", "decoy_dispenser"]
 WARHEADS = ["he_warhead", "incendiary_warhead", "cluster_warhead", "bunker_buster_warhead", "mining_charge_warhead"]
 MACHINES = ["propellant_caster", "curing_chamber", "nozzle_lathe", "launch_rail", "umbilical_mast",
             "launch_controller", "targeting_computer", "blast_deflector", "silo_hatch", "radar_dish",
-            "telemetry_receiver", "launch_clamp", "warning_siren", "drone_dock"]
+            "telemetry_receiver", "launch_clamp", "warning_siren", "drone_dock", "interceptor_launcher",
+            "air_defence_console", "drone_jammer"]
 ALL_BLOCKS = (["wolframite_ore", "deepslate_wolframite_ore", "nitre_ore", "bauxite", "raw_wolframite_block",
                "tungsten_block", "duralumin_block", "cut_bauxite", "cut_bauxite_bricks", "polished_cut_bauxite",
                "duralumin_casing", "tungsten_casing", "duralumin_framed_glass", "launch_plating", "launch_pad",
@@ -171,6 +173,7 @@ def tags():
     tag("fluid", NS, "propellant_slurry", R(["propellant_slurry", "flowing_propellant_slurry"]))
     # damage types
     tag("damage_type", "minecraft", "is_explosion", R(["blast", "rocket_impact"]))
+    tag("damage_type", "minecraft", "is_projectile", R(["shrapnel"]))
     tag("damage_type", "minecraft", "is_fire", R(["rocket_exhaust"]))
     tag("damage_type", "minecraft", "burns_armor_stands", R(["rocket_exhaust"]))
 
@@ -418,6 +421,23 @@ def recipes():
             "E": "create:electron_tube"}, "drone_tablet")
     shaped("crafting/drone_dock", ["S S", "STS", "CCC"],
            {"S": S, "T": "create:transmitter", "C": "create:andesite_casing"}, "drone_dock")
+    # --- air defence
+    shaped("mechanical_crafting/interceptor_launcher", ["SPS", "SCS", "GBG"],
+           {"S": S, "P": "create:precision_mechanism", "C": "tungsten_casing", "G": "create:cogwheel",
+            "B": "create:gearbox"}, "interceptor_launcher", mechanical=True)
+    shaped("mechanical_crafting/air_defence_console", ["EDE", "LGL", " B "],
+           {"E": "create:electron_tube", "D": "create:display_board", "L": "create:redstone_link",
+            "G": "guidance_circuit", "B": "create:brass_casing"}, "air_defence_console", mechanical=True)
+    shaped("mechanical_crafting/drone_jammer", [" Z Z ", "ZETEZ", " CBC "],
+           {"Z": "create:zinc_ingot", "E": "create:electron_tube", "T": "create:transmitter",
+            "C": "create:copper_sheet", "B": "create:andesite_casing"}, "drone_jammer", mechanical=True)
+    shaped("crafting/interceptor", [" G ", "TNT", " R "],
+           {"G": "guidance_circuit", "T": "minecraft:tnt", "N": S, "R": "rocket_nozzle"}, "interceptor", 4)
+    processing("create:deploying", "deploying/decoy_dispenser", [I(C), I("minecraft:firework_rocket")],
+               [out("decoy_dispenser")])
+    processing("create:crushing", "crushing/rocket_scrap", [I("rocket_scrap")],
+               [out("minecraft:iron_nugget", 3), out("minecraft:iron_nugget", 2, chance=0.5),
+                out("duralumin_nugget", chance=0.35), out("tungsten_nugget", chance=0.1)], time=150)
 
 
 # ------------------------------------------------------------------ worldgen
@@ -481,6 +501,8 @@ def damage_types():
                                                  "scaling": "when_caused_by_living_non_player"})
     put(f"{NS}/damage_type/rocket_exhaust.json", {"message_id": f"{NS}.rocket_exhaust", "exhaustion": 0.0,
                                                   "scaling": "when_caused_by_living_non_player", "effects": "burning"})
+    put(f"{NS}/damage_type/shrapnel.json", {"message_id": f"{NS}.shrapnel", "exhaustion": 0.1,
+                                            "scaling": "when_caused_by_living_non_player"})
 
 
 def build():

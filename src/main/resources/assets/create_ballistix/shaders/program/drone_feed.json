@@ -17,6 +17,7 @@
         { "name": "Noise", "type": "float", "count": 1, "values": [ 0.0 ] },
         { "name": "Tear", "type": "float", "count": 1, "values": [ 0.0 ] },
         { "name": "Snow", "type": "float", "count": 1, "values": [ 0.0 ] },
-        { "name": "Clock", "type": "float", "count": 1, "values": [ 0.0 ] }
+        { "name": "Clock", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "Vision", "type": "float", "count": 1, "values": [ 0.0 ] }
     ]
 }

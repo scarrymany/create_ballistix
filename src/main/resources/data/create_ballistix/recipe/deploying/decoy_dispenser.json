@@ -1,0 +1,16 @@
+{
+  "type": "create:deploying",
+  "ingredients": [
+    {
+      "item": "create_ballistix:duralumin_casing"
+    },
+    {
+      "item": "minecraft:firework_rocket"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_ballistix:decoy_dispenser"
+    }
+  ]
+}

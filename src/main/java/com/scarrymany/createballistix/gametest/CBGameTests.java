@@ -5,6 +5,8 @@ import java.util.Optional;
 import com.scarrymany.createballistix.CreateBallistix;
 import com.scarrymany.createballistix.config.CBConfigs;
 import com.scarrymany.createballistix.config.CBServerConfig;
+import com.scarrymany.createballistix.content.defence.InterceptorEntity;
+import com.scarrymany.createballistix.content.defence.InterceptorLauncherBlockEntity;
 import com.scarrymany.createballistix.content.drone.DroneChannel;
 import com.scarrymany.createballistix.content.drone.DroneDockBlockEntity;
 import com.scarrymany.createballistix.content.drone.DroneData;
@@ -12,6 +14,8 @@ import com.scarrymany.createballistix.content.drone.DroneEntity;
 import com.scarrymany.createballistix.content.drone.DroneLink;
 import com.scarrymany.createballistix.content.drone.DroneMode;
 import com.scarrymany.createballistix.content.explosion.BallistixExplosion;
+import com.scarrymany.createballistix.content.explosion.Shrapnel;
+import com.scarrymany.createballistix.content.drone.DroneJammerBlockEntity;
 import com.scarrymany.createballistix.content.launch.LaunchPadBlock;
 import com.scarrymany.createballistix.content.launch.LaunchSite;
 import com.scarrymany.createballistix.content.launch.PadPart;
@@ -264,8 +268,146 @@ public class CBGameTests {
 				"no package at the drop point; drone " + drone.getMode() + " at " + drone.position());
 			h.assertTrue(drone.getMode() == DroneMode.LANDED, "drone still " + drone.getMode());
 			double off = Math.hypot(drone.getX() - (home.getX() + 0.5), drone.getZ() - (home.getZ() + 0.5));
-			h.assertTrue(off < 1.5, "drone landed " + off + " blocks off its dock");
+			h.assertTrue(off < 0.4, "drone landed " + off + " blocks off the middle of its dock");
+			h.assertTrue(drone.getY() > home.getY() - 0.5, "drone landed beside its dock, at y " + drone.getY());
 			h.assertTrue(drone.getCargo().isEmpty(), "drone came back with its cargo");
 		});
+	}
+
+	/** Hand flight: the keys move the drone the way the camera faces, and it comes to a stop when they are let go. */
+	@GameTest(template = PLATFORM, timeoutTicks = 200, skyAccess = true)
+	public static void manualFlightFollowsKeysAndHovers(GameTestHelper h) {
+		DroneEntity drone = DroneEntity.place(h.getLevel(), at(h, 4.5, 1, 1.5), 0,
+			new DroneData(DroneChannel.DEFAULT, 1, Optional.empty()));
+		drone.command(DroneEntity.Command.MANUAL, null);
+		h.assertTrue(drone.getMode() == DroneMode.MANUAL, "expected MANUAL, got " + drone.getMode());
+		double startZ = drone.getZ();
+		// climb for a second, then fly forward facing south (yaw 0) for two seconds, then let go
+		h.onEachTick(() -> {
+			long t = h.getTick();
+			if (t < 20)
+				drone.input(0, 0, 1, 0, false);
+			else if (t < 60)
+				drone.input(1, 0, 0, 0, false);
+		});
+		h.runAtTickTime(90, () -> {
+			h.assertTrue(drone.getMode() == DroneMode.MANUAL, "drone left hand flight: " + drone.getMode());
+			h.assertTrue(drone.getZ() > startZ + 3, "drone did not fly forward: moved " + (drone.getZ() - startZ));
+			h.assertTrue(drone.altitude() > 2, "drone did not climb, altitude " + drone.altitude());
+			double speed = drone.getDeltaMovement().length();
+			h.assertTrue(speed < 0.02, "drone should hover once the keys are let go, speed " + speed);
+			drone.discard();
+			h.succeed();
+		});
+	}
+
+	/** An empty battery no longer drops the drone like a stone: it sinks slowly and sets down in one piece. */
+	@GameTest(template = PLATFORM, timeoutTicks = 500, skyAccess = true)
+	public static void flatBatterySinksAndLands(GameTestHelper h) {
+		DroneEntity drone = DroneEntity.place(h.getLevel(), at(h, 4.5, 1, 4.5), 0,
+			new DroneData(DroneChannel.DEFAULT, 0.003f, Optional.empty()));
+		drone.command(DroneEntity.Command.MANUAL, null);
+		boolean[] sank = {false};
+		h.onEachTick(() -> {
+			if (drone.getMode() == DroneMode.MANUAL)
+				drone.input(0, 0, 1, 0, false);
+			if (drone.getMode() == DroneMode.DESCENT)
+				sank[0] = true;
+		});
+		h.succeedWhen(() -> {
+			h.assertTrue(sank[0], "the drone never went into the slow descent; mode " + drone.getMode());
+			h.assertTrue(drone.isAlive(), "the drone broke on landing");
+			h.assertTrue(drone.getMode() == DroneMode.LANDED, "drone still " + drone.getMode());
+		});
+	}
+
+	@GameTest(template = PLATFORM)
+	public static void dockChargesFasterWithRpm(GameTestHelper h) {
+		float idle = DroneDockBlockEntity.chargeMultiplier(0, false);
+		float slow = DroneDockBlockEntity.chargeMultiplier(32, false);
+		float fast = DroneDockBlockEntity.chargeMultiplier(-128, false);
+		float jammed = DroneDockBlockEntity.chargeMultiplier(256, true);
+		float max = DroneDockBlockEntity.chargeMultiplier(100000, false);
+		h.assertTrue(idle == 1, "a still dock charges at the plain rate, got " + idle);
+		h.assertTrue(slow == 2, "32 RPM should double the rate, got " + slow);
+		h.assertTrue(fast == 5, "the direction of the shaft must not matter, got " + fast);
+		h.assertTrue(jammed == 1, "an overstressed dock gives no boost, got " + jammed);
+		h.assertTrue(max == DroneDockBlockEntity.MAX_MULTIPLIER, "the boost must be capped, got " + max);
+		h.succeed();
+	}
+
+	@GameTest(template = PLATFORM)
+	public static void decoyDispenserFitsUnderTheWarhead(GameTestHelper h) {
+		buildPad(h);
+		stack(h, motor(Fill.CURED), state(CBBlocks.FIN_SECTION.get()), state(CBBlocks.DECOY_DISPENSER.get()),
+			state(CBBlocks.HE_WARHEAD.get()), state(CBBlocks.NOSE_CONE.get()));
+		RocketBlueprint bp = scan(h);
+		h.assertTrue(bp.valid(), "a decoy dispenser between the fins and the warhead must validate, got " + bp.errors);
+		h.assertTrue(bp.height() == 5, "expected 5 segments, got " + bp.height());
+		h.succeed();
+	}
+
+	@GameTest(template = PLATFORM)
+	public static void interceptorLeadsAMovingTarget(GameTestHelper h) {
+		// target 100 blocks east flying north at 1 b/t, interceptor at 2 b/t: meets it where both arrive together
+		Vec3 rel = new Vec3(100, 0, 0), vel = new Vec3(0, 0, -1);
+		Vec3 aim = InterceptorEntity.lead(rel, vel, 2);
+		double t = aim.length() / 2;
+		Vec3 target = rel.add(vel.scale(t));
+		h.assertTrue(aim.subtract(target).length() < 1e-6, "the aim point must be where the target will be, got " + aim);
+		h.assertTrue(aim.z < 0, "the aim must lead toward the target's heading, got " + aim);
+		// a target faster than the interceptor and flying away cannot be caught: aim straight at it
+		Vec3 away = InterceptorEntity.lead(rel, new Vec3(5, 0, 0), 2);
+		h.assertTrue(away.equals(rel), "an uncatchable target is aimed at directly, got " + away);
+		h.succeed();
+	}
+
+	@GameTest(template = PLATFORM)
+	public static void interceptorTurnsNoFasterThanAllowed(GameTestHelper h) {
+		Vec3 dir = new Vec3(0, 0, 1), want = new Vec3(1, 0, 0);
+		double max = Math.toRadians(10);
+		Vec3 next = InterceptorEntity.turn(dir, want, max);
+		double turned = Math.acos(Math.min(1, next.dot(dir)));
+		h.assertTrue(Math.abs(turned - max) < 1e-6, "expected a 10 degree turn, got " + Math.toDegrees(turned));
+		h.assertTrue(next.x > 0, "the turn must go toward the wanted direction, got " + next);
+		Vec3 close = InterceptorEntity.turn(dir, new Vec3(0.01, 0, 1), max);
+		h.assertTrue(close.subtract(new Vec3(0.01, 0, 1).normalize()).length() < 1e-9, "a small turn is taken whole");
+		Vec3 back = InterceptorEntity.turn(dir, new Vec3(0, 0, -1), max);
+		h.assertTrue(Math.abs(back.length() - 1) < 1e-9 && back.z < 1, "a full reversal still turns, got " + back);
+		h.succeed();
+	}
+
+	@GameTest(template = PLATFORM)
+	public static void jammerRangeGrowsWithSpeed(GameTestHelper h) {
+		h.assertTrue(DroneJammerBlockEntity.range(16, 32, 64) == 0, "below the slowest speed it jams nothing");
+		h.assertTrue(DroneJammerBlockEntity.range(32, 32, 64) == 16, "at the slowest speed it covers a quarter");
+		h.assertTrue(DroneJammerBlockEntity.range(256, 32, 64) == 64, "at full speed it covers the whole radius");
+		h.assertTrue(DroneJammerBlockEntity.range(-256, 32, 64) == 64, "the direction of rotation does not matter");
+		double mid = DroneJammerBlockEntity.range(144, 32, 64);
+		h.assertTrue(mid > 16 && mid < 64, "in between it grows, got " + mid);
+		h.succeed();
+	}
+
+	@GameTest(template = PLATFORM)
+	public static void shrapnelDependsOnTheWarhead(GameTestHelper h) {
+		int he = Shrapnel.fragments(WarheadType.HIGH_EXPLOSIVE), cluster = Shrapnel.fragments(WarheadType.CLUSTER);
+		h.assertTrue(he > cluster && cluster > 0, "HE should throw the most fragments, got HE " + he + ", cluster " + cluster);
+		h.assertTrue(Shrapnel.fragments(WarheadType.INCENDIARY) == 0, "an incendiary warhead throws no shrapnel");
+		h.assertTrue(Shrapnel.fragments(WarheadType.MINING_CHARGE) == 0, "a mining charge throws no shrapnel");
+		h.assertTrue(Shrapnel.fragments(null) > 0, "a cluster bomblet throws a few fragments");
+		h.assertTrue(Shrapnel.reach(0.5f) == 8 && Shrapnel.reach(100) == 40 && Shrapnel.reach(4) == 20,
+			"reach is five times the radius, from 8 to 40 blocks");
+		h.succeed();
+	}
+
+	@GameTest(template = PLATFORM)
+	public static void launcherYawFollowsMinecraftFacing(GameTestHelper h) {
+		Vec3 south = InterceptorLauncherBlockEntity.direction(0, 0);
+		Vec3 east = InterceptorLauncherBlockEntity.direction(90, 0);
+		Vec3 up = InterceptorLauncherBlockEntity.direction(37, 90);
+		h.assertTrue(south.subtract(0, 0, 1).length() < 1e-6, "yaw 0 must point south, got " + south);
+		h.assertTrue(east.subtract(1, 0, 0).length() < 1e-6, "yaw 90 must point east, got " + east);
+		h.assertTrue(up.subtract(0, 1, 0).length() < 1e-6, "pitch 90 must point up, got " + up);
+		h.succeed();
 	}
 }

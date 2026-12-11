@@ -24,10 +24,13 @@ public final class CBShapes {
 	public static final VoxelShape CURING_UPPER = Block.box(0, 0, 0, 16, 14, 16);
 	public static final VoxelShape PLATE = Block.box(0, 0, 0, 16, 16, 16);
 	public static final VoxelShape PAD = Block.box(0, 0, 0, 16, 16, 16);
+	public static final VoxelShape JAMMER = Shapes.or(Block.box(1, 0, 1, 15, 6, 15), Block.box(3, 6, 3, 13, 11, 13),
+		Block.box(2, 11, 2, 14, 12, 14), Block.box(6, 12, 6, 10, 14, 10));
 	public static final VoxelShape RADAR = Shapes.or(Block.box(3, 0, 3, 13, 6, 13), Block.box(6, 6, 6, 10, 12, 10));
 	public static final VoxelShape TELEMETRY = Shapes.or(Block.box(3, 0, 3, 13, 5, 13), Block.box(7, 5, 7, 9, 16, 9));
 	public static final VoxelShape SIREN = Shapes.or(Block.box(4, 0, 4, 12, 4, 12), Block.box(3, 4, 3, 13, 12, 13));
 	public static final VoxelShape HATCH = Block.box(0, 10, 0, 16, 16, 16);
+	public static final VoxelShape LAUNCHER = Shapes.or(Block.box(1, 0, 1, 15, 6, 15), Block.box(3, 6, 3, 13, 15, 13));
 
 	public static final VoxelShaper RAIL = VoxelShaper.forHorizontal(Shapes.join(Block.box(0, 0, 11, 16, 16, 16),
 		Block.box(2, 0, 13, 14, 16, 16), BooleanOp.OR), Direction.SOUTH);

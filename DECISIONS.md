@@ -118,6 +118,21 @@ Every default picked while building without the author online. Newest at the bot
   direction. Smoke, dust and the fireball reuse vanilla's `big_smoke` and `explosion` sprites by id, tinted per
   particle type, because the soft vanilla sprites read better at a distance than our 8x8 puffs.
 
+## Update 1.2.0
+- **D-41 Air defence is a console plus launchers, not a smart turret.** The console sees through radar dishes,
+  predicts each rocket's impact point and fires only at rockets that would land inside its zone, so a base does not
+  waste interceptors on rockets passing over. Launchers are dumb kinetic turrets; one console can run several.
+- **D-42 Interceptors are entities with lead pursuit and a turn limit**, not hitscan. A fast rocket can outrun a
+  slow launcher, and decoy flares have something to fool.
+- **D-43 A shot-down rocket is not harmless.** It breaks into burning debris that can start fires and leaves scrap
+  worth recycling; a warhead stopped low can still go off on landing.
+- **D-44 Shrapnel is traced, not area damage.** Each fragment is a ray that stops at the first block, so walls and
+  trenches protect; the total per target is capped at 24.
+- **D-45 The Drone Jammer jams the drone, not the pilot**, and it works through the same link model the picture
+  uses (`DroneLink#signal`), so the server failsafe and the pilot's screen always agree. It jams every drone in its
+  radius; redstone is the off switch for your own flights.
+- **D-46 Night tail and ceiling dust are client-only** and cost nothing on the server.
+
 ## Tests
 - **D-34 Physics tests are plain JUnit** with no Minecraft classes, so they run in any JVM. GameTests cover what
   needs a world: rocket validation, fuel, controller pairing and explosion protection. The GameTest platform

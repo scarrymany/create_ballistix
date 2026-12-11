@@ -8,6 +8,7 @@ import com.scarrymany.createballistix.client.particle.CBParticle;
 import com.scarrymany.createballistix.config.CBConfigs;
 import com.scarrymany.createballistix.content.explosion.BallistixExplosion;
 import com.scarrymany.createballistix.network.ExplosionFxPacket;
+import com.scarrymany.createballistix.network.InterceptFxPacket;
 import com.scarrymany.createballistix.registry.CBParticles;
 import com.scarrymany.createballistix.registry.CBSounds;
 
@@ -44,7 +45,7 @@ public final class ClientFx {
 	private record Pending(long at, Runnable action) {}
 
 	private enum Kind {
-		COLUMN, FIRE, PAD
+		COLUMN, FIRE, PAD, AIRBURST
 	}
 
 	/** Something that keeps puffing after the event that started it: a smoke column, a fire, the cloud on a pad. */
@@ -180,6 +181,94 @@ public final class ClientFx {
 			playAt(delay, CBSounds.SHOCKWAVE.get(), at, band(distance, -1, 0, 64, 320) * loud * 0.8f, jitter);
 		if (!harmless && distance < 64)
 			playAt(delay + 14 + r.nextInt(10), CBSounds.DEBRIS.get(), at, band(distance, -1, 0, 16, 64) * 0.8f, jitter);
+		// a close hit shakes the building you are in, and dust trickles down from the ceiling when the shock arrives
+		if (!harmless && distance < radius * 8 + 24) {
+			float strength = (float) Mth.clamp(1 - distance / (radius * 8 + 24), 0, 1);
+			later(delay, () -> ceilingDust(strength, density));
+		}
+	}
+
+	/** Dust falling from solid blocks above the player, only when there is a roof close overhead. */
+	private static void ceilingDust(float strength, double density) {
+		Minecraft mc = Minecraft.getInstance();
+		ClientLevel level = mc.level;
+		if (level == null || mc.player == null)
+			return;
+		RandomSource r = level.random;
+		BlockPos head = BlockPos.containing(mc.player.getEyePosition());
+		int tries = (int) (40 * strength * density);
+		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+		for (int i = 0; i < tries; i++) {
+			int x = head.getX() + r.nextInt(13) - 6, z = head.getZ() + r.nextInt(13) - 6;
+			for (int y = head.getY(); y <= head.getY() + 6; y++) {
+				pos.set(x, y, z);
+				BlockState state = level.getBlockState(pos);
+				if (state.isAir())
+					continue;
+				// a ceiling: a full solid block with open air right under it
+				if (state.isCollisionShapeFullBlock(level, pos) && level.getBlockState(pos.below()).isAir()
+					&& state.getRenderShape() != RenderShape.INVISIBLE)
+					spawn(level, new BlockParticleOption(ParticleTypes.FALLING_DUST, state),
+						new Vec3(x + r.nextDouble(), y - 0.05, z + r.nextDouble()), Vec3.ZERO);
+				break;
+			}
+		}
+	}
+
+	/**
+	 * An interceptor's warhead in the sky: a white flash, a short orange fireball inside a ball of dark smoke, sparks
+	 * and glowing fragments thrown out, and a grey puff that hangs where it happened and slowly drifts apart. No dust
+	 * rings or block spray: nothing here touches the ground. The sound is a sharp crack and a short boom, arriving late
+	 * like any other, and only a light shake for someone standing close below.
+	 */
+	public static void intercept(InterceptFxPacket p) {
+		Minecraft mc = Minecraft.getInstance();
+		ClientLevel level = mc.level;
+		if (level == null || mc.player == null)
+			return;
+		RandomSource r = level.random;
+		Vec3 at = p.at();
+		boolean miss = p.kind() == InterceptFxPacket.MISS;
+		double density = CBConfigs.client().particleDensity.get();
+		double distance = mc.player.getEyePosition().distanceTo(at);
+
+		for (int i = 0; i < (miss ? 1 : 3); i++)
+			spawn(level, CBParticles.IGNITION_FLASH.get(), at.add(randomSphere(r).scale(0.6)), Vec3.ZERO);
+		int fire = (int) ((miss ? 6 : 16) * density);
+		for (int i = 0; i < fire; i++)
+			spawn(level, CBParticles.FIREBALL.get(), at, randomSphere(r).scale(0.08 + r.nextDouble() * 0.18));
+		int smoke = (int) ((miss ? 8 : 20) * density);
+		for (int i = 0; i < smoke; i++) {
+			Vec3 d = randomSphere(r);
+			spawn(level, CBParticles.MUSHROOM_SMOKE.get(), at.add(d.scale(0.5 + r.nextDouble())), d.scale(0.06));
+		}
+		int sparks = (int) ((miss ? 16 : 40) * density);
+		for (int i = 0; i < sparks; i++)
+			spawn(level, CBParticles.SPARK.get(), at, randomSphere(r).scale(0.7 + r.nextDouble() * 1.1));
+		int embers = (int) ((miss ? 4 : 14) * density);
+		for (int i = 0; i < embers; i++) {
+			Vec3 d = randomSphere(r);
+			spawn(level, CBParticles.EMBER.get(), at, new Vec3(d.x * 0.5, d.y * 0.3, d.z * 0.5));
+		}
+		addEmitter(new Emitter(at, Kind.AIRBURST, miss ? 1.5f : 2.5f, miss ? 160 : 260));
+
+		float near = (float) Mth.clamp(1 - distance / 64, 0, 1);
+		float far = (float) Mth.clamp(1 - distance / 300, 0, 1) * 0.15f;
+		flash = Math.max(flash, Math.max(near * 0.5f, far) * CBConfigs.client().flashStrength.get().floatValue());
+
+		long delay = soundDelay(distance);
+		float jitter = 0.95f + r.nextFloat() * 0.1f;
+		later(delay, () -> addShake(0.6f * near * near));
+		playAt(delay, CBSounds.INTERCEPT_BURST.get(), at, band(distance, -1, 0, 64, 320), jitter);
+		playAt(delay, CBSounds.EXPLOSION_FAR.get(), at, band(distance, 48, 120, 400, 700) * 0.6f, jitter * 1.1f);
+		if (!miss && distance < 96)
+			playAt(delay + 10 + r.nextInt(8), CBSounds.DEBRIS.get(), at, band(distance, -1, 0, 24, 96) * 0.5f, jitter);
+	}
+
+	/** A random direction over the whole sphere (an airburst throws downward as much as up). */
+	static Vec3 randomSphere(RandomSource r) {
+		Vec3 v = new Vec3(r.nextGaussian(), r.nextGaussian(), r.nextGaussian());
+		return v.lengthSqr() < 1e-6 ? new Vec3(0, 1, 0) : v.normalize();
 	}
 
 	/**
@@ -270,6 +359,16 @@ public final class ClientFx {
 						mc.getSoundManager().play(new SimpleSoundInstance(CBSounds.FIRE_CRACKLE.get(), SoundSource.BLOCKS,
 							0.6f + left * 0.4f, 0.9f + r.nextFloat() * 0.2f, SoundInstance.createUnseededRandom(),
 							e.at.x, e.at.y, e.at.z));
+				}
+				case AIRBURST -> {
+					// the puff spreads and thins, drifting a little with the wind
+					if (r.nextFloat() < left * density * 0.7f) {
+						float grow = 1 + 2 * (1 - left);
+						Vec3 pos = e.at.add(r.nextGaussian() * e.size * grow * 0.4, r.nextGaussian() * e.size * 0.3
+							+ e.age * 0.01, r.nextGaussian() * e.size * grow * 0.4);
+						spawn(level, CBParticles.MUSHROOM_SMOKE.get(), pos,
+							new Vec3(0.01 + r.nextGaussian() * 0.01, 0.005, r.nextGaussian() * 0.01));
+					}
 				}
 				case PAD -> {
 					int puffs = (int) Math.ceil(3 * left * left * density);

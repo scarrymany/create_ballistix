@@ -14,9 +14,9 @@ import net.minecraft.world.level.block.state.BlockState;
  * Scans a rocket stack upward from its bottom segment and checks it against the grammar, bottom to top:
  * <pre>
  *   stage    := PROPULSION+ TANK*
- *   rocket   := stage (SEPARATOR stage){0,2} FINS* WARHEAD GUIDANCE? NOSE?
+ *   rocket   := stage (SEPARATOR stage){0,2} (FINS|DECOY)* WARHEAD GUIDANCE? NOSE?
  * </pre>
- * Fins may also sit inside a stage, between tanks. Motors must be cured, liquid stages need fuel, and liftoff TWR must
+ * Fins and decoy dispensers may also sit inside a stage, between tanks. Motors must be cured, liquid stages need fuel, and liftoff TWR must
  * beat the configured minimum.
  */
 public final class RocketValidator {
@@ -78,7 +78,8 @@ public final class RocketValidator {
 					bp.errors.add(RocketError.UNCURED_MOTOR);
 				i++;
 			}
-			while (i < n && (bp.role(i) == SegmentRole.TANK || bp.role(i) == SegmentRole.FINS)) {
+			while (i < n && (bp.role(i) == SegmentRole.TANK || bp.role(i) == SegmentRole.FINS
+				|| bp.role(i) == SegmentRole.DECOY)) {
 				if (bp.role(i) == SegmentRole.FINS)
 					bp.hasFins = true;
 				stageFuel += bp.fuel[i];
@@ -94,8 +95,9 @@ public final class RocketValidator {
 		if (stages > maxStages)
 			bp.errors.add(RocketError.TOO_MANY_STAGES);
 
-		while (i < n && bp.role(i) == SegmentRole.FINS) {
-			bp.hasFins = true;
+		while (i < n && (bp.role(i) == SegmentRole.FINS || bp.role(i) == SegmentRole.DECOY)) {
+			if (bp.role(i) == SegmentRole.FINS)
+				bp.hasFins = true;
 			i++;
 		}
 		int warheads = 0;

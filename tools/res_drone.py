@@ -53,7 +53,7 @@ DISPLAY = {
 
 
 DOCK_TEX = {"frame": b("drone_dock_frame"), "rim": b("drone_dock_rim"), "floor": b("drone_dock_floor"),
-            "particle": b("drone_dock_frame")}
+            "particle": b("drone_dock_frame"), "gearbox": "create:block/gearbox"}
 # the package stands on the floor (DroneDockRenderer.CRADLE_FLOOR) and its top stays under the cross bars
 DOCK_FLOOR, DOCK_TOP = 1, 14
 
@@ -62,7 +62,7 @@ def dock_elements():
     rim_faces = {f: "#frame" for f in ("north", "east", "south", "west", "down")}
     rim_faces["up"] = "#rim"
     els = [el((0, 0, 0), (16, DOCK_FLOOR, 16), {"north": "#frame", "east": "#frame", "south": "#frame",
-                                                 "west": "#frame", "up": "#floor", "down": "#frame"},
+                                                 "west": "#frame", "up": "#floor", "down": "#gearbox"},
               cull={"down": "down"}, name="floor")]
     for x0, z0 in ((0, 0), (13, 0), (0, 13), (13, 13)):
         els.append(el((x0, DOCK_FLOOR, z0), (x0 + 3, DOCK_TOP - 2, z0 + 3), "#frame", name="post"))

@@ -43,7 +43,10 @@ public class CBSounds {
 		DESIGNATOR_MARK = simple("designator_mark"),
 		DRONE_ROTOR = ranged("drone_rotor", 48),
 		DRONE_FEED_STATIC = simple("drone_feed_static"),
-		DRONE_BATTERY_LOW = simple("drone_battery_low");
+		DRONE_BATTERY_LOW = simple("drone_battery_low"),
+		INTERCEPTOR_LAUNCH = ranged("interceptor_launch", 128),
+		INTERCEPT_BURST = ranged("intercept_burst", 384),
+		DECOY_FLARE = ranged("decoy_flare", 64);
 
 	private static DeferredHolder<SoundEvent, SoundEvent> simple(String name) {
 		return REGISTER.register(name, () -> SoundEvent.createVariableRangeEvent(CreateBallistix.asResource(name)));

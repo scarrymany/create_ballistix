@@ -34,3 +34,14 @@ Slurry.
 - [x] 7 GameTests pass on a dedicated test server.
 - [x] Client loads to the title screen with no resource errors.
 - [ ] Play-through of docs/GAMEPLAY.md.
+
+## Update 1.2.0 (branch `claude/update-1.2.0`, written blind)
+- [~] Drone fixes (camera shake, body turning, F5, dock landing), hand flight, slow descent, RPM charging, night and
+  thermal camera, photos.
+- [~] Air defence: console with sky scope, interceptor launcher, interceptors, decoy dispenser, burning debris,
+  rocket scrap, Ponder scene.
+- [~] Drone Jammer.
+- [~] Shrapnel, rocket wreckage, night tail, ceiling dust, engine sound switch at staging.
+- [~] 10 new GameTests (22 in all).
+- [ ] New rocket types and size variants: the types are still being chosen.
+- [ ] First build and play-through (BUILD_NOTES.md section 7).

@@ -107,3 +107,66 @@ in game. Tune these first, in this order (numbers are in the files named):
 ## 6. After it builds
 - Play through `docs/GAMEPLAY.md` once and note anything odd in `KNOWN_ISSUES.md`.
 - Update `PROGRESS.md` and `CHANGELOG.md`.
+
+## 7. Update 1.2.0 (branch `claude/update-1.2.0`)
+Written in the sandbox again, without Minecraft: every changed Java file passes a parse-only `javac`, every Create,
+NeoForge and own symbol it calls was looked up in the sources, the models were checked by `tools/check_models.py`
+and by preview. GameTests: 21 in `CBGameTests` (9 new).
+
+First built on the PC on 2026-12-11: `gradlew build` passed without changes, all 21 GameTests pass,
+the dedicated server starts and the client reaches the title screen with no Ballistix resource or mixin errors.
+The in-game checklist below has not been played through yet.
+
+### Why it was not built in the sandbox
+The sandbox can reach Maven Central and the Gradle plugin portal, but not `maven.neoforged.net`,
+`maven.createmod.net`, `libraries.minecraft.net` or Mojang's launcher metadata, so NeoGradle cannot fetch NeoForge,
+Minecraft or Create, and neither `gradlew build` nor `runGameTestServer` can run there. The first real build is on
+the PC: `./gradlew build` then `./gradlew runGameTestServer`.
+
+### What the review before hand-over checked
+- `javac` attribution of the whole source tree against Create's own sources (Minecraft missing): no unresolved
+  symbol on our classes or Create's; the only errors left are Minecraft and NeoForge types that were not on the path.
+- Every lang key used in Java exists in en, ru and uk (521 keys each, same set), including the dynamic ones
+  (`screen.defence.kind.*`, `osd.vision.*`, `drone.mode.*`, `launcher.*`).
+- Every sound has a `sounds.json` entry, an `.ogg` and a subtitle; every particle has a JSON and a client provider;
+  every packet is registered; every new block has a blockstate, item model and loot table; every recipe ingredient
+  is a real item; every new entity has a renderer and a name.
+- Client classes are only reached through `CBClientHooks` behind `executeOnClientOnly` or client-bound packets.
+- Fixed in the review: the console screen lowercased its track kinds with the default locale (broke on Turkish);
+  the console did not resync when only its count of linked radars or launchers changed; the launcher's goggles read
+  the server config without the Ponder guard; the console's Ponder fallback zone (128) differed from the config
+  default (96).
+
+### Calls to check first if the build fails
+1. `RenderType.textBackground()` vertex chain (`setColor(int)`, `setLight`) in `AirDefenceConsoleRenderer` and the
+   scope screen.
+2. `Entity#igniteForSeconds`, `BaseFireBlock.canBePlacedAt`, `BlockState#isFlammable` in `RocketDebrisEntity`.
+3. `Level#holderLookup`, `FriendlyByteBuf#writeVector3f` in the intercept and photo packets.
+4. `PacketDistributor.sendToPlayersNear` in `InterceptorEntity`.
+5. Ponder `modifyBlockEntityNBT` in `CBPonderScenes#airDefence`: the console and launcher read their NBT with
+   `clientPacket = true` there, so only the fields written for clients are set.
+6. From the drone work: `MapColor.byId`, `Screenshot.takeScreenshot`, `MapItemSavedData.createFresh`,
+   `RenderLevelStageEvent.Stage.AFTER_LEVEL`, and the target of `MinecraftMixin`.
+7. `OrientedRotatingVisual` with `Direction.SOUTH -> DOWN` and `CachedBuffers.partialFacing(.., Direction.DOWN)` in
+   `DroneJammerRenderer`: the half shaft must point down into the plinth.
+8. `SmartBlockEntity#initialize` / `#invalidate` in `DroneJammerBlockEntity` (the jammer registry). If a jammer
+   keeps jamming after it is broken, the registry missed the removal.
+
+### In game, in this order
+1. **Air defence loop**: radar dish on a shaft, console and a launcher within 16 blocks, launcher on 64 RPM and
+   loaded. Fire a rocket at a point inside the zone: the scope shows it red with an impact cross, the launcher turns
+   and fires, the interceptor meets it, the rocket breaks into burning debris. Fire one that lands outside the zone:
+   it stays grey and nothing fires. One fired from a controller within 64 blocks of the console shows blue.
+2. **Decoys**: a rocket with a Decoy Dispenser below the warhead fires flares when an interceptor closes in; about
+   half the interceptors should be fooled (`decoyChance`).
+3. **Late intercept**: a rocket stopped under 32 blocks still blows up where it lands.
+4. **Scrap**: debris leaves Rocket Scrap; a Crushing Wheel gives nuggets.
+5. **Shrapnel**: stand a zombie 10 blocks from a high-explosive hit in the open and one behind a wall. The open one
+   is hurt, the covered one is not. Death message: "was cut down by shrapnel".
+6. **Drone Jammer**: on 32 RPM it covers 16 blocks, on 256 RPM 64. Fly a drone towards it: the picture breaks up
+   near the edge and the link drops further in, and the drone flies home. Redstone switches it off. Goggles show the
+   radius. Break the jammer and check that drones fly normally again.
+7. **Effects**: the engine sound changes from solid to liquid at staging; a glowing tail at night only; dust falls
+   from a roof over you after a close hit (none outdoors); a few wreckage pieces after a ground hit.
+8. **Ponder**: the air defence scene plays without errors in the main menu (the server config is not loaded there;
+   the code falls back to defaults).

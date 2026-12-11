@@ -14,6 +14,7 @@ import com.scarrymany.createballistix.registry.CBSounds;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 
@@ -40,15 +41,24 @@ public final class RocketFx {
 		boolean leftPad;
 		Vec3 pad;
 		boolean whistled;
+		/** The near engine voice and whether it is the solid motor's. */
+		RocketSound near;
+		boolean nearSolid;
 	}
 
 	private static final Map<RocketEntity, State> STATES = new WeakHashMap<>();
 
 	public static void appeared(RocketEntity rocket) {
 		var sounds = Minecraft.getInstance().getSoundManager();
-		sounds.play(new RocketSound(rocket, rocket.solidStage() ? CBSounds.SOLID_MOTOR_LOOP.get() : CBSounds.ENGINE_LOOP.get(),
-			false));
+		State state = STATES.computeIfAbsent(rocket, k -> new State());
+		state.nearSolid = rocket.solidStage();
+		state.near = new RocketSound(rocket, engineLoop(state.nearSolid), false);
+		sounds.play(state.near);
 		sounds.play(new RocketSound(rocket, CBSounds.ENGINE_FAR.get(), true));
+	}
+
+	private static SoundEvent engineLoop(boolean solid) {
+		return solid ? CBSounds.SOLID_MOTOR_LOOP.get() : CBSounds.ENGINE_LOOP.get();
 	}
 
 	public static void tick(RocketEntity rocket) {
@@ -76,6 +86,15 @@ public final class RocketFx {
 			ignition(level, r, rocket, nozzle, heading, distance, density, state);
 		state.lit = burning;
 		state.seen = true;
+
+		// a later stage with the other kind of engine lit: its own voice takes over from the old one
+		if (burning && state.near != null && solid != state.nearSolid) {
+			RocketSound next = new RocketSound(state.near, engineLoop(solid));
+			state.near.retire();
+			state.near = next;
+			state.nearSolid = solid;
+			mc.getSoundManager().play(next);
+		}
 
 		if (burning) {
 			flame(level, r, nozzle, heading, velocity, solid, density);
@@ -169,6 +188,12 @@ public final class RocketFx {
 				at.add(r.nextGaussian() * spread, r.nextGaussian() * spread, r.nextGaussian() * spread),
 				new Vec3(r.nextGaussian() * 0.015, 0.004 + r.nextGaussian() * 0.01, r.nextGaussian() * 0.015));
 		}
+		// at night the hot gas right behind the flame glows, so the rocket draws a bright tail across the dark sky
+		if (level.getSkyDarken(1) < 0.55f)
+			for (int i = 0; i < steps; i += 2) {
+				Vec3 at = from.add(path.scale((i + r.nextDouble()) / steps)).subtract(heading.scale(1.2 + r.nextDouble()));
+				ClientFx.spawn(level, CBParticles.TRAIL_GLOW.get(), at, Vec3.ZERO);
+			}
 	}
 
 	/** While the rocket sits on the pad the exhaust hits the ground and rolls out sideways. */

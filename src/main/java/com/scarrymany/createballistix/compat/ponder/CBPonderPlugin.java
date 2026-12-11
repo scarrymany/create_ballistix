@@ -44,6 +44,9 @@ public class CBPonderPlugin implements PonderPlugin {
 			.addStoryBoard("electronics", CBPonderScenes::electronics, ROCKETRY);
 		h.forComponents(CBBlocks.SILO_HATCH)
 			.addStoryBoard("silo_hatch", CBPonderScenes::hatch, ROCKETRY);
+		h.forComponents(CBBlocks.AIR_DEFENCE_CONSOLE, CBBlocks.INTERCEPTOR_LAUNCHER, CBItems.INTERCEPTOR,
+				CBBlocks.DECOY_DISPENSER)
+			.addStoryBoard("air_defence", CBPonderScenes::airDefence, ROCKETRY);
 	}
 
 	@Override
@@ -64,6 +67,8 @@ public class CBPonderPlugin implements PonderPlugin {
 			.add(CBBlocks.TARGETING_COMPUTER)
 			.add(CBItems.TARGET_DESIGNATOR)
 			.add(CBBlocks.RADAR_DISH)
-			.add(CBBlocks.SILO_HATCH);
+			.add(CBBlocks.SILO_HATCH)
+			.add(CBBlocks.AIR_DEFENCE_CONSOLE)
+			.add(CBBlocks.INTERCEPTOR_LAUNCHER);
 	}
 }

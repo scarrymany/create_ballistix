@@ -13,7 +13,7 @@ import net.neoforged.neoforge.common.ModConfigSpec.IntValue;
  */
 public class CBServerConfig {
 	// --- stress (SU per RPM) ---
-	public final DoubleValue casterStress, latheStress, siloHatchStress, radarStress;
+	public final DoubleValue casterStress, latheStress, siloHatchStress, radarStress, dockStress;
 	// --- machines ---
 	public final IntValue casterFillMb, casterTicks;
 	public final IntValue curingTicksHeated, curingTicksSuperheated;
@@ -28,10 +28,16 @@ public class CBServerConfig {
 	public final IntValue liquidEngineBurnMbPerTick, solidMotorBurnTicks, fuelTankCapacity;
 	// --- drone ---
 	public final IntValue droneLinkRange, droneFlightTicks, droneChargeTicks, droneCruiseAltitude, droneCargoRange;
-	public final DoubleValue droneCruiseSpeed, droneDiveSpeed, droneHealth;
+	public final DoubleValue droneCruiseSpeed, droneDiveSpeed, droneHealth, droneManualSpeed;
+
+	public final IntValue defenceLinkRange, defenceZoneDefault, launcherMinRpm, launcherReach, interceptorLifetime;
+	public final IntValue lateInterceptAltitude;
+	public final DoubleValue interceptorSpeed, interceptorTurnDeg, interceptorFuse, decoyChance, lateDetonationChance;
+	public final DoubleValue launcherStress, jammerStress;
+	public final IntValue jammerMinRpm, jammerMaxRange;
 	// --- explosions ---
 	public final IntValue explosionRays, blockBudgetPerTick, maxFallingDebris;
-	public final DoubleValue fallingDebrisChance, shockwaveSpeed, coverFactor, glassBreakFactor;
+	public final DoubleValue fallingDebrisChance, shockwaveSpeed, coverFactor, glassBreakFactor, shrapnelScale;
 	public final BooleanValue explosionsBreakBlocks;
 	public final ConfigValue<List<? extends String>> protectedBlocks;
 	public final ConfigValue<List<? extends String>> protectedDimensions;
@@ -42,6 +48,12 @@ public class CBServerConfig {
 		latheStress = b.defineInRange("nozzleLathe", 8.0, 0, 1024);
 		siloHatchStress = b.comment("Applied only while the doors move").defineInRange("siloHatch", 16.0, 0, 1024);
 		radarStress = b.defineInRange("radarDish", 2.0, 0, 1024);
+		dockStress = b.comment("Drawn by a Drone Dock; its shaft speeds up charging")
+			.defineInRange("droneDock", 4.0, 0, 1024);
+		launcherStress = b.comment("Drawn by an Interceptor Launcher, whose shaft turns the turret")
+			.defineInRange("interceptorLauncher", 6.0, 0, 1024);
+		jammerStress = b.comment("Drawn by a Drone Jammer, whose shaft drives its generator")
+			.defineInRange("droneJammer", 8.0, 0, 1024);
 		b.pop();
 
 		b.push("machines");
@@ -105,6 +117,36 @@ public class CBServerConfig {
 		droneHealth = b.defineInRange("health", 6.0, 1.0, 200.0);
 		droneCargoRange = b.comment("Farthest a Drone Dock sends a package, in blocks; the battery must also last the "
 			+ "round trip").defineInRange("cargoRange", 3000, 16, 10000);
+		droneManualSpeed = b.comment("Top speed in hand flight, blocks per tick; sprint gives 60% more")
+			.defineInRange("manualSpeed", 0.6, 0.1, 4.0);
+		b.pop();
+
+		b.push("airDefence");
+		defenceLinkRange = b.comment("Radius around an Air Defence Console in which it finds radar dishes and launchers")
+			.defineInRange("linkRange", 16, 2, 64);
+		defenceZoneDefault = b.comment("Radius of the protected zone a new console starts with, in blocks")
+			.defineInRange("zoneRadius", 96, 8, 1024);
+		launcherMinRpm = b.comment("Slowest shaft that still turns a launcher's turret")
+			.defineInRange("launcherMinRpm", 16, 1, 256);
+		jammerMinRpm = b.comment("Slowest shaft that still drives a Drone Jammer")
+			.defineInRange("jammerMinRpm", 32, 1, 256);
+		jammerMaxRange = b.comment("Radius a Drone Jammer covers at full speed (256 RPM), in blocks; it covers a "
+			+ "quarter of that at its slowest").defineInRange("jammerMaxRange", 64, 4, 512);
+		launcherReach = b.comment("Farthest a launcher fires at a target, in blocks")
+			.defineInRange("launcherReach", 224, 16, 1024);
+		interceptorSpeed = b.comment("Top speed of an interceptor, blocks per tick")
+			.defineInRange("interceptorSpeed", 3.5, 0.5, 12.0);
+		interceptorTurnDeg = b.comment("How far an interceptor can turn in one tick, in degrees")
+			.defineInRange("interceptorTurn", 9.0, 0.5, 45.0);
+		interceptorFuse = b.comment("Proximity fuse radius in blocks").defineInRange("interceptorFuse", 4.0, 0.5, 16.0);
+		interceptorLifetime = b.comment("Ticks before an interceptor that missed bursts harmlessly")
+			.defineInRange("interceptorLifetime", 140, 20, 1200);
+		decoyChance = b.comment("Chance that an interceptor chasing a rocket turns to a decoy flare it sees")
+			.defineInRange("decoyChance", 0.5, 0, 1);
+		lateInterceptAltitude = b.comment("A warhead stopped lower than this above the ground can still go off when "
+			+ "it lands").defineInRange("lateInterceptAltitude", 32, 0, 256);
+		lateDetonationChance = b.comment("Chance that such a late-stopped warhead goes off on the ground")
+			.defineInRange("lateDetonationChance", 0.7, 0, 1);
 		b.pop();
 
 		b.push("explosions");
@@ -120,6 +162,8 @@ public class CBServerConfig {
 		coverFactor = b.comment("Damage multiplier for entities behind solid cover").defineInRange("coverFactor", 0.3, 0, 1);
 		glassBreakFactor = b.comment("Glass and leaves break out to this multiple of the crater radius")
 			.defineInRange("glassBreakFactor", 2.5, 1, 10);
+		shrapnelScale = b.comment("Multiplies the number of casing fragments a warhead throws; 0 turns fragments off")
+			.defineInRange("shrapnelScale", 1.0, 0, 4);
 		protectedBlocks = b.comment("Block ids or #tags never destroyed by Ballistix explosions")
 			.defineListAllowEmpty("protectedBlocks", List.of("#minecraft:wither_immune", "minecraft:reinforced_deepslate"),
 				() -> "", o -> o instanceof String);
