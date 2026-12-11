@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " C ",
+    "SPS"
+  ],
+  "key": {
+    "C": {
+      "item": "create_ballistix:duralumin_casing"
+    },
+    "S": {
+      "tag": "c:plates/duralumin"
+    },
+    "P": {
+      "item": "create:spout"
+    }
+  },
+  "result": {
+    "id": "create_ballistix:propellant_caster"
+  }
+}

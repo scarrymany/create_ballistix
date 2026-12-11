@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "tag": "c:storage_blocks/tungsten"
+    }
+  ],
+  "result": {
+    "id": "create_ballistix:tungsten_ingot",
+    "count": 9
+  }
+}

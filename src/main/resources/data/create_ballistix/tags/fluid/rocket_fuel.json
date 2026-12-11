@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "create_ballistix:rocket_fuel",
+    "create_ballistix:flowing_rocket_fuel"
+  ]
+}

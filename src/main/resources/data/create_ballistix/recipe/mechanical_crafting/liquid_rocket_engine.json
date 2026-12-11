@@ -1,0 +1,28 @@
+{
+  "type": "create:mechanical_crafting",
+  "category": "misc",
+  "pattern": [
+    " P ",
+    "WCW",
+    " N "
+  ],
+  "key": {
+    "P": {
+      "item": "create:mechanical_pump"
+    },
+    "W": {
+      "tag": "c:ingots/tungsten"
+    },
+    "C": {
+      "item": "create_ballistix:tungsten_casing"
+    },
+    "N": {
+      "item": "create_ballistix:rocket_nozzle"
+    }
+  },
+  "result": {
+    "id": "create_ballistix:liquid_rocket_engine"
+  },
+  "accept_mirrored": false,
+  "show_notification": false
+}

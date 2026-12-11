@@ -1,0 +1,24 @@
+{
+  "type": "create_ballistix:casting",
+  "ingredients": [
+    {
+      "item": "create_ballistix:solid_rocket_motor"
+    },
+    {
+      "type": "neoforge:tag",
+      "tag": "create_ballistix:propellant_slurry",
+      "amount": 1000
+    }
+  ],
+  "results": [
+    {
+      "id": "create_ballistix:solid_rocket_motor",
+      "components": {
+        "minecraft:block_state": {
+          "fill": "uncured"
+        }
+      }
+    }
+  ],
+  "processing_time": 100
+}

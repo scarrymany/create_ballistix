@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " Y ",
+    "SES",
+    "SGS"
+  ],
+  "key": {
+    "Y": {
+      "item": "minecraft:spyglass"
+    },
+    "S": {
+      "tag": "c:plates/duralumin"
+    },
+    "E": {
+      "item": "create:electron_tube"
+    },
+    "G": {
+      "item": "create_ballistix:guidance_circuit"
+    }
+  },
+  "result": {
+    "id": "create_ballistix:target_designator"
+  }
+}

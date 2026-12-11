@@ -1,0 +1,35 @@
+# Progress
+
+Legend: [x] done and checked in the sandbox, [~] written but not compiled or run, [ ] not started.
+Nothing that depends on Minecraft could be compiled in the sandbox (see BUILD_NOTES.md), so code is [~] at best.
+
+## Phases
+- [x] 1. Study: CREATE_STUDY.md, STYLE_GUIDE.md, palettes
+- [~] 2. Scaffold: Gradle, neoforge.mods.toml, Registrate, configs, network
+- [~] 3. Resources: ores, ingots, fluids, worldgen (JSON done)
+- [~] 4. Decor: cut bauxite, casings, framed glass, launch plating
+- [~] 5. Machines: Propellant Caster, Curing Chamber, Nozzle Lathe
+- [~] 6. Rocket segments, validator, blueprint
+- [~] 7. Launch infrastructure: pad, rail, mast, clamp, controller, computer, siren, hatch, radar, receiver
+- [x] 8. Flight physics (pure Java; 40 JUnit tests pass)
+- [~] 9. Flight effects: plumes, smoke, debris, camera
+- [~] 10. Explosions: ray-cast blast, shockwave, cluster, bunker buster, incendiary, mining
+- [x] 11. Textures (148), models, blockstates, previews
+- [~] 12. Integrations: Goggles, Ponder (7 scenes), JEI, EMI, Jade, CC: Tweaked, Display Link
+- [x] 13. Localisation en_us / ru_ru / uk_ua (316 keys each, checked for parity and placeholders)
+- [~] 14. Tests: JUnit physics [x], GameTests written [~]
+- [x] 15. Docs (README, GAMEPLAY, RECIPES, CC_API, DECISIONS, BUILD_NOTES, CHANGELOG)
+
+## Coverage (checked by script against the generated files)
+All 40 blocks of the spec have a block class, blockstate, block and item model, textures, loot table, a recipe
+(except the four natural ores and bauxite, which come from worldgen) and names in all three languages. Every
+machine, rocket segment and launch block is linked to a Ponder scene; the decorative blocks are not.
+
+All 8 items of the spec have a model, texture, recipe and names. Extra items: tungsten and duralumin nuggets,
+the Nozzle Blank, the Rocket Nozzle, the incomplete Guidance Circuit, and buckets for Rocket Fuel and Propellant
+Slurry.
+
+## Left for the local agent
+- First compile and the fixes it needs.
+- Run the GameTests and a play-through of docs/GAMEPLAY.md.
+- Pin dependency versions.

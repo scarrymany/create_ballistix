@@ -1,0 +1,28 @@
+{
+  "type": "create:mechanical_crafting",
+  "category": "misc",
+  "pattern": [
+    " PP",
+    " C ",
+    "SMS"
+  ],
+  "key": {
+    "P": {
+      "item": "create:fluid_pipe"
+    },
+    "C": {
+      "item": "create_ballistix:duralumin_casing"
+    },
+    "M": {
+      "item": "create:mechanical_pump"
+    },
+    "S": {
+      "tag": "c:plates/duralumin"
+    }
+  },
+  "result": {
+    "id": "create_ballistix:umbilical_mast"
+  },
+  "accept_mirrored": false,
+  "show_notification": false
+}

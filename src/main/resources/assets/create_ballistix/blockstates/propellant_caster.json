@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "create_ballistix:block/propellant_caster/block",
+      "y": 90
+    },
+    "facing=east": {
+      "model": "create_ballistix:block/propellant_caster/block"
+    },
+    "facing=south": {
+      "model": "create_ballistix:block/propellant_caster/block",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "create_ballistix:block/propellant_caster/block"
+    }
+  }
+}

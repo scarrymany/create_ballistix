@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "L",
+    "E",
+    "B"
+  ],
+  "key": {
+    "L": {
+      "item": "create:redstone_link"
+    },
+    "E": {
+      "item": "create:electron_tube"
+    },
+    "B": {
+      "item": "create:brass_casing"
+    }
+  },
+  "result": {
+    "id": "create_ballistix:telemetry_receiver"
+  }
+}

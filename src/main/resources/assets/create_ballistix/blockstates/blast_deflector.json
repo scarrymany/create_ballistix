@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "create_ballistix:block/blast_deflector",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "create_ballistix:block/blast_deflector",
+      "y": 270
+    },
+    "facing=south": {
+      "model": "create_ballistix:block/blast_deflector"
+    },
+    "facing=west": {
+      "model": "create_ballistix:block/blast_deflector",
+      "y": 90
+    }
+  }
+}

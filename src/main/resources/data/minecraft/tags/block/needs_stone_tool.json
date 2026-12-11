@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "create_ballistix:nitre_ore",
+    "create_ballistix:duralumin_block",
+    "create_ballistix:bauxite"
+  ]
+}

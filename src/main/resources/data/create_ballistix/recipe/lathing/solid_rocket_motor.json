@@ -1,0 +1,20 @@
+{
+  "type": "create_ballistix:lathing",
+  "ingredients": [
+    {
+      "item": "create_ballistix:rocket_nozzle"
+    },
+    {
+      "tag": "c:plates/duralumin"
+    },
+    {
+      "tag": "c:plates/duralumin"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_ballistix:solid_rocket_motor"
+    }
+  ],
+  "processing_time": 300
+}

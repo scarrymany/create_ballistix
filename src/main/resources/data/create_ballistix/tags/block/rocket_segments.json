@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "create_ballistix:nose_cone",
+    "create_ballistix:guidance_module",
+    "create_ballistix:he_warhead",
+    "create_ballistix:incendiary_warhead",
+    "create_ballistix:cluster_warhead",
+    "create_ballistix:bunker_buster_warhead",
+    "create_ballistix:mining_charge_warhead",
+    "create_ballistix:liquid_fuel_tank",
+    "create_ballistix:liquid_rocket_engine",
+    "create_ballistix:solid_rocket_motor",
+    "create_ballistix:fin_section",
+    "create_ballistix:stage_separator"
+  ]
+}

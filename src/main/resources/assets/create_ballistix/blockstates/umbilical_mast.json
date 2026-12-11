@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "create_ballistix:block/umbilical_mast/block",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "create_ballistix:block/umbilical_mast/block",
+      "y": 270
+    },
+    "facing=south": {
+      "model": "create_ballistix:block/umbilical_mast/block"
+    },
+    "facing=west": {
+      "model": "create_ballistix:block/umbilical_mast/block",
+      "y": 90
+    }
+  }
+}

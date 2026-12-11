@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "create_ballistix:block/launch_plating"
+    },
+    "axis=z": {
+      "model": "create_ballistix:block/launch_plating",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "create_ballistix:block/launch_plating",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

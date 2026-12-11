@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "create_ballistix:tungsten_block",
+    "create_ballistix:duralumin_block"
+  ]
+}

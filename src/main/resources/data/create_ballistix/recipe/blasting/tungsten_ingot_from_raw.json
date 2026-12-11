@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "cookingtime": 200,
+  "experience": 0.7,
+  "ingredient": {
+    "tag": "c:raw_materials/tungsten"
+  },
+  "result": {
+    "id": "create_ballistix:tungsten_ingot"
+  }
+}

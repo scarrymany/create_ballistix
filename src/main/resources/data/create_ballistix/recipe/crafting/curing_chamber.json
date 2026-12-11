@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SGS",
+    "SFS",
+    "SCS"
+  ],
+  "key": {
+    "S": {
+      "tag": "c:plates/duralumin"
+    },
+    "G": {
+      "item": "create_ballistix:duralumin_framed_glass"
+    },
+    "F": {
+      "item": "minecraft:blast_furnace"
+    },
+    "C": {
+      "item": "create_ballistix:tungsten_casing"
+    }
+  },
+  "result": {
+    "id": "create_ballistix:curing_chamber"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "create_ballistix:block/warning_siren/block"
+    },
+    "powered=true": {
+      "model": "create_ballistix:block/warning_siren/block"
+    }
+  }
+}

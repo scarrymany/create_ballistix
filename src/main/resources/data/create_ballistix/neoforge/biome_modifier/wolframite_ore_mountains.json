@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_mountain",
+  "features": "create_ballistix:wolframite_ore_mountains",
+  "step": "underground_ores"
+}

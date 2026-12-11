@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "fill=empty": {
+      "model": "create_ballistix:block/solid_rocket_motor_empty"
+    },
+    "fill=uncured": {
+      "model": "create_ballistix:block/solid_rocket_motor_uncured"
+    },
+    "fill=cured": {
+      "model": "create_ballistix:block/solid_rocket_motor_cured"
+    }
+  }
+}

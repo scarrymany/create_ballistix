@@ -1,0 +1,23 @@
+{
+  "parent": "create_ballistix:block/solid_rocket_motor_cured",
+  "overrides": [
+    {
+      "predicate": {
+        "create_ballistix:fill": 0.0
+      },
+      "model": "create_ballistix:block/solid_rocket_motor_empty"
+    },
+    {
+      "predicate": {
+        "create_ballistix:fill": 0.5
+      },
+      "model": "create_ballistix:block/solid_rocket_motor_uncured"
+    },
+    {
+      "predicate": {
+        "create_ballistix:fill": 1.0
+      },
+      "model": "create_ballistix:block/solid_rocket_motor_cured"
+    }
+  ]
+}

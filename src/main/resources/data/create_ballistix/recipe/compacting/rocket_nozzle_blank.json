@@ -1,0 +1,19 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "tag": "c:ingots/tungsten"
+    },
+    {
+      "tag": "c:ingots/tungsten"
+    },
+    {
+      "tag": "c:plates/duralumin"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_ballistix:rocket_nozzle_blank"
+    }
+  ]
+}

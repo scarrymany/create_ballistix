@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "create_ballistix:wolframite_ore",
+    "create_ballistix:deepslate_wolframite_ore"
+  ]
+}

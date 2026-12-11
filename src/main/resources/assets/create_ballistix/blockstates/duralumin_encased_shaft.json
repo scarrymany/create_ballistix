@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "create_ballistix:block/duralumin_encased_shaft",
+      "uvlock": true
+    },
+    "axis=x": {
+      "model": "create_ballistix:block/duralumin_encased_shaft",
+      "x": 90,
+      "y": 90,
+      "uvlock": true
+    },
+    "axis=z": {
+      "model": "create_ballistix:block/duralumin_encased_shaft",
+      "x": 90,
+      "y": 180,
+      "uvlock": true
+    }
+  }
+}

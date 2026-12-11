@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "create_ballistix:duralumin_casing",
+    "create_ballistix:tungsten_casing"
+  ]
+}

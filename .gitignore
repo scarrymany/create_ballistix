@@ -1,0 +1,27 @@
+# Gradle / IDE
+.gradle/
+build/
+out/
+run/
+runs/
+run-data/
+repo/
+*.iml
+*.ipr
+*.iws
+.idea/
+.vscode/
+.classpath
+.project
+.settings/
+bin/
+logs/
+
+# Datagen cache
+src/generated/resources/.cache/
+
+# Create reference material (All Rights Reserved assets — never committed)
+reference/
+art/qa/
+art/reference_sheet.png
+__pycache__/

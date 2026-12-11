@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SBS",
+    "WCW"
+  ],
+  "key": {
+    "S": {
+      "tag": "c:plates/duralumin"
+    },
+    "B": {
+      "item": "create:mechanical_saw"
+    },
+    "W": {
+      "tag": "c:ingots/tungsten"
+    },
+    "C": {
+      "item": "create_ballistix:duralumin_casing"
+    }
+  },
+  "result": {
+    "id": "create_ballistix:nozzle_lathe"
+  }
+}

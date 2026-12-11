@@ -1,0 +1,24 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "item": "create_ballistix:nitre_ore"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_ballistix:nitre",
+      "count": 3
+    },
+    {
+      "id": "create_ballistix:nitre",
+      "count": 2,
+      "chance": 0.5
+    },
+    {
+      "id": "minecraft:sand",
+      "chance": 0.12
+    }
+  ],
+  "processing_time": 250
+}

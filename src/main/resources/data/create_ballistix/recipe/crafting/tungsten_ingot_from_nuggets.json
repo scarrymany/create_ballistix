@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "tag": "c:nuggets/tungsten"
+    }
+  },
+  "result": {
+    "id": "create_ballistix:tungsten_ingot"
+  }
+}

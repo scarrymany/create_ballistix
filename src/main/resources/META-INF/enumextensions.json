@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "enum": "net/minecraft/client/model/HumanoidModel$ArmPose",
+      "name": "CREATE_BALLISTIX_OVERHEAD",
+      "constructor": "(ZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
+      "parameters": {
+        "class": "com/scarrymany/createballistix/client/OverheadCarry",
+        "field": "OVERHEAD"
+      }
+    }
+  ]
+}
