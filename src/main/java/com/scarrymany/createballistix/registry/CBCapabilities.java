@@ -1,5 +1,6 @@
 package com.scarrymany.createballistix.registry;
 
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 
@@ -16,5 +17,7 @@ public class CBCapabilities {
 			(be, side) -> be.getItemHandler());
 		event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CBBlockEntities.NOZZLE_LATHE.get(),
 			(be, side) -> be.getItemHandler(side));
+		if (ModList.get().isLoaded("computercraft"))
+			com.scarrymany.createballistix.compat.cc.BallistixPeripherals.register(event);
 	}
 }
