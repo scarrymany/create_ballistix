@@ -1,4 +1,5 @@
-"""Writes the Ponder schematics (assets/create_ballistix/ponder/*.nbt) used by CBPonderScenes.
+"""Writes the Ponder schematics (assets/create_ballistix/ponder/*.nbt) used by CBPonderScenes, and the GameTest
+platform structure (data/create_ballistix/structure/platform.nbt) used by CBGameTests.
 
 Each layout below mirrors the "schematic:" comment above its scene. The base plate is Create's usual
 white concrete / snow checkerboard at y=0. Run from the repository root:
@@ -9,7 +10,9 @@ import os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 import nbt
 
-OUT = os.path.join(os.path.dirname(__file__), "..", "src", "main", "resources", "assets", "create_ballistix", "ponder")
+RES = os.path.join(os.path.dirname(__file__), "..", "src", "main", "resources")
+OUT = os.path.join(RES, "assets", "create_ballistix", "ponder")
+GAMETEST_OUT = os.path.join(RES, "data", "create_ballistix", "structure")
 DATA_VERSION = 3955  # Minecraft 1.21.1
 M = "create_ballistix:"
 
@@ -31,7 +34,16 @@ class Schematic:
 		self.blocks[(x, y, z)] = (name, tuple(sorted((k, str(v).lower()) for k, v in props.items())))
 		return self
 
-	def save(self, name):
+	def fill_air(self):
+		"""Explicit air, so a GameTest structure clears whatever the previous test left behind."""
+		sx, sy, sz = self.size
+		for x in range(sx):
+			for y in range(sy):
+				for z in range(sz):
+					self.blocks.setdefault((x, y, z), ("minecraft:air", ()))
+		return self
+
+	def save(self, name, out=None):
 		palette, index, blocks = [], {}, []
 		for pos in sorted(self.blocks, key=lambda p: (p[1], p[2], p[0])):
 			state = self.blocks[pos]
@@ -49,8 +61,9 @@ class Schematic:
 			"blocks": nbt.Tag(nbt.LIST, blocks, nbt.COMPOUND),
 			"entities": nbt.Tag(nbt.LIST, [], nbt.COMPOUND),
 		}
-		os.makedirs(OUT, exist_ok=True)
-		nbt.write_gz(os.path.join(OUT, name + ".nbt"), root)
+		out = out or OUT
+		os.makedirs(out, exist_ok=True)
+		nbt.write_gz(os.path.join(out, name + ".nbt"), root)
 		return len(blocks)
 
 
@@ -134,10 +147,20 @@ SCHEMATICS = {
 }
 
 
+def gametest_platform():
+	s = Schematic(9, 12, 9)
+	for x in range(9):
+		for z in range(9):
+			s.set(x, 0, z, "minecraft:polished_andesite")
+	return s.fill_air()
+
+
 def main():
 	for name, fn in SCHEMATICS.items():
 		n = fn().save(name)
 		print(f"ponder/{name}.nbt: {n} blocks")
+	n = gametest_platform().save("platform", GAMETEST_OUT)
+	print(f"structure/platform.nbt (GameTest): {n} blocks")
 
 
 if __name__ == "__main__":
