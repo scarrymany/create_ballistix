@@ -7,6 +7,7 @@ import static com.simibubi.create.foundation.data.TagGen.pickaxeOnly;
 import com.scarrymany.createballistix.content.decor.DuraluminEncasedCogwheelBlock;
 import com.scarrymany.createballistix.content.decor.DuraluminEncasedShaftBlock;
 import com.scarrymany.createballistix.content.decor.LaunchPlatingBlock;
+import com.scarrymany.createballistix.content.drone.DroneDockBlock;
 import com.scarrymany.createballistix.content.launch.BlastDeflectorBlock;
 import com.scarrymany.createballistix.content.launch.LaunchClampBlock;
 import com.scarrymany.createballistix.content.launch.LaunchControllerBlock;
@@ -316,6 +317,13 @@ public final class CBBlocks {
 		.block("blast_deflector", BlastDeflectorBlock::new)
 		.initialProperties(SharedProperties::netheriteMetal)
 		.properties(p -> p.mapColor(MapColor.COLOR_GRAY).strength(8f, 1200f).requiresCorrectToolForDrops().noOcclusion())
+		.transform(pickaxeOnly())
+		.simpleItem()
+		.register();
+
+	public static final BlockEntry<DroneDockBlock> DRONE_DOCK = REGISTRATE.block("drone_dock", DroneDockBlock::new)
+		.initialProperties(SharedProperties::softMetal)
+		.properties(p -> p.mapColor(MapColor.COLOR_ORANGE).noOcclusion())
 		.transform(pickaxeOnly())
 		.simpleItem()
 		.register();

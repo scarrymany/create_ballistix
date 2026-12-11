@@ -1,6 +1,16 @@
 package com.scarrymany.createballistix.gametest;
 
+import java.util.Optional;
+
 import com.scarrymany.createballistix.CreateBallistix;
+import com.scarrymany.createballistix.config.CBConfigs;
+import com.scarrymany.createballistix.config.CBServerConfig;
+import com.scarrymany.createballistix.content.drone.DroneChannel;
+import com.scarrymany.createballistix.content.drone.DroneDockBlockEntity;
+import com.scarrymany.createballistix.content.drone.DroneData;
+import com.scarrymany.createballistix.content.drone.DroneEntity;
+import com.scarrymany.createballistix.content.drone.DroneLink;
+import com.scarrymany.createballistix.content.drone.DroneMode;
 import com.scarrymany.createballistix.content.explosion.BallistixExplosion;
 import com.scarrymany.createballistix.content.launch.LaunchPadBlock;
 import com.scarrymany.createballistix.content.launch.LaunchSite;
@@ -14,14 +24,18 @@ import com.scarrymany.createballistix.content.rocket.SolidRocketMotorBlock.Fill;
 import com.scarrymany.createballistix.content.rocket.WarheadType;
 import com.scarrymany.createballistix.registry.CBBlocks;
 import com.scarrymany.createballistix.registry.CBFluids;
+import com.simibubi.create.content.logistics.box.PackageEntity;
+import com.simibubi.create.content.logistics.box.PackageStyles;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -139,6 +153,119 @@ public class CBGameTests {
 		h.succeedWhen(() -> {
 			h.assertBlockNotPresent(Blocks.STONE, stone);
 			h.assertBlockPresent(Blocks.REINFORCED_DEEPSLATE, bedrockLike);
+		});
+	}
+
+	private static final double LINK_RANGE = 192;
+
+	private static Vec3 at(GameTestHelper h, double x, double y, double z) {
+		return h.absoluteVec(new Vec3(x, y, z));
+	}
+
+	@GameTest(template = PLATFORM)
+	public static void wallsWeakenTheDroneLink(GameTestHelper h) {
+		Vec3 pilot = at(h, 1.5, 2.5, 4.5);
+		Vec3 drone = at(h, 7.5, 2.5, 4.5);
+		float clear = DroneLink.signal(h.getLevel(), pilot, drone, LINK_RANGE);
+		h.setBlock(new BlockPos(4, 2, 4), Blocks.STONE);
+		h.setBlock(new BlockPos(5, 2, 4), Blocks.STONE);
+		float walled = DroneLink.signal(h.getLevel(), pilot, drone, LINK_RANGE);
+		h.assertTrue(clear > 0.99f, "an open 6-block link should be near perfect, got " + clear);
+		h.assertTrue(walled < clear * 0.7f, "two stone blocks should cut the signal, got " + walled + " of " + clear);
+		h.assertTrue(DroneLink.signal(h.getLevel(), pilot, drone, 5) == 0, "out of range must be no signal");
+		h.succeed();
+	}
+
+	@GameTest(template = PLATFORM)
+	public static void flyingDroneJamsOverlappingChannels(GameTestHelper h) {
+		int r7 = DroneChannel.index(4, 6);
+		int f8 = DroneChannel.index(3, 7);
+		int e1 = DroneChannel.index(2, 0);
+		DroneEntity drone = DroneEntity.place(h.getLevel(), at(h, 4.5, 1, 4.5), 0,
+			new DroneData(r7, 1, Optional.empty()));
+		Vec3 receiver = at(h, 1.5, 1.5, 1.5);
+
+		h.assertTrue(DroneLink.interference(h.getLevel(), receiver, f8, null, LINK_RANGE) == 0,
+			"a landed drone must not transmit");
+		drone.command(DroneEntity.Command.SURVEIL, null);
+		float sameFrequency = DroneLink.interference(h.getLevel(), receiver, f8, null, LINK_RANGE);
+		float farChannel = DroneLink.interference(h.getLevel(), receiver, e1, null, LINK_RANGE);
+		float self = DroneLink.interference(h.getLevel(), receiver, r7, drone, LINK_RANGE);
+		drone.discard();
+
+		h.assertTrue(DroneChannel.mhz(r7) == DroneChannel.mhz(f8), "R7 and F8 share 5880 MHz");
+		h.assertTrue(sameFrequency > 0.9f, "R7 should drown F8 nearby, got " + sameFrequency);
+		h.assertTrue(farChannel == 0, "E1 is 175 MHz away and must stay clean, got " + farChannel);
+		h.assertTrue(self == 0, "a drone must not jam its own pilot");
+		h.succeed();
+	}
+
+	@GameTest(template = PLATFORM)
+	public static void flatDroneCannotTakeOff(GameTestHelper h) {
+		DroneEntity flat = DroneEntity.place(h.getLevel(), at(h, 2.5, 1, 2.5), 0,
+			new DroneData(DroneChannel.DEFAULT, 0, Optional.empty()));
+		flat.command(DroneEntity.Command.SURVEIL, null);
+		flat.command(DroneEntity.Command.STRIKE, at(h, 6.5, 1, 6.5));
+		DroneMode flatMode = flat.getMode();
+
+		DroneEntity charged = DroneEntity.place(h.getLevel(), at(h, 6.5, 1, 6.5), 0,
+			new DroneData(DroneChannel.DEFAULT, 1, Optional.of(WarheadType.HIGH_EXPLOSIVE)));
+		charged.command(DroneEntity.Command.STRIKE, null);
+		DroneMode noPointMode = charged.getMode();
+		DroneData kept = charged.toData();
+		flat.discard();
+		charged.discard();
+
+		h.assertTrue(flatMode == DroneMode.LANDED, "an empty battery must keep the drone down, got " + flatMode);
+		h.assertTrue(noPointMode == DroneMode.LANDED, "a strike without a point must be ignored, got " + noPointMode);
+		h.assertTrue(kept.warhead().equals(Optional.of(WarheadType.HIGH_EXPLOSIVE)), "warhead lost: " + kept);
+		h.succeed();
+	}
+
+	@GameTest(template = PLATFORM)
+	public static void dockChecksBeforeSending(GameTestHelper h) {
+		CBServerConfig cfg = CBConfigs.server();
+		DroneEntity drone = DroneEntity.place(h.getLevel(), at(h, 4.5, 1, 4.5), 0,
+			new DroneData(DroneChannel.DEFAULT, 1, Optional.empty()));
+		ItemStack box = PackageStyles.getDefaultBox();
+		double tooFar = cfg.droneCargoRange.get() + 1;
+
+		String noBox = DroneDockBlockEntity.problem(drone, ItemStack.EMPTY, 100, cfg);
+		String noDrone = DroneDockBlockEntity.problem(null, box, 100, cfg);
+		String noTarget = DroneDockBlockEntity.problem(drone, box, -1, cfg);
+		String far = DroneDockBlockEntity.problem(drone, box, tooFar, cfg);
+		String ok = DroneDockBlockEntity.problem(drone, box, 100, cfg);
+		drone.discard();
+
+		h.assertTrue("no_package".equals(noBox), "expected no_package, got " + noBox);
+		h.assertTrue("no_drone".equals(noDrone), "expected no_drone, got " + noDrone);
+		h.assertTrue("no_target".equals(noTarget), "expected no_target, got " + noTarget);
+		h.assertTrue("too_far".equals(far), "expected too_far, got " + far);
+		h.assertTrue(ok == null, "a charged drone with a box 100 blocks out should go, got " + ok);
+		h.assertTrue(DroneEntity.deliveryCost(2000, cfg) < 1, "a full battery must cover a 2000 block delivery");
+		h.succeed();
+	}
+
+	/** The test area has barrier walls, so the drop point is on the same platform; the sky is opened for the climb. */
+	@GameTest(template = PLATFORM, timeoutTicks = 2000, skyAccess = true)
+	public static void droneDeliversAndComesBack(GameTestHelper h) {
+		BlockPos dock = new BlockPos(1, 1, 1);
+		h.setBlock(dock, CBBlocks.DRONE_DOCK.getDefaultState());
+		BlockPos home = h.absolutePos(dock).above();
+		DroneEntity drone = DroneEntity.place(h.getLevel(), Vec3.atBottomCenterOf(home), 0,
+			new DroneData(DroneChannel.DEFAULT, 1, Optional.empty()));
+		Vec3 drop = at(h, 7.5, 1, 7.5);
+		h.assertTrue(drone.deliver(PackageStyles.getDefaultBox(), drop, home, null), "a landed drone must take off");
+		h.assertTrue(drone.getMode() == DroneMode.DELIVER, "expected DELIVER, got " + drone.getMode());
+
+		AABB dropZone = new AABB(drop, drop).inflate(2, 64, 2);
+		h.succeedWhen(() -> {
+			h.assertFalse(h.getLevel().getEntitiesOfClass(PackageEntity.class, dropZone).isEmpty(),
+				"no package at the drop point; drone " + drone.getMode() + " at " + drone.position());
+			h.assertTrue(drone.getMode() == DroneMode.LANDED, "drone still " + drone.getMode());
+			double off = Math.hypot(drone.getX() - (home.getX() + 0.5), drone.getZ() - (home.getZ() + 0.5));
+			h.assertTrue(off < 1.5, "drone landed " + off + " blocks off its dock");
+			h.assertTrue(drone.getCargo().isEmpty(), "drone came back with its cargo");
 		});
 	}
 }

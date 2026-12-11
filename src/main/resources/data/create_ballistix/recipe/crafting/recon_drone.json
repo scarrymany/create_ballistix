@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PTP",
+    "SGS",
+    "P P"
+  ],
+  "key": {
+    "P": {
+      "item": "create:propeller"
+    },
+    "T": {
+      "item": "create:transmitter"
+    },
+    "S": {
+      "tag": "c:plates/duralumin"
+    },
+    "G": {
+      "item": "create_ballistix:guidance_circuit"
+    }
+  },
+  "result": {
+    "id": "create_ballistix:recon_drone"
+  }
+}

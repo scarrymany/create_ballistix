@@ -2,6 +2,8 @@ package com.scarrymany.createballistix.registry;
 
 import static com.scarrymany.createballistix.CreateBallistix.REGISTRATE;
 
+import com.scarrymany.createballistix.content.drone.DroneItem;
+import com.scarrymany.createballistix.content.drone.DroneTabletItem;
 import com.scarrymany.createballistix.content.equipment.TargetDesignatorItem;
 import com.scarrymany.createballistix.content.rocket.PackedRocketItem;
 import com.simibubi.create.content.processing.sequenced.SequencedAssemblyItem;
@@ -33,6 +35,14 @@ public class CBItems {
 
 	public static final ItemEntry<TargetDesignatorItem> TARGET_DESIGNATOR = REGISTRATE
 		.item("target_designator", TargetDesignatorItem::new)
+		.properties(p -> p.stacksTo(1))
+		.register();
+
+	public static final ItemEntry<DroneItem> DRONE = REGISTRATE.item("recon_drone", DroneItem::new)
+		.properties(p -> p.stacksTo(1))
+		.register();
+
+	public static final ItemEntry<DroneTabletItem> DRONE_TABLET = REGISTRATE.item("drone_tablet", DroneTabletItem::new)
 		.properties(p -> p.stacksTo(1))
 		.register();
 

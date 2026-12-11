@@ -209,5 +209,29 @@
         "name": "create_ballistix:designator_mark"
       }
     ]
+  },
+  "drone_rotor": {
+    "subtitle": "create_ballistix.subtitle.drone_rotor",
+    "sounds": [
+      {
+        "name": "create_ballistix:drone_rotor"
+      }
+    ]
+  },
+  "drone_feed_static": {
+    "subtitle": "create_ballistix.subtitle.drone_feed_static",
+    "sounds": [
+      {
+        "name": "create_ballistix:drone_feed_static"
+      }
+    ]
+  },
+  "drone_battery_low": {
+    "subtitle": "create_ballistix.subtitle.drone_battery_low",
+    "sounds": [
+      {
+        "name": "create_ballistix:drone_battery_low"
+      }
+    ]
   }
 }

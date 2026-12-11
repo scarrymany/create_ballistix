@@ -47,7 +47,7 @@ SIMPLE_BLOCKS = ["bauxite", "raw_wolframite_block", "tungsten_block", "duralumin
                  "incendiary_warhead", "cluster_warhead", "bunker_buster_warhead", "mining_charge_warhead",
                  "liquid_fuel_tank", "liquid_rocket_engine", "fin_section", "stage_separator", "launch_rail",
                  "umbilical_mast", "launch_controller", "targeting_computer", "blast_deflector", "silo_hatch",
-                 "radar_dish", "telemetry_receiver", "launch_clamp", "warning_siren"]
+                 "radar_dish", "telemetry_receiver", "launch_clamp", "warning_siren", "drone_dock"]
 
 
 def loot():
@@ -85,7 +85,7 @@ SEGMENTS = ["nose_cone", "guidance_module", "he_warhead", "incendiary_warhead", 
 WARHEADS = ["he_warhead", "incendiary_warhead", "cluster_warhead", "bunker_buster_warhead", "mining_charge_warhead"]
 MACHINES = ["propellant_caster", "curing_chamber", "nozzle_lathe", "launch_rail", "umbilical_mast",
             "launch_controller", "targeting_computer", "blast_deflector", "silo_hatch", "radar_dish",
-            "telemetry_receiver", "launch_clamp", "warning_siren"]
+            "telemetry_receiver", "launch_clamp", "warning_siren", "drone_dock"]
 ALL_BLOCKS = (["wolframite_ore", "deepslate_wolframite_ore", "nitre_ore", "bauxite", "raw_wolframite_block",
                "tungsten_block", "duralumin_block", "cut_bauxite", "cut_bauxite_bricks", "polished_cut_bauxite",
                "duralumin_casing", "tungsten_casing", "duralumin_framed_glass", "launch_plating", "launch_pad",
@@ -411,6 +411,13 @@ def recipes():
     shaped("crafting/target_designator", [" Y ", "SES", "SGS"],
            {"Y": "minecraft:spyglass", "S": S, "E": "create:electron_tube", "G": "guidance_circuit"},
            "target_designator")
+    shaped("crafting/recon_drone", ["PTP", "SGS", "P P"],
+           {"P": "create:propeller", "T": "create:transmitter", "S": S, "G": "guidance_circuit"}, "recon_drone")
+    shaped("crafting/drone_tablet", [" T ", "BGB", "BEB"],
+           {"T": "create:transmitter", "B": "#c:plates/brass", "G": "minecraft:glass_pane",
+            "E": "create:electron_tube"}, "drone_tablet")
+    shaped("crafting/drone_dock", ["S S", "STS", "CCC"],
+           {"S": S, "T": "create:transmitter", "C": "create:andesite_casing"}, "drone_dock")
 
 
 # ------------------------------------------------------------------ worldgen

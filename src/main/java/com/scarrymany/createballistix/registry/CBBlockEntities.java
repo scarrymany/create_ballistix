@@ -2,12 +2,14 @@ package com.scarrymany.createballistix.registry;
 
 import static com.scarrymany.createballistix.CreateBallistix.REGISTRATE;
 
+import com.scarrymany.createballistix.client.render.DroneDockRenderer;
 import com.scarrymany.createballistix.client.render.LaunchClampRenderer;
 import com.scarrymany.createballistix.client.render.RadarDishRenderer;
 import com.scarrymany.createballistix.client.render.SiloHatchRenderer;
 import com.scarrymany.createballistix.client.render.TelemetryReceiverRenderer;
 import com.scarrymany.createballistix.client.render.UmbilicalMastRenderer;
 import com.scarrymany.createballistix.client.render.WarningSirenRenderer;
+import com.scarrymany.createballistix.content.drone.DroneDockBlockEntity;
 import com.scarrymany.createballistix.content.launch.LaunchClampBlockEntity;
 import com.scarrymany.createballistix.content.launch.LaunchControllerBlockEntity;
 import com.scarrymany.createballistix.content.launch.RadarDishBlockEntity;
@@ -112,6 +114,12 @@ public class CBBlockEntities {
 		.visual(() -> SingleAxisRotatingVisual.of(CBPartialModels.RADAR_DISH), false)
 		.validBlocks(CBBlocks.RADAR_DISH)
 		.renderer(() -> RadarDishRenderer::new)
+		.register();
+
+	public static final BlockEntityEntry<DroneDockBlockEntity> DRONE_DOCK = REGISTRATE
+		.blockEntity("drone_dock", DroneDockBlockEntity::new)
+		.validBlocks(CBBlocks.DRONE_DOCK)
+		.renderer(() -> DroneDockRenderer::new)
 		.register();
 
 	public static final BlockEntityEntry<TelemetryReceiverBlockEntity> TELEMETRY_RECEIVER = REGISTRATE

@@ -6,7 +6,7 @@ import net.neoforged.neoforge.common.ModConfigSpec.DoubleValue;
 import net.neoforged.neoforge.common.ModConfigSpec.IntValue;
 
 public class CBClientConfig {
-	public final DoubleValue cameraShake, flashStrength, particleDensity;
+	public final DoubleValue cameraShake, flashStrength, particleDensity, droneFeedNoise;
 	public final IntValue plumeLingerTicks, maxEffectParticles, engineSoundRange;
 	public final BooleanValue rocketCam, soundDelay, shockDiamonds;
 
@@ -28,6 +28,8 @@ public class CBClientConfig {
 
 		b.push("camera");
 		rocketCam = b.comment("Allow following your rocket with the rocket camera key").define("rocketCam", true);
+		droneFeedNoise = b.comment("Strength of the analogue interference on the drone camera; 0 shows a clean picture "
+			+ "until the link is lost").defineInRange("droneFeedNoise", 1.0, 0, 2);
 		b.pop();
 	}
 }

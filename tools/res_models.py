@@ -555,3 +555,9 @@ def build():
     import res_machines
     for path, m in res_machines.all_models().items():
         put_model(path, m)
+    # recon drone and its tablet (tools/res_drone.py)
+    import res_drone
+    for path, m in res_drone.all_models().items():
+        put_model(path, m)
+    put_state("drone_dock", variants({"": entry(b("drone_dock"))}))
+    item_from_block("drone_dock")

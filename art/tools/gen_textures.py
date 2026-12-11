@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import px  # noqa: E402
 
-MODULES = ["tex_materials", "tex_items", "tex_rocket", "tex_machines", "tex_launch", "tex_misc"]
+MODULES = ["tex_materials", "tex_items", "tex_rocket", "tex_machines", "tex_launch", "tex_misc", "tex_drone"]
 
 
 def main():
