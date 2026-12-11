@@ -444,6 +444,8 @@
   "death.attack.create_ballistix.rocket_exhaust.player": "%1$s stood under %2$s's rocket at liftoff",
   "death.attack.create_ballistix.rocket_impact": "%1$s was hit by a rocket",
   "death.attack.create_ballistix.rocket_impact.player": "%1$s was hit by a rocket launched by %2$s",
+  "death.attack.create_ballistix.shrapnel": "%1$s was cut down by shrapnel",
+  "death.attack.create_ballistix.shrapnel.player": "%1$s was cut down by shrapnel from %2$s's rocket",
   "entity.create_ballistix.cargo_drop": "Parachute Drop",
   "entity.create_ballistix.decoy_flare": "Decoy Flare",
   "entity.create_ballistix.interceptor": "Interceptor",

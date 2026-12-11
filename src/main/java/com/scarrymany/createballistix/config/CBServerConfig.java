@@ -36,7 +36,7 @@ public class CBServerConfig {
 	public final DoubleValue launcherStress;
 	// --- explosions ---
 	public final IntValue explosionRays, blockBudgetPerTick, maxFallingDebris;
-	public final DoubleValue fallingDebrisChance, shockwaveSpeed, coverFactor, glassBreakFactor;
+	public final DoubleValue fallingDebrisChance, shockwaveSpeed, coverFactor, glassBreakFactor, shrapnelScale;
 	public final BooleanValue explosionsBreakBlocks;
 	public final ConfigValue<List<? extends String>> protectedBlocks;
 	public final ConfigValue<List<? extends String>> protectedDimensions;
@@ -155,6 +155,8 @@ public class CBServerConfig {
 		coverFactor = b.comment("Damage multiplier for entities behind solid cover").defineInRange("coverFactor", 0.3, 0, 1);
 		glassBreakFactor = b.comment("Glass and leaves break out to this multiple of the crater radius")
 			.defineInRange("glassBreakFactor", 2.5, 1, 10);
+		shrapnelScale = b.comment("Multiplies the number of casing fragments a warhead throws; 0 turns fragments off")
+			.defineInRange("shrapnelScale", 1.0, 0, 4);
 		protectedBlocks = b.comment("Block ids or #tags never destroyed by Ballistix explosions")
 			.defineListAllowEmpty("protectedBlocks", List.of("#minecraft:wither_immune", "minecraft:reinforced_deepslate"),
 				() -> "", o -> o instanceof String);

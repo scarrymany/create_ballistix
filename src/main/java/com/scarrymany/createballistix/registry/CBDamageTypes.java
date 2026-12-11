@@ -11,7 +11,8 @@ public class CBDamageTypes {
 	public static final ResourceKey<DamageType>
 		BLAST = key("blast"),
 		ROCKET_IMPACT = key("rocket_impact"),
-		ROCKET_EXHAUST = key("rocket_exhaust");
+		ROCKET_EXHAUST = key("rocket_exhaust"),
+		SHRAPNEL = key("shrapnel");
 
 	private static ResourceKey<DamageType> key(String name) {
 		return ResourceKey.create(Registries.DAMAGE_TYPE, CreateBallistix.asResource(name));

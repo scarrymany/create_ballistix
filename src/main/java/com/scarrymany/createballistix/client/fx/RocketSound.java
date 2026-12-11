@@ -26,6 +26,8 @@ public class RocketSound extends AbstractTickableSoundInstance {
 	private final double[] vx = new double[HISTORY], vy = new double[HISTORY], vz = new double[HISTORY];
 	private final boolean[] burning = new boolean[HISTORY];
 	private int head = -1, filled;
+	/** Replaced by the voice of the next stage: fades out and stops. */
+	private boolean retired;
 
 	public RocketSound(RocketEntity rocket, SoundEvent event, boolean far) {
 		super(event, SoundSource.NEUTRAL, SoundInstance.createUnseededRandom());
@@ -40,6 +42,31 @@ public class RocketSound extends AbstractTickableSoundInstance {
 		z = rocket.getZ();
 	}
 
+	/**
+	 * The voice of a new stage that takes over from {@code previous}: it keeps the old voice's flight history, so the
+	 * sound still comes from where the rocket was when it left, and starts at the old voice's volume.
+	 */
+	public RocketSound(RocketSound previous, SoundEvent event) {
+		this(previous.rocket, event, previous.far);
+		System.arraycopy(previous.px, 0, px, 0, HISTORY);
+		System.arraycopy(previous.py, 0, py, 0, HISTORY);
+		System.arraycopy(previous.pz, 0, pz, 0, HISTORY);
+		System.arraycopy(previous.vx, 0, vx, 0, HISTORY);
+		System.arraycopy(previous.vy, 0, vy, 0, HISTORY);
+		System.arraycopy(previous.vz, 0, vz, 0, HISTORY);
+		System.arraycopy(previous.burning, 0, burning, 0, HISTORY);
+		head = previous.head;
+		filled = previous.filled;
+		x = previous.x;
+		y = previous.y;
+		z = previous.z;
+	}
+
+	/** Fades this voice out; a new one for the next stage takes over. */
+	public void retire() {
+		retired = true;
+	}
+
 	@Override
 	public void tick() {
 		var player = Minecraft.getInstance().player;
@@ -47,7 +74,7 @@ public class RocketSound extends AbstractTickableSoundInstance {
 			stop();
 			return;
 		}
-		boolean gone = rocket.isRemoved();
+		boolean gone = rocket.isRemoved() || retired;
 		if (!gone) {
 			head = (head + 1) % HISTORY;
 			filled = Math.min(HISTORY, filled + 1);

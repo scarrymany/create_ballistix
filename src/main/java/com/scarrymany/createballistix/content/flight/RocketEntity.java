@@ -428,7 +428,22 @@ public class RocketEntity extends Entity implements IEntityWithComplexSpawn {
 		WarheadType warhead = blueprint.warheadIndex >= getStageStart() ? blueprint.warhead() : null;
 		report(Telemetry.Result.HIT);
 		BallistixExplosion.detonate(server, at, getDeltaMovement(), warhead, this);
+		wreckage(server, at);
 		discardFlight();
+	}
+
+	/** Pieces of the hull the blast throws up out of the crater; they burn out into Rocket Scrap. */
+	private void wreckage(ServerLevel server, Vec3 at) {
+		int from = getStageStart();
+		int n = blueprint.height() - from;
+		if (n <= 0)
+			return;
+		int count = 2 + random.nextInt(2);
+		for (int i = 0; i < count; i++) {
+			Vec3 v = new Vec3(random.nextGaussian() * 0.35, 0.7 + random.nextDouble() * 0.4, random.nextGaussian() * 0.35);
+			server.addFreshEntity(RocketDebrisEntity.create(server, blueprint.states.get(from + random.nextInt(n)),
+				at.add(0, 1.5, 0), v));
+		}
 	}
 
 	private void throwFlare(ServerLevel server) {

@@ -444,6 +444,8 @@
   "death.attack.create_ballistix.rocket_exhaust.player": "%1$s стояв(-ла) під ракетою гравця %2$s на старті",
   "death.attack.create_ballistix.rocket_impact": "У %1$s влучила ракета",
   "death.attack.create_ballistix.rocket_impact.player": "У %1$s влучила ракета гравця %2$s",
+  "death.attack.create_ballistix.shrapnel": "%1$s посікло уламками",
+  "death.attack.create_ballistix.shrapnel.player": "%1$s посікло уламками ракети гравця %2$s",
   "entity.create_ballistix.cargo_drop": "Вантаж на парашуті",
   "entity.create_ballistix.decoy_flare": "Теплова пастка",
   "entity.create_ballistix.interceptor": "Ракета-перехоплювач",

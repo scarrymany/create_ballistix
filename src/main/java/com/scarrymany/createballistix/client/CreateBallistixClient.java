@@ -138,6 +138,9 @@ public class CreateBallistixClient {
 			s -> new CBParticle.Provider(s, Style.smoke(500, 3.4f, 1.005f), 0x3E3A36));
 		event.registerSpriteSet(CBParticles.GROUND_FIRE.get(),
 			s -> new CBParticle.Provider(s, new Style(12, 24, 0.8f, 1.5f, 1.02f, -0.02f, 0.9f, true, true, false), 0xFFC060));
+		// the hot exhaust behind the flame, seen at night as a glowing tail
+		event.registerSpriteSet(CBParticles.TRAIL_GLOW.get(),
+			s -> new CBParticle.Provider(s, new Style(30, 60, 0.9f, 1.3f, 0.985f, 0, 0.9f, true, true, false), 0xFF8A3C));
 	}
 
 	private static void itemExtensions(RegisterClientExtensionsEvent event) {

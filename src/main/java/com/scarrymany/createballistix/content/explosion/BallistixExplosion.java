@@ -131,6 +131,8 @@ public final class BallistixExplosion {
 		Set<Entity> allowedEntities = new HashSet<>(victims);
 
 		ExplosionManager.add(level, new CraterJob(level, at, radius, crater, mode));
+		if (mode == Mode.BLAST)
+			Shrapnel.burst(level, at, radius, type, source, allowedEntities);
 		ExplosionManager.add(level, new Shockwave(level, at, radius, power, mode, source, allowedEntities,
 			breakBlocks));
 

@@ -14,6 +14,7 @@ import com.scarrymany.createballistix.content.drone.DroneEntity;
 import com.scarrymany.createballistix.content.drone.DroneLink;
 import com.scarrymany.createballistix.content.drone.DroneMode;
 import com.scarrymany.createballistix.content.explosion.BallistixExplosion;
+import com.scarrymany.createballistix.content.explosion.Shrapnel;
 import com.scarrymany.createballistix.content.launch.LaunchPadBlock;
 import com.scarrymany.createballistix.content.launch.LaunchSite;
 import com.scarrymany.createballistix.content.launch.PadPart;
@@ -372,6 +373,18 @@ public class CBGameTests {
 		h.assertTrue(close.subtract(new Vec3(0.01, 0, 1).normalize()).length() < 1e-9, "a small turn is taken whole");
 		Vec3 back = InterceptorEntity.turn(dir, new Vec3(0, 0, -1), max);
 		h.assertTrue(Math.abs(back.length() - 1) < 1e-9 && back.z < 1, "a full reversal still turns, got " + back);
+		h.succeed();
+	}
+
+	@GameTest(template = PLATFORM)
+	public static void shrapnelDependsOnTheWarhead(GameTestHelper h) {
+		int he = Shrapnel.fragments(WarheadType.HIGH_EXPLOSIVE), cluster = Shrapnel.fragments(WarheadType.CLUSTER);
+		h.assertTrue(he > cluster && cluster > 0, "HE should throw the most fragments, got HE " + he + ", cluster " + cluster);
+		h.assertTrue(Shrapnel.fragments(WarheadType.INCENDIARY) == 0, "an incendiary warhead throws no shrapnel");
+		h.assertTrue(Shrapnel.fragments(WarheadType.MINING_CHARGE) == 0, "a mining charge throws no shrapnel");
+		h.assertTrue(Shrapnel.fragments(null) > 0, "a cluster bomblet throws a few fragments");
+		h.assertTrue(Shrapnel.reach(0.5f) == 8 && Shrapnel.reach(100) == 40 && Shrapnel.reach(4) == 20,
+			"reach is five times the radius, from 8 to 40 blocks");
 		h.succeed();
 	}
 

@@ -173,6 +173,7 @@ def tags():
     tag("fluid", NS, "propellant_slurry", R(["propellant_slurry", "flowing_propellant_slurry"]))
     # damage types
     tag("damage_type", "minecraft", "is_explosion", R(["blast", "rocket_impact"]))
+    tag("damage_type", "minecraft", "is_projectile", R(["shrapnel"]))
     tag("damage_type", "minecraft", "is_fire", R(["rocket_exhaust"]))
     tag("damage_type", "minecraft", "burns_armor_stands", R(["rocket_exhaust"]))
 
@@ -497,6 +498,8 @@ def damage_types():
                                                  "scaling": "when_caused_by_living_non_player"})
     put(f"{NS}/damage_type/rocket_exhaust.json", {"message_id": f"{NS}.rocket_exhaust", "exhaustion": 0.0,
                                                   "scaling": "when_caused_by_living_non_player", "effects": "burning"})
+    put(f"{NS}/damage_type/shrapnel.json", {"message_id": f"{NS}.shrapnel", "exhaustion": 0.1,
+                                            "scaling": "when_caused_by_living_non_player"})
 
 
 def build():

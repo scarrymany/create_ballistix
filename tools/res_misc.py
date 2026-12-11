@@ -13,7 +13,7 @@ SMOKE = [f"minecraft:big_smoke_{i}" for i in range(12)]
 BLAST = [f"minecraft:explosion_{i}" for i in range(16)]
 VANILLA_SPRITES = {
     "plume_smoke": SMOKE, "ignition_smoke": SMOKE, "mushroom_smoke": SMOKE, "dust_cloud": SMOKE,
-    "shock_dust": SMOKE, "column_smoke": SMOKE,
+    "shock_dust": SMOKE, "column_smoke": SMOKE, "trail_glow": SMOKE,
     "fireball": BLAST, "ground_fire": BLAST,
     "ignition_flash": ["minecraft:flash"],
 }

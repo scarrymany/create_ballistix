@@ -181,6 +181,38 @@ public final class ClientFx {
 			playAt(delay, CBSounds.SHOCKWAVE.get(), at, band(distance, -1, 0, 64, 320) * loud * 0.8f, jitter);
 		if (!harmless && distance < 64)
 			playAt(delay + 14 + r.nextInt(10), CBSounds.DEBRIS.get(), at, band(distance, -1, 0, 16, 64) * 0.8f, jitter);
+		// a close hit shakes the building you are in, and dust trickles down from the ceiling when the shock arrives
+		if (!harmless && distance < radius * 8 + 24) {
+			float strength = (float) Mth.clamp(1 - distance / (radius * 8 + 24), 0, 1);
+			later(delay, () -> ceilingDust(strength, density));
+		}
+	}
+
+	/** Dust falling from solid blocks above the player, only when there is a roof close overhead. */
+	private static void ceilingDust(float strength, double density) {
+		Minecraft mc = Minecraft.getInstance();
+		ClientLevel level = mc.level;
+		if (level == null || mc.player == null)
+			return;
+		RandomSource r = level.random;
+		BlockPos head = BlockPos.containing(mc.player.getEyePosition());
+		int tries = (int) (40 * strength * density);
+		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+		for (int i = 0; i < tries; i++) {
+			int x = head.getX() + r.nextInt(13) - 6, z = head.getZ() + r.nextInt(13) - 6;
+			for (int y = head.getY(); y <= head.getY() + 6; y++) {
+				pos.set(x, y, z);
+				BlockState state = level.getBlockState(pos);
+				if (state.isAir())
+					continue;
+				// a ceiling: a full solid block with open air right under it
+				if (state.isCollisionShapeFullBlock(level, pos) && level.getBlockState(pos.below()).isAir()
+					&& state.getRenderShape() != RenderShape.INVISIBLE)
+					spawn(level, new BlockParticleOption(ParticleTypes.FALLING_DUST, state),
+						new Vec3(x + r.nextDouble(), y - 0.05, z + r.nextDouble()), Vec3.ZERO);
+				break;
+			}
+		}
 	}
 
 	/**
