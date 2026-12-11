@@ -132,7 +132,7 @@ and by preview. It has **not been compiled**. GameTests: 22 in `CBGameTests` (10
 1. **Air defence loop**: radar dish on a shaft, console and a launcher within 16 blocks, launcher on 64 RPM and
    loaded. Fire a rocket at a point inside the zone: the scope shows it red with an impact cross, the launcher turns
    and fires, the interceptor meets it, the rocket breaks into burning debris. Fire one that lands outside the zone:
-   it stays yellow and nothing fires.
+   it stays grey and nothing fires. One fired from a controller within 64 blocks of the console shows blue.
 2. **Decoys**: a rocket with a Decoy Dispenser below the warhead fires flares when an interceptor closes in; about
    half the interceptors should be fooled (`decoyChance`).
 3. **Late intercept**: a rocket stopped under 32 blocks still blows up where it lands.

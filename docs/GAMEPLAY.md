@@ -122,7 +122,8 @@ carrying a warhead cannot take cargo. Sneak-use the dock with an empty hand to t
    16 blocks of the console. Each launcher takes a shaft from below; 64 RPM turns it briskly.
 2. Load Interceptors by hand, or from a funnel or chute.
 3. Right-click the console to open the scope and set the zone radius. Rockets that would land inside the zone are
-   threats (red) and get interceptors; others stay yellow, your own outgoing rockets green.
+   threats (red) and get interceptors; others are grey, and rockets fired from a Launch Controller within 64 blocks
+   of the console are yours (blue) and never engaged.
 4. A redstone signal on a launcher puts it on safe. The console gives a full signal while it tracks a threat, for
    sirens.
 5. Downed rockets fall as burning debris and leave Rocket Scrap; crush it for nuggets.
