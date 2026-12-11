@@ -21,6 +21,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -110,7 +111,7 @@ public class CBGameTests {
 
 		for (int y = 2; y <= 3; y++)
 			if (h.getBlockEntity(PAD.above(y)) instanceof LiquidFuelTankBlockEntity tank)
-				tank.setFuel(new FluidStack(CBFluids.ROCKET_FUEL.getSource(), 4000));
+				tank.setFuel(new FluidStack((Fluid) CBFluids.ROCKET_FUEL.getSource(), 4000));
 		RocketBlueprint fuelled = scan(h);
 		h.assertTrue(fuelled.totalFuel() == 8000, "expected 8000 mB, got " + fuelled.totalFuel());
 		h.assertFalse(fuelled.errors.contains(RocketError.NO_FUEL), "still NO_FUEL after fuelling");

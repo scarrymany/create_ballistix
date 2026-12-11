@@ -452,7 +452,7 @@ def worldgen():
     layer = lambda block, lo, hi, w: {"min_size": lo, "max_size": hi, "weight": w, "targets": [fix_tag_targets(
         ore_targets([("#minecraft:stone_ore_replaceables", block), ("#minecraft:deepslate_ore_replaceables", block)]))]}
     put(f"{NS}/worldgen/configured_feature/bauxite_layers.json", {"type": "create:layered_ore", "config": {
-        "discard_chance_on_air_exposure": 0.0, "layer_patterns": [
+        "size": 32, "discard_chance_on_air_exposure": 0.0, "layer_patterns": [
             [layer(r("bauxite"), 3, 6, 3), layer("minecraft:granite", 1, 2, 1), layer(r("bauxite"), 2, 4, 2),
              layer("minecraft:tuff", 1, 2, 1)]]}})
     put(f"{NS}/worldgen/placed_feature/bauxite_layers.json", {"feature": r("bauxite_layers"), "placement": [

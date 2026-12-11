@@ -1,13 +1,9 @@
 # Known issues
 
-- **Not compiled yet.** The sandbox could not reach the Minecraft, NeoForge or Create mavens. The first
-  `./gradlew build` on a normal PC is the real compile; expect a few signature fixes. Hotspots are listed in
-  `BUILD_NOTES.md`.
-- **GameTests and the client were never run.** Seven GameTests are written; textures, models, renderers, Ponder
-  scenes and sounds have only been checked outside the game (preview renders, file checks).
-- **Create build number.** `create_version=6.0.10-+` resolves the newest 6.0.10 build; pin it after the first
-  resolve.
-- **EMI and Jade versions** in `gradle.properties` were not verified.
+- **Not play-tested in a world yet.** The mod builds, the 40 JUnit tests and 7 GameTests pass, and the client
+  reaches the title screen with no model, texture or sound errors. Textures, models, renderers, Ponder scenes
+  and sounds have not been looked at in a world.
+- **EMI, Jade and CC: Tweaked** compile against their APIs, but only JEI runs in the dev client.
 - **Decorative blocks have no Ponder scene** (ores, storage blocks, cut bauxite, casings, glass, plating). They
   need none to be understood, but the spec's wording could be read as wanting one per block.
 - **Balance is untested in play.** Thrust, burn times, blast power and ranges follow the spec and live in the

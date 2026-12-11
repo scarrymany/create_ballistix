@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0 (unreleased, not yet compiled)
+## 1.0.0 - 2026-12-11
 First version, for Minecraft 1.21.1, NeoForge 21.1.219 and Create 6.0.10.
 
 ### Added
@@ -24,3 +24,9 @@ First version, for Minecraft 1.21.1, NeoForge 21.1.219 and Create 6.0.10.
 - All sounds are synthesised by `art/tools/gen_sounds.py` (44.1 kHz).
 - JUnit tests for the flight model and solver; GameTests for rocket validation, fuel, controller pairing and
   explosion protection.
+
+### Fixed in the first local build
+- Bauxite layers worldgen was missing Create's required `size` field, so no world could load.
+- Rocket Fuel and Propellant Slurry looked for textures under `fluid/`; they now use their `block/` textures.
+- The Nozzle Lathe spindle and item models had a faceless element and failed to load.
+- Create pinned to 6.0.10-281.
