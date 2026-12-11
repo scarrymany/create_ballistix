@@ -1,0 +1,26 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "item": "create_ballistix:nitre"
+    },
+    {
+      "item": "create_ballistix:nitre"
+    },
+    {
+      "item": "minecraft:blaze_powder"
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "minecraft:water",
+      "amount": 500
+    }
+  ],
+  "results": [
+    {
+      "id": "create_ballistix:rocket_fuel",
+      "amount": 500
+    }
+  ],
+  "heat_requirement": "superheated"
+}

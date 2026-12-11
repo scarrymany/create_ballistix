@@ -1,0 +1,26 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "item": "create_ballistix:bauxite"
+    },
+    {
+      "item": "create_ballistix:bauxite"
+    },
+    {
+      "item": "create_ballistix:bauxite"
+    },
+    {
+      "tag": "c:ingots/copper"
+    },
+    {
+      "tag": "c:nuggets/zinc"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_ballistix:duralumin_ingot"
+    }
+  ],
+  "heat_requirement": "heated"
+}

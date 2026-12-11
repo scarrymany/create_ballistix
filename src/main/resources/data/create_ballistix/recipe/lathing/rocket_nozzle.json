@@ -1,0 +1,14 @@
+{
+  "type": "create_ballistix:lathing",
+  "ingredients": [
+    {
+      "item": "create_ballistix:rocket_nozzle_blank"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_ballistix:rocket_nozzle"
+    }
+  ],
+  "processing_time": 200
+}

@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1.0,
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "create_ballistix:launch_pad"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        },
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "create_ballistix:launch_pad",
+          "properties": {
+            "part": "center"
+          }
+        }
+      ]
+    }
+  ],
+  "random_sequence": "create_ballistix:blocks/launch_pad"
+}

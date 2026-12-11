@@ -1,0 +1,169 @@
+{
+  "countdown_beep": {
+    "subtitle": "create_ballistix.subtitle.countdown_beep",
+    "sounds": [
+      {
+        "name": "create_ballistix:countdown_beep"
+      }
+    ]
+  },
+  "countdown_final": {
+    "subtitle": "create_ballistix.subtitle.countdown_final",
+    "sounds": [
+      {
+        "name": "create_ballistix:countdown_final"
+      }
+    ]
+  },
+  "ignition": {
+    "subtitle": "create_ballistix.subtitle.ignition",
+    "sounds": [
+      {
+        "name": "create_ballistix:ignition"
+      }
+    ]
+  },
+  "engine_loop": {
+    "subtitle": "create_ballistix.subtitle.engine_loop",
+    "sounds": [
+      {
+        "name": "create_ballistix:engine_loop",
+        "stream": true
+      }
+    ]
+  },
+  "solid_motor_loop": {
+    "subtitle": "create_ballistix.subtitle.solid_motor_loop",
+    "sounds": [
+      {
+        "name": "create_ballistix:solid_motor_loop",
+        "stream": true
+      }
+    ]
+  },
+  "staging": {
+    "subtitle": "create_ballistix.subtitle.staging",
+    "sounds": [
+      {
+        "name": "create_ballistix:staging"
+      }
+    ]
+  },
+  "whistle": {
+    "subtitle": "create_ballistix.subtitle.whistle",
+    "sounds": [
+      {
+        "name": "create_ballistix:whistle"
+      }
+    ]
+  },
+  "explosion_near": {
+    "subtitle": "create_ballistix.subtitle.explosion_near",
+    "sounds": [
+      {
+        "name": "create_ballistix:explosion_near"
+      },
+      {
+        "name": "create_ballistix:explosion_near_2"
+      }
+    ]
+  },
+  "explosion_far": {
+    "subtitle": "create_ballistix.subtitle.explosion_far",
+    "sounds": [
+      {
+        "name": "create_ballistix:explosion_far",
+        "stream": true
+      }
+    ]
+  },
+  "shockwave": {
+    "subtitle": "create_ballistix.subtitle.shockwave",
+    "sounds": [
+      {
+        "name": "create_ballistix:shockwave"
+      }
+    ]
+  },
+  "debris": {
+    "subtitle": "create_ballistix.subtitle.debris",
+    "sounds": [
+      {
+        "name": "create_ballistix:debris"
+      }
+    ]
+  },
+  "siren": {
+    "subtitle": "create_ballistix.subtitle.siren",
+    "sounds": [
+      {
+        "name": "create_ballistix:siren",
+        "stream": true
+      }
+    ]
+  },
+  "caster_pour": {
+    "subtitle": "create_ballistix.subtitle.caster_pour",
+    "sounds": [
+      {
+        "name": "create_ballistix:caster_pour"
+      }
+    ]
+  },
+  "lathe_cut": {
+    "subtitle": "create_ballistix.subtitle.lathe_cut",
+    "sounds": [
+      {
+        "name": "create_ballistix:lathe_cut"
+      }
+    ]
+  },
+  "curing_hiss": {
+    "subtitle": "create_ballistix.subtitle.curing_hiss",
+    "sounds": [
+      {
+        "name": "create_ballistix:curing_hiss"
+      }
+    ]
+  },
+  "hatch_move": {
+    "subtitle": "create_ballistix.subtitle.hatch_move",
+    "sounds": [
+      {
+        "name": "create_ballistix:hatch_move"
+      }
+    ]
+  },
+  "radar_ping": {
+    "subtitle": "create_ballistix.subtitle.radar_ping",
+    "sounds": [
+      {
+        "name": "create_ballistix:radar_ping"
+      }
+    ]
+  },
+  "clamp_release": {
+    "subtitle": "create_ballistix.subtitle.clamp_release",
+    "sounds": [
+      {
+        "name": "create_ballistix:clamp_release"
+      }
+    ]
+  },
+  "umbilical_detach": {
+    "subtitle": "create_ballistix.subtitle.umbilical_detach",
+    "sounds": [
+      {
+        "name": "create_ballistix:umbilical_detach"
+      }
+    ]
+  },
+  "designator_mark": {
+    "subtitle": "create_ballistix.subtitle.designator_mark",
+    "sounds": [
+      {
+        "name": "create_ballistix:designator_mark"
+      }
+    ]
+  }
+}

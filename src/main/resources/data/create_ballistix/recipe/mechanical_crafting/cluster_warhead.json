@@ -1,0 +1,25 @@
+{
+  "type": "create:mechanical_crafting",
+  "category": "misc",
+  "pattern": [
+    "TIT",
+    "ICI",
+    "TIT"
+  ],
+  "key": {
+    "T": {
+      "item": "minecraft:tnt"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "C": {
+      "item": "create_ballistix:duralumin_casing"
+    }
+  },
+  "result": {
+    "id": "create_ballistix:cluster_warhead"
+  },
+  "accept_mirrored": false,
+  "show_notification": false
+}

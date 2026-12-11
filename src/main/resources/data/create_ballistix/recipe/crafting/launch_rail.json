@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "G G",
+    "GSG",
+    "G G"
+  ],
+  "key": {
+    "G": {
+      "item": "create:metal_girder"
+    },
+    "S": {
+      "tag": "c:plates/duralumin"
+    }
+  },
+  "result": {
+    "id": "create_ballistix:launch_rail",
+    "count": 4
+  }
+}

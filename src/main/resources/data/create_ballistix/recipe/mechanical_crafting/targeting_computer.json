@@ -1,0 +1,31 @@
+{
+  "type": "create:mechanical_crafting",
+  "category": "misc",
+  "pattern": [
+    "SDS",
+    "EBE",
+    "SGS"
+  ],
+  "key": {
+    "S": {
+      "tag": "c:plates/duralumin"
+    },
+    "D": {
+      "item": "create:display_board"
+    },
+    "E": {
+      "item": "create:electron_tube"
+    },
+    "B": {
+      "item": "create:brass_casing"
+    },
+    "G": {
+      "item": "create_ballistix:guidance_circuit"
+    }
+  },
+  "result": {
+    "id": "create_ballistix:targeting_computer"
+  },
+  "accept_mirrored": false,
+  "show_notification": false
+}

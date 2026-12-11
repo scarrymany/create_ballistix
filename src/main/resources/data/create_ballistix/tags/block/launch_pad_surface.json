@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "create_ballistix:launch_pad",
+    "create_ballistix:launch_plating",
+    "create_ballistix:tungsten_casing",
+    "create_ballistix:blast_deflector",
+    "create_ballistix:silo_hatch"
+  ]
+}

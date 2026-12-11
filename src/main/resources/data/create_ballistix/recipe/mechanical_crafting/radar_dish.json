@@ -1,0 +1,29 @@
+{
+  "type": "create:mechanical_crafting",
+  "category": "misc",
+  "pattern": [
+    "SSSSS",
+    " SES ",
+    "  P  ",
+    "  B  "
+  ],
+  "key": {
+    "S": {
+      "tag": "c:plates/duralumin"
+    },
+    "E": {
+      "item": "create:electron_tube"
+    },
+    "P": {
+      "item": "create:precision_mechanism"
+    },
+    "B": {
+      "item": "create:brass_casing"
+    }
+  },
+  "result": {
+    "id": "create_ballistix:radar_dish"
+  },
+  "accept_mirrored": false,
+  "show_notification": false
+}

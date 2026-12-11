@@ -1,0 +1,27 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "item": "create_ballistix:deepslate_wolframite_ore"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_ballistix:crushed_raw_wolframite",
+      "count": 2
+    },
+    {
+      "id": "create_ballistix:crushed_raw_wolframite",
+      "chance": 0.25
+    },
+    {
+      "id": "create:experience_nugget",
+      "chance": 0.75
+    },
+    {
+      "id": "minecraft:cobbled_deepslate",
+      "chance": 0.12
+    }
+  ],
+  "processing_time": 450
+}

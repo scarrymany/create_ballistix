@@ -1,0 +1,27 @@
+{
+  "type": "create_ballistix:curing",
+  "ingredients": [
+    {
+      "type": "neoforge:components",
+      "items": "create_ballistix:solid_rocket_motor",
+      "components": {
+        "minecraft:block_state": {
+          "fill": "uncured"
+        }
+      },
+      "strict": false
+    }
+  ],
+  "results": [
+    {
+      "id": "create_ballistix:solid_rocket_motor",
+      "components": {
+        "minecraft:block_state": {
+          "fill": "cured"
+        }
+      }
+    }
+  ],
+  "heat_requirement": "heated",
+  "processing_time": 1200
+}

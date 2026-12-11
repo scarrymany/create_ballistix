@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "create_ballistix:he_warhead",
+    "create_ballistix:incendiary_warhead",
+    "create_ballistix:cluster_warhead",
+    "create_ballistix:bunker_buster_warhead",
+    "create_ballistix:mining_charge_warhead"
+  ]
+}

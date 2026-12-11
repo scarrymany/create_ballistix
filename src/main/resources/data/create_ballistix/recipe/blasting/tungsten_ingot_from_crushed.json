@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "cookingtime": 100,
+  "experience": 0.1,
+  "ingredient": {
+    "item": "create_ballistix:crushed_raw_wolframite"
+  },
+  "result": {
+    "id": "create_ballistix:tungsten_ingot"
+  }
+}

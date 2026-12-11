@@ -1,0 +1,28 @@
+{
+  "type": "create:mechanical_crafting",
+  "category": "misc",
+  "pattern": [
+    " T ",
+    "GCG",
+    " P "
+  ],
+  "key": {
+    "T": {
+      "item": "create:electron_tube"
+    },
+    "G": {
+      "item": "create_ballistix:guidance_circuit"
+    },
+    "C": {
+      "item": "create_ballistix:duralumin_casing"
+    },
+    "P": {
+      "item": "create:precision_mechanism"
+    }
+  },
+  "result": {
+    "id": "create_ballistix:guidance_module"
+  },
+  "accept_mirrored": false,
+  "show_notification": false
+}

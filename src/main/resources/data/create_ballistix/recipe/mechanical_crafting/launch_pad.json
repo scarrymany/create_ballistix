@@ -1,0 +1,22 @@
+{
+  "type": "create:mechanical_crafting",
+  "category": "misc",
+  "pattern": [
+    "PPP",
+    "PTP",
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "create_ballistix:launch_plating"
+    },
+    "T": {
+      "item": "create_ballistix:tungsten_casing"
+    }
+  },
+  "result": {
+    "id": "create_ballistix:launch_pad"
+  },
+  "accept_mirrored": false,
+  "show_notification": false
+}

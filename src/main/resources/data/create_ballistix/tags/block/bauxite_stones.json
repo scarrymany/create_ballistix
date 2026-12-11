@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "create_ballistix:bauxite",
+    "create_ballistix:cut_bauxite",
+    "create_ballistix:cut_bauxite_bricks",
+    "create_ballistix:polished_cut_bauxite"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "type": "create:mechanical_crafting",
+  "category": "misc",
+  "pattern": [
+    "W W",
+    "WCW",
+    " P "
+  ],
+  "key": {
+    "W": {
+      "tag": "c:ingots/tungsten"
+    },
+    "C": {
+      "item": "create_ballistix:tungsten_casing"
+    },
+    "P": {
+      "item": "create:mechanical_piston"
+    }
+  },
+  "result": {
+    "id": "create_ballistix:launch_clamp",
+    "count": 2
+  },
+  "accept_mirrored": false,
+  "show_notification": false
+}

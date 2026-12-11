@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "tag": "c:raw_materials/tungsten"
+    }
+  },
+  "result": {
+    "id": "create_ballistix:raw_wolframite_block"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "  W",
+    " WW",
+    "CCC"
+  ],
+  "key": {
+    "W": {
+      "tag": "c:ingots/tungsten"
+    },
+    "C": {
+      "item": "create_ballistix:tungsten_casing"
+    }
+  },
+  "result": {
+    "id": "create_ballistix:blast_deflector",
+    "count": 2
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "item": "create_ballistix:wolframite_ore"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_ballistix:crushed_raw_wolframite"
+    },
+    {
+      "id": "create_ballistix:crushed_raw_wolframite",
+      "chance": 0.75
+    },
+    {
+      "id": "create:experience_nugget",
+      "chance": 0.75
+    },
+    {
+      "id": "minecraft:cobblestone",
+      "chance": 0.12
+    }
+  ],
+  "processing_time": 350
+}

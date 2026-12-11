@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "create_ballistix:cut_bauxite"
+    }
+  },
+  "result": {
+    "id": "create_ballistix:cut_bauxite_bricks",
+    "count": 4
+  }
+}

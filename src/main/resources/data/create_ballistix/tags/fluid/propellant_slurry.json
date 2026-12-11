@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "create_ballistix:propellant_slurry",
+    "create_ballistix:flowing_propellant_slurry"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "tag": "c:nuggets/duralumin"
+    }
+  },
+  "result": {
+    "id": "create_ballistix:duralumin_ingot"
+  }
+}

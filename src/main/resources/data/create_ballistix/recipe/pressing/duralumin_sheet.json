@@ -1,0 +1,13 @@
+{
+  "type": "create:pressing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/duralumin"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_ballistix:duralumin_sheet"
+    }
+  ]
+}

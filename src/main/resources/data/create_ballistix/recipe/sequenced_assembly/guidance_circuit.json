@@ -1,0 +1,87 @@
+{
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "create:electron_tube"
+  },
+  "loops": 3,
+  "transitional_item": {
+    "id": "create_ballistix:incomplete_guidance_circuit"
+  },
+  "results": [
+    {
+      "id": "create_ballistix:guidance_circuit",
+      "chance": 100.0
+    },
+    {
+      "id": "create:brass_sheet",
+      "chance": 6.0
+    },
+    {
+      "id": "minecraft:redstone",
+      "chance": 4.0
+    }
+  ],
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "create_ballistix:incomplete_guidance_circuit"
+        },
+        {
+          "tag": "c:plates/brass"
+        }
+      ],
+      "results": [
+        {
+          "id": "create_ballistix:incomplete_guidance_circuit"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "create_ballistix:incomplete_guidance_circuit"
+        },
+        {
+          "tag": "c:dusts/redstone"
+        }
+      ],
+      "results": [
+        {
+          "id": "create_ballistix:incomplete_guidance_circuit"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "create_ballistix:incomplete_guidance_circuit"
+        },
+        {
+          "item": "create:electron_tube"
+        }
+      ],
+      "results": [
+        {
+          "id": "create_ballistix:incomplete_guidance_circuit"
+        }
+      ]
+    },
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "create_ballistix:incomplete_guidance_circuit"
+        }
+      ],
+      "results": [
+        {
+          "id": "create_ballistix:incomplete_guidance_circuit"
+        }
+      ]
+    }
+  ]
+}

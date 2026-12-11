@@ -10,8 +10,8 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Sound events. The matching entries live in assets/create_ballistix/sounds.json; most point at our own
- * synthesised .ogg files (art/tools/gen_sounds.py), a few layer vanilla sounds by reference.
+ * Sound events. The matching entries live in assets/create_ballistix/sounds.json (tools/res_misc.py) and point at
+ * our own synthesised .ogg files (art/tools/gen_sounds.py).
  */
 public class CBSounds {
 	private static final DeferredRegister<SoundEvent> REGISTER = DeferredRegister.create(Registries.SOUND_EVENT, CreateBallistix.MOD_ID);

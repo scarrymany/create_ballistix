@@ -1,0 +1,25 @@
+{
+  "type": "create:mechanical_crafting",
+  "category": "misc",
+  "pattern": [
+    "WWW",
+    "GCG"
+  ],
+  "key": {
+    "W": {
+      "tag": "c:ingots/tungsten"
+    },
+    "G": {
+      "item": "create:large_cogwheel"
+    },
+    "C": {
+      "item": "create_ballistix:tungsten_casing"
+    }
+  },
+  "result": {
+    "id": "create_ballistix:silo_hatch",
+    "count": 2
+  },
+  "accept_mirrored": false,
+  "show_notification": false
+}

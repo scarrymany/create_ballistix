@@ -1,0 +1,19 @@
+{
+  "type": "create:splashing",
+  "ingredients": [
+    {
+      "item": "create_ballistix:crushed_raw_wolframite"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_ballistix:tungsten_nugget",
+      "count": 9
+    },
+    {
+      "id": "create_ballistix:tungsten_nugget",
+      "count": 4,
+      "chance": 0.5
+    }
+  ]
+}

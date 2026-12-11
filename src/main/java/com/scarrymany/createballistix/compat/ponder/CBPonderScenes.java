@@ -104,7 +104,7 @@ public class CBPonderScenes {
 		scene.idle(80);
 		scene.world().modifyBlock(burner, s -> s.setValue(BlazeBurnerBlock.HEAT_LEVEL, HeatLevel.SEETHING), false);
 		scene.overlay().showText(70).colored(PonderPalette.BLUE)
-			.text("Superheating the burner makes curing twice as fast")
+			.text("Superheating the burner makes curing three times as fast")
 			.pointAt(util.vector().blockSurface(burner, Direction.WEST)).placeNearTarget();
 		scene.idle(80);
 		scene.overlay().showText(60)

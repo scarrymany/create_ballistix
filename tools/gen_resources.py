@@ -9,14 +9,9 @@ sys.path.insert(0, os.path.dirname(__file__))
 ROOT = os.path.join(os.path.dirname(__file__), "..", "src", "main", "resources")
 ASSETS = os.path.join(ROOT, "assets", "create_ballistix")
 
-import res_models
+import res_models, res_data, res_lang, res_misc
 
-MODULES = [res_models]
-for opt in ("res_data", "res_lang", "res_misc"):
-    try:
-        MODULES.append(__import__(opt))
-    except ImportError:
-        pass
+MODULES = [res_models, res_data, res_lang, res_misc]
 
 
 def write(base, rel, obj):

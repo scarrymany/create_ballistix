@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "create_ballistix:cut_bauxite"
+  },
+  "result": {
+    "id": "create_ballistix:polished_cut_bauxite"
+  }
+}
