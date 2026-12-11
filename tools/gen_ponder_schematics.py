@@ -137,6 +137,16 @@ def silo_hatch():
 	return s
 
 
+def air_defence():
+	s = Schematic(9, 3, 9).plate(9)
+	s.set(2, 1, 2, M + "air_defence_console", facing="south")
+	s.set(6, 1, 6, "create:creative_motor", facing="up")
+	s.set(6, 2, 6, M + "radar_dish")
+	s.set(5, 1, 2, "create:creative_motor", facing="up")
+	s.set(5, 2, 2, M + "interceptor_launcher")
+	return s
+
+
 SCHEMATICS = {
 	"propellant_caster": caster,
 	"curing_chamber": curing,
@@ -144,6 +154,7 @@ SCHEMATICS = {
 	"launch_site": launch_site,
 	"electronics": electronics,
 	"silo_hatch": silo_hatch,
+	"air_defence": air_defence,
 }
 
 

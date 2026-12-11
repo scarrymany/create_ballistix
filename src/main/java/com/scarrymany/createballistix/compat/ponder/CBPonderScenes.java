@@ -1,5 +1,9 @@
 package com.scarrymany.createballistix.compat.ponder;
 
+import com.scarrymany.createballistix.content.defence.AirDefenceConsoleBlockEntity;
+import com.scarrymany.createballistix.content.defence.AirDefenceConsoleBlockEntity.Kind;
+import com.scarrymany.createballistix.content.defence.AirDefenceConsoleBlockEntity.Track;
+import com.scarrymany.createballistix.content.defence.InterceptorLauncherBlockEntity;
 import com.scarrymany.createballistix.content.launch.LaunchControllerBlock;
 import com.scarrymany.createballistix.content.launch.WarningSirenBlock;
 import com.scarrymany.createballistix.registry.CBBlocks;
@@ -18,6 +22,7 @@ import net.createmod.ponder.api.scene.Selection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
@@ -355,6 +360,104 @@ public class CBPonderScenes {
 			.text("Reverse the rotation to close it again. Moving leaves need stress, idle ones none")
 			.pointAt(util.vector().topOf(1, 1, 2)).placeNearTarget();
 		scene.idle(70);
+		scene.markAsFinished();
+	}
+
+	// schematic air_defence: 9x9 plate; console (2,1,2) facing south; creative motor (6,1,6) facing up under the radar
+	// dish (6,2,6); creative motor (5,1,2) facing up under the launcher (5,2,2)
+	public static void airDefence(SceneBuilder builder, SceneBuildingUtil util) {
+		CreateSceneBuilder scene = new CreateSceneBuilder(builder);
+		scene.title("air_defence", "Air Defence");
+		scene.configureBasePlate(0, 0, 9);
+		scene.showBasePlate();
+		BlockPos console = util.grid().at(2, 1, 2);
+		BlockPos radar = util.grid().at(6, 2, 6);
+		BlockPos launcher = util.grid().at(5, 2, 2);
+		Selection radarAndMotor = util.select().fromTo(6, 1, 6, 6, 2, 6);
+		Selection launcherAndMotor = util.select().fromTo(5, 1, 2, 5, 2, 2);
+		scene.idle(5);
+		scene.world().showSection(util.select().position(console), Direction.DOWN);
+		scene.idle(10);
+		scene.overlay().showText(70).attachKeyFrame()
+			.text("The Air Defence Console watches the sky and defends the area around it")
+			.pointAt(util.vector().blockSurface(console, Direction.SOUTH)).placeNearTarget();
+		scene.idle(80);
+		scene.world().showSection(radarAndMotor, Direction.DOWN);
+		scene.world().setKineticSpeed(radarAndMotor, 64);
+		scene.idle(10);
+		scene.overlay().showText(70).attachKeyFrame()
+			.text("It sees through every spinning Radar Dish nearby; the fastest dish sets the scope range")
+			.pointAt(util.vector().topOf(radar)).placeNearTarget();
+		scene.idle(80);
+		scene.world().modifyBlockEntityNBT(util.select().position(console), AirDefenceConsoleBlockEntity.class, nbt -> {
+			ListTag tracks = new ListTag();
+			tracks.add(new Track(150, -260, 140, Kind.THREAT, -0.4f, 1.2f, 40, 30, 180).write());
+			tracks.add(new Track(-60, 40, 70, Kind.FRIENDLY, 0.8f, -0.9f, 0, 0, 0).write());
+			tracks.add(new Track(-300, -120, 200, Kind.PASSING, 1.4f, -0.2f, 0, 0, 0).write());
+			nbt.put("Tracks", tracks);
+			nbt.putInt("Range", 384);
+			nbt.putInt("Zone", 128);
+			nbt.putInt("Threats", 1);
+		});
+		scene.idle(10);
+		scene.overlay().showText(80).attachKeyFrame().colored(PonderPalette.RED)
+			.text("Rockets show up as marks; a red mark is coming down inside the dashed defended zone")
+			.pointAt(util.vector().blockSurface(console, Direction.SOUTH)).placeNearTarget();
+		scene.idle(90);
+		scene.overlay().showControls(util.vector().topOf(console), Pointing.DOWN, 50).rightClick();
+		scene.overlay().showText(70)
+			.text("Open the console to change the zone radius and to arm or hold the defence")
+			.pointAt(util.vector().topOf(console)).placeNearTarget();
+		scene.idle(80);
+		scene.world().showSection(launcherAndMotor, Direction.DOWN);
+		scene.world().setKineticSpeed(launcherAndMotor, 64);
+		scene.idle(10);
+		scene.overlay().showText(70).attachKeyFrame().colored(PonderPalette.GREEN)
+			.text("An Interceptor Launcher takes Rotational Force from below to turn its rack")
+			.pointAt(util.vector().blockSurface(launcher, Direction.WEST)).placeNearTarget();
+		scene.idle(80);
+		scene.overlay().showControls(util.vector().topOf(launcher), Pointing.DOWN, 40).rightClick()
+			.withItem(CBItems.INTERCEPTOR.asStack());
+		scene.world().modifyBlockEntityNBT(launcherAndMotor, InterceptorLauncherBlockEntity.class,
+			nbt -> nbt.putInt("Loaded", 4));
+		scene.overlay().showText(70)
+			.text("Load up to four Interceptors by hand or with a Funnel")
+			.pointAt(util.vector().topOf(launcher)).placeNearTarget();
+		scene.idle(80);
+		scene.world().modifyBlockEntityNBT(launcherAndMotor, InterceptorLauncherBlockEntity.class, nbt -> {
+			nbt.putFloat("GoalYaw", 150);
+			nbt.putFloat("GoalPitch", 55);
+		});
+		scene.overlay().showText(80).attachKeyFrame()
+			.text("While armed, the console hands each threat to a loaded launcher in reach, which aims ahead of it and fires")
+			.pointAt(util.vector().topOf(launcher)).placeNearTarget();
+		scene.idle(60);
+		Vec3 muzzle = util.vector().of(5.75, 3.4, 2.0);
+		scene.effects().emitParticles(muzzle, scene.effects().simpleParticleEmitter(ParticleTypes.LARGE_SMOKE,
+			new Vec3(0, 0.03, 0)), 5, 15);
+		scene.effects().emitParticles(muzzle, scene.effects().simpleParticleEmitter(ParticleTypes.FLAME,
+			new Vec3(0.05, 0.1, -0.1)), 3, 10);
+		scene.world().modifyBlockEntityNBT(launcherAndMotor, InterceptorLauncherBlockEntity.class,
+			nbt -> nbt.putInt("Loaded", 3));
+		scene.idle(30);
+		scene.overlay().showText(80).attachKeyFrame().colored(PonderPalette.RED)
+			.text("A hit breaks the rocket apart; burning pieces fall and may set fires where they land")
+			.pointAt(util.vector().topOf(launcher)).placeNearTarget();
+		scene.idle(90);
+		scene.overlay().showText(80)
+			.text("Caught too low, a warhead can still go off, so set the zone wider than what you defend")
+			.pointAt(util.vector().blockSurface(console, Direction.SOUTH)).placeNearTarget();
+		scene.idle(90);
+		scene.overlay().showControls(util.vector().topOf(launcher), Pointing.DOWN, 50)
+			.withItem(CBBlocks.DECOY_DISPENSER.asStack());
+		scene.overlay().showText(70)
+			.text("Attackers can fit a Decoy Dispenser: its flares may lure an interceptor away")
+			.pointAt(util.vector().topOf(launcher)).placeNearTarget();
+		scene.idle(80);
+		scene.overlay().showText(70).colored(PonderPalette.RED)
+			.text("The console gives a redstone signal while a threat is inside the zone")
+			.pointAt(util.vector().blockSurface(console, Direction.WEST)).placeNearTarget();
+		scene.idle(80);
 		scene.markAsFinished();
 	}
 }

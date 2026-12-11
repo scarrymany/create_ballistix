@@ -5,6 +5,8 @@ import java.util.Optional;
 import com.scarrymany.createballistix.CreateBallistix;
 import com.scarrymany.createballistix.config.CBConfigs;
 import com.scarrymany.createballistix.config.CBServerConfig;
+import com.scarrymany.createballistix.content.defence.InterceptorEntity;
+import com.scarrymany.createballistix.content.defence.InterceptorLauncherBlockEntity;
 import com.scarrymany.createballistix.content.drone.DroneChannel;
 import com.scarrymany.createballistix.content.drone.DroneDockBlockEntity;
 import com.scarrymany.createballistix.content.drone.DroneData;
@@ -329,6 +331,58 @@ public class CBGameTests {
 		h.assertTrue(fast == 5, "the direction of the shaft must not matter, got " + fast);
 		h.assertTrue(jammed == 1, "an overstressed dock gives no boost, got " + jammed);
 		h.assertTrue(max == DroneDockBlockEntity.MAX_MULTIPLIER, "the boost must be capped, got " + max);
+		h.succeed();
+	}
+
+	@GameTest(template = PLATFORM)
+	public static void decoyDispenserFitsUnderTheWarhead(GameTestHelper h) {
+		buildPad(h);
+		stack(h, motor(Fill.CURED), state(CBBlocks.FIN_SECTION.get()), state(CBBlocks.DECOY_DISPENSER.get()),
+			state(CBBlocks.HE_WARHEAD.get()), state(CBBlocks.NOSE_CONE.get()));
+		RocketBlueprint bp = scan(h);
+		h.assertTrue(bp.valid(), "a decoy dispenser between the fins and the warhead must validate, got " + bp.errors);
+		h.assertTrue(bp.height() == 5, "expected 5 segments, got " + bp.height());
+		h.succeed();
+	}
+
+	@GameTest(template = PLATFORM)
+	public static void interceptorLeadsAMovingTarget(GameTestHelper h) {
+		// target 100 blocks east flying north at 1 b/t, interceptor at 2 b/t: meets it where both arrive together
+		Vec3 rel = new Vec3(100, 0, 0), vel = new Vec3(0, 0, -1);
+		Vec3 aim = InterceptorEntity.lead(rel, vel, 2);
+		double t = aim.length() / 2;
+		Vec3 target = rel.add(vel.scale(t));
+		h.assertTrue(aim.subtract(target).length() < 1e-6, "the aim point must be where the target will be, got " + aim);
+		h.assertTrue(aim.z < 0, "the aim must lead toward the target's heading, got " + aim);
+		// a target faster than the interceptor and flying away cannot be caught: aim straight at it
+		Vec3 away = InterceptorEntity.lead(rel, new Vec3(5, 0, 0), 2);
+		h.assertTrue(away.equals(rel), "an uncatchable target is aimed at directly, got " + away);
+		h.succeed();
+	}
+
+	@GameTest(template = PLATFORM)
+	public static void interceptorTurnsNoFasterThanAllowed(GameTestHelper h) {
+		Vec3 dir = new Vec3(0, 0, 1), want = new Vec3(1, 0, 0);
+		double max = Math.toRadians(10);
+		Vec3 next = InterceptorEntity.turn(dir, want, max);
+		double turned = Math.acos(Math.min(1, next.dot(dir)));
+		h.assertTrue(Math.abs(turned - max) < 1e-6, "expected a 10 degree turn, got " + Math.toDegrees(turned));
+		h.assertTrue(next.x > 0, "the turn must go toward the wanted direction, got " + next);
+		Vec3 close = InterceptorEntity.turn(dir, new Vec3(0.01, 0, 1), max);
+		h.assertTrue(close.subtract(new Vec3(0.01, 0, 1).normalize()).length() < 1e-9, "a small turn is taken whole");
+		Vec3 back = InterceptorEntity.turn(dir, new Vec3(0, 0, -1), max);
+		h.assertTrue(Math.abs(back.length() - 1) < 1e-9 && back.z < 1, "a full reversal still turns, got " + back);
+		h.succeed();
+	}
+
+	@GameTest(template = PLATFORM)
+	public static void launcherYawFollowsMinecraftFacing(GameTestHelper h) {
+		Vec3 south = InterceptorLauncherBlockEntity.direction(0, 0);
+		Vec3 east = InterceptorLauncherBlockEntity.direction(90, 0);
+		Vec3 up = InterceptorLauncherBlockEntity.direction(37, 90);
+		h.assertTrue(south.subtract(0, 0, 1).length() < 1e-6, "yaw 0 must point south, got " + south);
+		h.assertTrue(east.subtract(1, 0, 0).length() < 1e-6, "yaw 90 must point east, got " + east);
+		h.assertTrue(up.subtract(0, 1, 0).length() < 1e-6, "pitch 90 must point up, got " + up);
 		h.succeed();
 	}
 }

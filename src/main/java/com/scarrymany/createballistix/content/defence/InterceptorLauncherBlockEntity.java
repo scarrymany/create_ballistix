@@ -102,7 +102,8 @@ public class InterceptorLauncherBlockEntity extends KineticBlockEntity {
 
 	/** Whether the turret turns at all: the shaft must be fast enough and not overstressed. */
 	public boolean driven() {
-		return !isOverStressed() && Math.abs(getSpeed()) >= CBConfigs.server().launcherMinRpm.get();
+		int min = CBConfigs.serverLoaded() ? CBConfigs.server().launcherMinRpm.get() : 16; // Ponder has no server config
+		return !isOverStressed() && Math.abs(getSpeed()) >= min;
 	}
 
 	/** Free to take a new target from a console. */

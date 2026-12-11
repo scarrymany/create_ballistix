@@ -52,7 +52,7 @@ public class AirDefenceConsoleBlockEntity extends SmartBlockEntity implements IH
 	 */
 	public record Track(float dx, float dz, int altitude, Kind kind, float vx, float vz, float impactX, float impactZ,
 						int eta) {
-		CompoundTag write() {
+		public CompoundTag write() {
 			CompoundTag t = new CompoundTag();
 			t.putFloat("X", dx);
 			t.putFloat("Z", dz);
@@ -107,7 +107,10 @@ public class AirDefenceConsoleBlockEntity extends SmartBlockEntity implements IH
 	}
 
 	public int getZone() {
-		return zone < 0 ? CBConfigs.server().defenceZoneDefault.get() : zone;
+		if (zone >= 0)
+			return zone;
+		// the server config is not there on the main menu (Ponder)
+		return CBConfigs.serverLoaded() ? CBConfigs.server().defenceZoneDefault.get() : 128;
 	}
 
 	public boolean isArmed() {
