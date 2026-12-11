@@ -1,6 +1,6 @@
 # Known issues
 
-- **Not play-tested in a world yet.** The mod builds, the 40 JUnit tests and 7 GameTests pass, and the client
+- **Not play-tested in a world yet.** The mod builds, the 40 JUnit tests and 12 GameTests pass, and the client
   reaches the title screen with no model, texture or sound errors. Textures, models, renderers, Ponder scenes
   and sounds have not been looked at in a world.
 - **EMI, Jade and CC: Tweaked** compile against their APIs, but only JEI runs in the dev client.

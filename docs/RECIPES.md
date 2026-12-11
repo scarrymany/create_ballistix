@@ -22,6 +22,8 @@ Names come from `en_us.json`. `#c:...` is an item tag.
 - **blast_deflector**: `  W` / ` WW` / `CCC`; `W` = #c:ingots/tungsten, `C` = Tungsten Casing → 2× Blast Deflector
 - **curing_chamber**: `SGS` / `SFS` / `SCS`; `S` = #c:plates/duralumin, `G` = Duralumin Framed Glass, `F` = Blast Furnace, `C` = Tungsten Casing → Curing Chamber
 - **cut_bauxite_bricks**: `##` / `##`; `#` = Cut Bauxite → 4× Cut Bauxite Bricks
+- **drone_dock**: `S S` / `STS` / `CCC`; `S` = #c:plates/duralumin, `T` = Transmitter (create), `C` = Andesite Casing (create) → Drone Dock
+- **drone_tablet**: ` T ` / `BGB` / `BEB`; `T` = Transmitter (create), `B` = #c:plates/brass, `G` = Glass Pane, `E` = Electron Tube (create) → Drone Tablet
 - **duralumin_block**: `###` / `###` / `###`; `#` = #c:ingots/duralumin → Block of Duralumin
 - **duralumin_framed_glass**: ` N ` / `NGN` / ` N `; `N` = #c:nuggets/duralumin, `G` = #c:glass_blocks/colorless → 2× Duralumin Framed Glass
 - **duralumin_ingot_from_block**: #c:storage_blocks/duralumin → 9× Duralumin Ingot
@@ -33,6 +35,7 @@ Names come from `en_us.json`. `#c:...` is an item tag.
 - **propellant_caster**: ` C ` / `SPS`; `C` = Duralumin Casing, `S` = #c:plates/duralumin, `P` = Spout (create) → Propellant Caster
 - **raw_wolframite**: #c:storage_blocks/raw_tungsten → 9× Raw Wolframite
 - **raw_wolframite_block**: `###` / `###` / `###`; `#` = #c:raw_materials/tungsten → Block of Raw Wolframite
+- **recon_drone**: `PTP` / `SGS` / `P P`; `P` = Propeller (create), `T` = Transmitter (create), `S` = #c:plates/duralumin, `G` = Guidance Circuit → Recon Drone
 - **target_designator**: ` Y ` / `SES` / `SGS`; `Y` = Spyglass, `S` = #c:plates/duralumin, `E` = Electron Tube (create), `G` = Guidance Circuit → Target Designator
 - **telemetry_receiver**: `L` / `E` / `B`; `L` = Redstone Link (create), `E` = Electron Tube (create), `B` = Brass Casing (create) → Telemetry Receiver
 - **tungsten_block**: `###` / `###` / `###`; `#` = #c:ingots/tungsten → Block of Tungsten
