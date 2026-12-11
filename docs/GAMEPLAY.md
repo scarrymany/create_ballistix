@@ -116,3 +116,20 @@ See [CC_API.md](CC_API.md).
 
 The dock reaches 3000 blocks by default (`cargoRange` in the `[drone]` section of the server config). A drone
 carrying a warhead cannot take cargo. Sneak-use the dock with an empty hand to take the package back.
+
+## 11. Air defence
+1. Put a Radar Dish on a shaft (32 RPM or more), an Air Defence Console and one or more Interceptor Launchers within
+   16 blocks of the console. Each launcher takes a shaft from below; 64 RPM turns it briskly.
+2. Load Interceptors by hand, or from a funnel or chute.
+3. Right-click the console to open the scope and set the zone radius. Rockets that would land inside the zone are
+   threats (red) and get interceptors; others stay yellow, your own outgoing rockets green.
+4. A redstone signal on a launcher puts it on safe. The console gives a full signal while it tracks a threat, for
+   sirens.
+5. Downed rockets fall as burning debris and leave Rocket Scrap; crush it for nuggets.
+6. To get your own rockets through, put a Decoy Dispenser under the warhead: it fires flares that can pull
+   interceptors away.
+
+## 12. Drone Jammer
+Give it a shaft from below. At 32 RPM it covers 16 blocks, at 256 RPM 64 (server config). Drones inside lose their
+link and fly home; near the edge their picture breaks up. Power it with redstone to switch it off for your own
+flights.
