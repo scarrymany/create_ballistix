@@ -85,3 +85,34 @@ switch `breakBlocks` keeps blocks intact.
 
 ## 8. ComputerCraft
 See [CC_API.md](CC_API.md).
+
+## 9. Recon drone
+- Place a **Recon Drone** on a block. Right-click it with a **Drone Tablet** to tune it to the tablet's channel:
+  40 analogue 5.8 GHz channels in bands A, B, E, F and R. Use the tablet to open its screen. It shows the
+  strongest drone on its channel, other signals nearby, battery, mode and distance.
+- **Commands**: Surveil (take off and circle), Home, Land and Strike. Strike takes coordinates or the mark of a
+  Target Designator in your inventory, up to 512 blocks from the drone.
+- **Camera**: a first-person feed with an OSD (channel, link, battery, altitude, speed, home distance, compass,
+  timer). Move the mouse to aim the gimbal and scroll to zoom. W/S change the orbit radius, A/D its direction,
+  Space and Shift the height. **G** circles the point you look at, **H** strikes it, **V** leaves the camera.
+- **The link** reaches 192 blocks and fades with distance. Each block between pilot and drone weakens it, water
+  more so. Drones on the same or a nearby channel jam each other. Hits and nearby blasts add static. If the drone
+  is lost for 5 seconds while it circles, it flies home.
+- **Battery**: 10 minutes of flight. A landed drone recharges in 2 minutes. An empty battery or 6 points of
+  damage bring it down.
+- **Warheads**: use any Ballistix warhead on a landed drone to hang it underneath. A Strike then dives onto the
+  point. Sneak-use with an empty hand picks the drone up again.
+
+## 10. Drone Dock
+1. Place a **Drone Dock** and set a landed drone on top of it.
+2. Use a **Create package** on the dock to put it in the cradle. Any of the cardboard box styles works.
+3. Use the dock to open its screen, enter the X and Z of the drop point and press **Send**. The screen shows the
+   distance and the battery the trip needs, and says what is missing if it cannot launch.
+4. The drone climbs straight up and flies over the terrain, keeping its chunks loaded. Over the drop point it
+   hovers and lets the package down on a red parachute. It lands as a normal Create package that anyone can
+   open.
+5. The drone flies back and lands on the dock. The sender gets a message when the package is dropped and another
+   when the drone is home.
+
+The dock reaches 3000 blocks by default (`cargoRange` in the `[drone]` section of the server config). A drone
+carrying a warhead cannot take cargo. Sneak-use the dock with an empty hand to take the package back.
