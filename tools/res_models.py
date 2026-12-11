@@ -508,10 +508,14 @@ def items():
 # held pose Ad Astra uses for its rockets, worked out again for a centred model) and stand it diagonally in
 # the slot. tools/preview_held.py draws every view from this JSON.
 PACKED_ROCKET_DISPLAY = {
-    "thirdperson_righthand": {"rotation": [-12, 0, 0], "translation": [0, 3, 0], "scale": [0.7, 0.7, 0.7]},
-    "thirdperson_lefthand": {"rotation": [-12, 0, 0], "translation": [0, 3, 0], "scale": [0.7, 0.7, 0.7]},
-    "firstperson_righthand": {"rotation": [-80, 0, 8], "translation": [0, 2, -6], "scale": [0.45, 0.45, 0.45]},
-    "firstperson_lefthand": {"rotation": [-80, 0, 8], "translation": [0, 2, -6], "scale": [0.45, 0.45, 0.45]},
+    # In the hands the renderer draws the rocket at full size (1:1 with the placed rocket), as Ad Astra does.
+    # Third person: carried over the head (OverheadCarry raises both arms), lying sideways across the shoulders,
+    # nose to the holding hand's side, hull resting on the head and hands, a little forward of the head.
+    "thirdperson_righthand": {"rotation": [-70, 0, -90], "translation": [-6, 0.7, -6.5], "scale": [1, 1, 1]},
+    "thirdperson_lefthand": {"rotation": [-70, 0, -90], "translation": [-6, 0.7, -6.5], "scale": [1, 1, 1]},
+    # first person: sideways across the top of the view, just above the head
+    "firstperson_righthand": {"rotation": [-10, 180, 90], "translation": [-4, 14.5, 1], "scale": [0.45, 0.45, 0.45]},
+    "firstperson_lefthand": {"rotation": [-10, 180, 90], "translation": [-4, 14.5, 1], "scale": [0.45, 0.45, 0.45]},
     "gui": {"rotation": [20, 30, -45], "translation": [0, 0, 0], "scale": [0.42, 0.42, 0.42]},
     "ground": {"rotation": [0, 0, 0], "translation": [0, 3, 0], "scale": [0.25, 0.25, 0.25]},
     "fixed": {"rotation": [0, 180, -45], "translation": [0, 0, 0], "scale": [0.38, 0.38, 0.38]},
@@ -543,3 +547,7 @@ def build():
     siren()
     fluids()
     items()
+    # third pass: rocket segments, launch pad and lathe rebuilt (tools/res_rocket.py)
+    import res_rocket
+    for path, m in res_rocket.all_models().items():
+        put_model(path, m)

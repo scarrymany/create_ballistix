@@ -10,6 +10,8 @@ displayName="${mod_name}"
 authors="${mod_authors}"
 description='''${mod_description}'''
 logoFile="logo.png"
+# adds the over-the-head carrying pose for packed rockets (client/OverheadCarry)
+enumExtensions="META-INF/enumextensions.json"
 
 [[dependencies.${mod_id}]]
     modId="neoforge"

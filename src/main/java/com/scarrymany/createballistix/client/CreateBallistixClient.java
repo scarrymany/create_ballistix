@@ -21,12 +21,16 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -91,7 +95,7 @@ public class CreateBallistixClient {
 	}
 
 	private static void itemExtensions(RegisterClientExtensionsEvent event) {
-		// the packed rocket is drawn from its own segment models, held like a launcher tube (see its item model)
+		// the packed rocket is drawn from its own segment models and carried over the head with both arms up
 		event.registerItem(new IClientItemExtensions() {
 			private BlockEntityWithoutLevelRenderer renderer;
 
@@ -100,6 +104,11 @@ public class CreateBallistixClient {
 				if (renderer == null)
 					renderer = new PackedRocketItemRenderer();
 				return renderer;
+			}
+
+			@Override
+			public HumanoidModel.ArmPose getArmPose(LivingEntity entity, InteractionHand hand, ItemStack stack) {
+				return OverheadCarry.pose();
 			}
 		}, CBItems.PACKED_ROCKET.get());
 	}

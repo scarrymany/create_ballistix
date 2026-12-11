@@ -66,19 +66,19 @@ def display(ctx, left=False):
 
 
 # ---------------------------------------------------------------- geometry
-_rocket = None
+_rocket = {}
 
 
-def rocket_quads(stack=SAMPLE):
-    """Quads of the item renderer's output in its own unit-cube space: (points, rgb)."""
-    global _rocket
-    if _rocket is None:
+def rocket_quads(stack=SAMPLE, full=False):
+    """Quads of the item renderer's output in its own unit-cube space: (points, rgb). In the hands (full) the
+    renderer draws the rocket 1:1; elsewhere it fits it into LENGTH blocks."""
+    if full not in _rocket:
         up = (0, 1, 0)
         saved = dict(preview.NORMALS)
         for k in preview.NORMALS:  # keep the colours unshaded; light them after the transform
             preview.NORMALS[k] = up
         n = len(stack)
-        k = min(1, LENGTH / n)
+        k = 1 if full else min(1, LENGTH / n)
         inner = chain(T(.5, .5, .5), S(k), T(0, -n / 2, 0))
         out = []
         for i, name in enumerate(stack):
@@ -86,8 +86,8 @@ def rocket_quads(stack=SAMPLE):
             for pts, col in q:
                 out.append(([app(inner, (x / 16 - .5, y / 16, z / 16 - .5)) for x, y, z in pts], col[:3]))
         preview.NORMALS.update(saved)
-        _rocket = out
-    return _rocket
+        _rocket[full] = out
+    return _rocket[full]
 
 
 def boxes_quads(m, boxes):
@@ -168,8 +168,11 @@ def gui_view(ctx="gui", slots=3, px=12):
 SKIN, SHIRT, PANTS, HAIR, SHOE = (196, 140, 104), (64, 150, 160), (60, 60, 140), (60, 40, 25), (70, 70, 70)
 
 
-def player_quads(arm_x=-18.0):
-    """Steve in model space (y down, px), the right arm (at -x) raised to the item-holding pose."""
+OVERHEAD = -math.degrees(2.8)  # OverheadCarry: both arms straight up
+
+
+def player_quads(arm_x=OVERHEAD):
+    """A plain figure in model space (y down, px) with both arms raised as OverheadCarry poses them."""
     body = [((-4, -8, -4, 4, 0, 4), SKIN), ((-4.2, -8.2, -4.2, 4.2, -6, 4.2), HAIR),
             ((-4, 0, -2, 4, 12, 2), SHIRT),
             ((-3.9, 12, -2, -0.1, 24, 2), PANTS), ((0.1, 12, -2, 3.9, 24, 2), PANTS)]
@@ -181,7 +184,7 @@ def player_quads(arm_x=-18.0):
     return q
 
 
-def hand_matrix(left, arm_x=-18.0):
+def hand_matrix(left, arm_x=OVERHEAD):
     pivot = (5, 2, 0) if left else (-5, 2, 0)
     return chain(T(pivot[0] / 16, pivot[1] / 16, 0), R("x", arm_x), R("x", -90), R("y", 180),
                  T((-1 if left else 1) / 16, .125, -.625),
@@ -194,7 +197,7 @@ def third_person(yaw_cam=35, pitch_cam=12, both=False, size=(420, 420)):
     hands = (False, True) if both else (False,)
     for left in hands:
         m = chain(entity, hand_matrix(left))
-        quads += [([app(m, p) for p in pts], c) for pts, c in rocket_quads()]
+        quads += [([app(m, p) for p in pts], c) for pts, c in rocket_quads(full=True)]
     # orbit camera around the player's chest
     view = chain(R("x", pitch_cam), R("y", -yaw_cam), T(0, -1.1, 0))
     allp = [app(view, p) for pts, _ in quads for p in pts]
@@ -209,7 +212,7 @@ def third_person(yaw_cam=35, pitch_cam=12, both=False, size=(420, 420)):
 def first_person(size=(480, 270), fov=70):
     f = 1 / math.tan(math.radians(fov / 2))
     m = chain(T(.56, -.52, -.72), display("firstperson_righthand"))
-    quads = [([app(m, p) for p in pts], c) for pts, c in rocket_quads()]
+    quads = [([app(m, p) for p in pts], c) for pts, c in rocket_quads(full=True)]
     arm = chain(T(.56, -.52, -.72), T(0, -.35, .3), R("x", -20))
     quads += boxes_quads(arm, [((-2, -2, -2, 2, 10, 2), SKIN)]) if False else []
 

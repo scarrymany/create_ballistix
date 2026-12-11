@@ -26,7 +26,7 @@ BUILTIN = {
 }
 VANILLA_TINT = {"stone": (125, 125, 125), "deepslate": (77, 77, 82), "deepslate_top": (80, 80, 84),
                 "sandstone": (216, 203, 155), "sandstone_top": (222, 210, 165), "sandstone_bottom": (214, 200, 150),
-                "stripped_dark_oak_log_top": (96, 76, 49)}
+                "stripped_dark_oak_log_top": (96, 76, 49), "red_concrete": (142, 33, 33)}
 _tex_cache = {}
 
 

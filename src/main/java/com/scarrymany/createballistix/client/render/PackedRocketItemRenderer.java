@@ -12,9 +12,9 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * Draws a {@link PackedRocketItem} as the real rocket it carries, built from its own segment models.
- * The rocket is centred in the item's unit cube and scaled to at most {@link #LENGTH} blocks, so one set of
- * display transforms (in the item model) fits every rocket: it lies along the arm like a launcher tube in
- * the hands and stands diagonally in the slot.
+ * The rocket is centred in the item's unit cube. In the hands it is drawn at full size, like the placed rocket:
+ * carried sideways over the head in third person (with {@code OverheadCarry} raising both arms) and across the
+ * top of the view in first person. In slots, frames and on the ground it is fitted into {@link #LENGTH} blocks.
  */
 public class PackedRocketItemRenderer extends BlockEntityWithoutLevelRenderer {
 	public static final float LENGTH = 3;
@@ -34,12 +34,18 @@ public class PackedRocketItemRenderer extends BlockEntityWithoutLevelRenderer {
 			bp = sample;
 		}
 		int n = bp.height();
-		float k = Math.min(1, LENGTH / n);
+		// full size in the hands, as the placed rocket; fitted into LENGTH blocks in slots, frames and on the ground
+		float k = inHand(context) ? 1 : Math.min(1, LENGTH / n);
 		ms.pushPose();
 		ms.translate(0.5, 0.5, 0.5);
 		ms.scale(k, k, k);
 		ms.translate(0, -n / 2f, 0);
 		RocketRenderer.renderStack(bp, 0, ms, buffer, light);
 		ms.popPose();
+	}
+
+	private static boolean inHand(ItemDisplayContext context) {
+		return context.firstPerson() || context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND
+			|| context == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND;
 	}
 }
