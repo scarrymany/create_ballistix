@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="src/main/resources/logo.png" width="104" alt="Create: Ballistix logo">
+<img src="docs/assets/Ballistix-Wide.png" width="100%" alt="Create: Ballistix banner with a player holding a parcel and a delivery drone hovering nearby">
 
 # Create: Ballistix
 
