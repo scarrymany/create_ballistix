@@ -1,4 +1,6 @@
-"""Builds the preview contact sheets posted to the chat. Usage: python3 tools/preview_sheets.py <out_dir>"""
+"""Orthographic checks of static families. Use the client for containers, CT and the packed item.
+Usage: python -I tools/preview_sheets.py <out_dir>
+"""
 import os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from preview import render, sheet
@@ -28,8 +30,7 @@ def materials():
 def items_sheet():
     names = ["raw_wolframite", "crushed_raw_wolframite", "tungsten_ingot", "tungsten_nugget", "duralumin_ingot",
              "duralumin_nugget", "duralumin_sheet", "nitre", "rocket_nozzle_blank", "rocket_nozzle",
-             "incomplete_guidance_circuit", "guidance_circuit", "target_designator"
-             ]
+             "incomplete_guidance_circuit", "guidance_circuit", "target_designator", "drone_tablet", "rocket_scrap"]
     return sheet([item(n) for n in names], cols=8, cell=140, title="Create: Ballistix: items")
 
 
@@ -60,11 +61,10 @@ def rocket_stack():
 def machines_sheet():
     e = [("propellant_caster", [(B("propellant_caster/block"), (0, 0, 0)),
                                 (B("propellant_caster/nozzle"), (0, 0, 0)),
-                                ("create_ballistix:item/propellant_caster", (0, 0, 0))][:2] +
-          [("create:block/shaft", (0, 0, 0), 90, 90)]),
+                                ("create:block/shaft", (0, 0, 0), 90, 90)]),
          ("curing_chamber (2 tall)", [(B("curing_chamber/lower"), (0, 0, 0)), (B("curing_chamber/upper"), (0, 1, 0))]),
          ("curing_chamber lit", [(B("curing_chamber/lower_lit"), (0, 0, 0)), (B("curing_chamber/upper"), (0, 1, 0))]),
-         ("nozzle_lathe", [(B("nozzle_lathe/block"), (0, 0, 0)), (B("nozzle_lathe/spindle"), (0, 0, 0))])]
+         ("nozzle_lathe", [(B("nozzle_lathe/" + name), (0, 0, 0)) for name in ("block", "spindle", "preview_blank")])]
     return sheet(e, cols=4, cell=240, title="Create: Ballistix: processing machines")
 
 
@@ -122,6 +122,11 @@ def main(out):
     img.alpha_composite(a, (0, 110))
     img.alpha_composite(b, (520, 10))
     img.save(os.path.join(out, "06_rocket_and_launch_site.png"))
+    entries = [item(n) for n in ("air_defence_console", "interceptor_launcher", "interceptor", "decoy_dispenser",
+                                 "drone_jammer", "drone_dock", "recon_drone", "drone_tablet")]
+    entries += [("canopy", [(B("drone/parachute"), (0, 0, 0))]),
+                ("controller lit", [(B("launch_controller_powered"), (0, 0, 0))])]
+    sheet(entries, cols=5, title="Ballistix / signals and delivery").save(os.path.join(out, "07_signals.png"))
 
 
 if __name__ == "__main__":

@@ -38,7 +38,9 @@ public class PackedRocketItemRenderer extends BlockEntityWithoutLevelRenderer {
 		float k = inHand(context) ? 1 : Math.min(1, LENGTH / n);
 		ms.pushPose();
 		ms.translate(0.5, 0.5, 0.5);
-		ms.scale(k, k, k);
+		// In a 16 px slot a long stack would narrow to a single texel. Keep the end panels legible.
+		float width = context == ItemDisplayContext.GUI ? Math.clamp(k, 0.54f, 0.67f) : k;
+		ms.scale(width, k, width);
 		ms.translate(0, -n / 2f, 0);
 		RocketRenderer.renderStack(bp, 0, ms, buffer, light);
 		ms.popPose();

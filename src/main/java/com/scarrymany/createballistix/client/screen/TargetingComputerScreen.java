@@ -84,25 +84,25 @@ public class TargetingComputerScreen extends Screen {
 	@Override
 	public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTicks) {
 		super.renderBackground(g, mouseX, mouseY, partialTicks);
-		g.blit(BG, left, top, 0, 0, W, H);
+		g.blit(BG, left, top, 0, 0, W, H + 12);
 	}
 
 	@Override
 	public void render(GuiGraphics g, int mouseX, int mouseY, float partialTicks) {
 		super.render(g, mouseX, mouseY, partialTicks);
-		g.drawString(font, title, left + 10, top + 8, 0xFFE8C470, false);
-		g.drawString(font, "X", left + 104, top + 16, 0xFF8A8A8A, false);
-		g.drawString(font, "Y", left + 144, top + 16, 0xFF8A8A8A, false);
-		g.drawString(font, "Z", left + 183, top + 16, 0xFF8A8A8A, false);
+		g.drawString(font, title, left + 10, top + 3, 0xFF472B1B, false);
+		g.drawString(font, "X", left + 104, top + 16, 0xFFDCCCB1, false);
+		g.drawString(font, "Y", left + 144, top + 16, 0xFFDCCCB1, false);
+		g.drawString(font, "Z", left + 183, top + 16, 0xFFDCCCB1, false);
 		int selected = be.getSelected();
 		for (int slot = 0; slot < TargetingComputerBlockEntity.SLOTS; slot++) {
 			int y = top + 30 + slot * ROW;
-			g.drawString(font, String.valueOf(slot + 1), left + 10, y, slot == selected ? 0xFF9EE6A0 : 0xFF8A8A8A, false);
+			g.drawString(font, String.valueOf(slot + 1), left + 10, y, slot == selected ? 0xFF9EE6A0 : 0xFFDCCCB1, false);
 			if (slot == selected)
 				g.fill(left + 6, y - 4, left + 8, y + 12, 0xFF9EE6A0);
 		}
-		g.drawString(font, CreateBallistix.lang().translate("screen.selected_hint").component(), left + 10,
-			top + H - 12, 0xFF8A8A8A, false);
+		g.drawWordWrap(font, CreateBallistix.lang().translate("screen.selected_hint").component(), left + 10,
+			top + H - 10, W - 20, 0xFF373332);
 	}
 
 	@Override

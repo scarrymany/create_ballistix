@@ -32,9 +32,13 @@ public class NozzleLatheRenderer extends KineticBlockEntityRenderer<NozzleLatheB
 			ms.translate(0.5, 0.5, 0.5);
 			ms.mulPose(Axis.YP.rotationDegrees(-facing.toYRot()));
 			ms.mulPose(Axis.ZP.rotation(angle));
-			ms.scale(0.45f, 0.45f, 0.45f);
-			Minecraft.getInstance().getItemRenderer().renderStatic(item, ItemDisplayContext.FIXED, light, overlay, ms,
-				buffer, be.getLevel(), 0);
+			var renderer = Minecraft.getInstance().getItemRenderer();
+			// Seat generated sprites (one texel deep) against the jaw tips at z = 7.5.
+			float scale = 0.45f;
+			if (!renderer.getModel(item, be.getLevel(), null, 0).isGui3d())
+				ms.translate(0, 0, (scale - 1) / 32);
+			ms.scale(scale, scale, scale);
+			renderer.renderStatic(item, ItemDisplayContext.FIXED, light, overlay, ms, buffer, be.getLevel(), 0);
 			ms.popPose();
 		}
 		super.renderSafe(be, partialTicks, ms, buffer, light, overlay);

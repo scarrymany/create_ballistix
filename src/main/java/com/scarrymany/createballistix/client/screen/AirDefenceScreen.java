@@ -78,7 +78,7 @@ public class AirDefenceScreen extends Screen {
 	@Override
 	public void render(GuiGraphics g, int mouseX, int mouseY, float partialTicks) {
 		super.render(g, mouseX, mouseY, partialTicks);
-		g.drawString(font, title, left + 10, top + 8, 0xFFE8C470, false);
+		g.drawString(font, title, left + 10, top + 5, 0xFF472B1B, false);
 
 		long time = be.getLevel() == null ? 0 : be.getLevel().getGameTime();
 		float sweep = ((time % 60) + partialTicks) / 60f * Mth.TWO_PI;
@@ -110,18 +110,18 @@ public class AirDefenceScreen extends Screen {
 		}
 		if (tracks.isEmpty())
 			g.drawString(font, CreateBallistix.lang().translate("screen.defence.clear").component(), left + LIST_X + 3,
-				top + LIST_Y + 2, 0xFF8A8A8A, false);
+				top + LIST_Y + 2, 0xFFDCCCB1, false);
 
 		// zone and status
 		centred(g, Component.literal(be.getZone() + "m"), left + 210, top + 144, 0xFFE8C470);
 		g.drawString(font, CreateBallistix.lang().translate("screen.defence.zone").component(), left + 173,
-			top + 130, 0xFF8A8A8A, false);
+			top + 129, 0xFFDCCCB1, false);
 		g.drawString(font, CreateBallistix.lang()
 				.translate("screen.defence.links", be.linkedRadars(), be.linkedLaunchers(), be.loadedTotal()).component(),
-			left + 10, top + H - 15, 0xFF8A8A8A, false);
+			left + 10, top + H - 12, 0xFF373332, false);
 		if (be.getThreats() > 0 && (time / 6) % 2 == 0)
 			g.drawString(font, CreateBallistix.lang().translate("screen.defence.alert", be.getThreats()).component(),
-				left + 173, top + H - 15, 0xFFFF5040, false);
+				left + 173, top + 118, 0xFFFF8058, false);
 	}
 
 	private String kindLabel(Kind kind) {

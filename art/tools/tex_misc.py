@@ -1,6 +1,4 @@
 """Fluids, particles, GUI sheets, the designator scope overlay and the mod logo."""
-import math
-
 from PIL import ImageDraw
 
 from px import *
@@ -12,125 +10,187 @@ def reg(name, img, mcmeta=None):
     T[name] = (img, mcmeta)
 
 
-def fluid(ramp, still_frames=16, viscous=False):
-    """Animated still (16 px frames) and flow (32 px frames) sheets in the style of Create's fluids."""
-    n = len(ramp)
-    still = new(16, 16 * still_frames)
-    for f in range(still_frames):
-        ph = f / still_frames * 2 * math.pi
+def fluid(ramp, viscous=False):
+    """Draw moving highlights over a tiled liquid surface. Both loops repeat after 16 frames."""
+    still = new(16, 16 * 16)
+    flow = new(32, 32 * 16)
+    # Broad, slow islands vs thin, broken wave crests. Phase shifts wrap on both axes.
+    surface = (
+        "4444333334444444", "4333333444445544", "3344434444556554", "3445544445555443",
+        "4456554455444433", "4455444444433333", "4444433333333344", "3333333344444444",
+        "3333444444455443", "3444445544556543", "4445565544455544", "4444554443444444",
+        "3344444433333444", "3333333334444333", "4433344444554444", "4444444444444444",
+    ) if viscous else (
+        "4433333344444444", "4333344444455444", "3334455544444333", "3445665543333333",
+        "4455444433222334", "4443333322334444", "3333223344455544", "3223344555554433",
+        "3334445544443333", "3444444433332244", "4444333333223455", "5533322233344556",
+        "4432223344455544", "3333444455554433", "3344455544433333", "4445544333344444",
+    )
+    for f in range(16):
         for y in range(16):
             for x in range(16):
-                v = math.sin((x + y * 0.5) * 0.8 + ph) + math.sin((y - x * 0.3) * 0.9 - ph * (1 if viscous else 2))
-                v = (v + 2) / 4
-                i = 2 + int(v * (n - 4))
-                put(still, x, y + 16 * f, ramp[i])
-    flow = new(32, 32 * still_frames)
-    for f in range(still_frames):
+                dx = (x+f+(y//4))%16
+                k = int(surface[y][dx])
+                if (x-2*f+y)%16 < 3 and (y+f)%8 == 0:
+                    k = min(6, k+1)
+                put(still, x, y+f*16, ramp[k])
         for y in range(32):
+            v = (y-2*f)%32
             for x in range(32):
-                yy = (y - f * 2) % 32
-                v = math.sin(x * 0.4 + yy * 0.2) * 0.5 + math.sin(yy * 0.6 + x * 0.1) * 0.5
-                v = (v + 1) / 2
-                i = 2 + int(v * (n - 4))
-                put(flow, x, y + 32 * f, ramp[i])
-    meta = {"animation": {"frametime": 3 if viscous else 2, "interpolate": True}}
-    return still, flow, meta
+                # One cell of the moving surface stretches into a short vertical streak.
+                u = (x+(0, 1, 1, 0)[v//8] if not viscous else x)
+                k = int(surface[u%16][(v//2+(x//4)*4)%16])
+                if not viscous and x%8 == 3 and (v+3*x)%16 < 6:
+                    k = min(6, k+1)
+                put(flow, x, y+32*f, ramp[k])
+    return still, flow, {"animation": {"frametime": 3 if viscous else 2, "interpolate": True}}
 
 
-def puff(r, cols, alpha=255, seed=0, frame=0, frames=4):
-    """Soft round particle sprite (8x8) that thins out over its frames."""
-    img = new(8, 8)
-    rad = 3.6 - frame * 0.25
-    rr = rng(seed + frame)
-    for y in range(8):
-        for x in range(8):
-            d = math.hypot(x - 3.5, y - 3.5)
-            if d > rad:
-                continue
-            k = d / rad
-            c = cols[0] if k < .35 else cols[1] if k < .7 else cols[2]
-            if rr.random() < 0.12 * frame:
-                continue
-            a = int(alpha * (1 - frame / (frames + 1)))
-            put(img, x, y, c[:3] + (a,))
-    return img
+def bucket(name, ramp, thick):
+    # Use the moving fluid itself. Only the silhouette and fixed highlights are drawn here.
+    mask, rim = new(), new()
+    white = (255, 255, 255, 255)
+    rows = [(4, 11), (3, 12), (4, 11)] + ([(4, 7), (5, 7), (5, 6), (5, 6)]
+                                               if thick else [(9, 11), (10, 11), (10, 10)])
+    for y, (x0, x1) in enumerate(rows, 3):
+        hline(mask, x0, x1, y, white)
+    hline(rim, 5, 8, 3, ramp[6])
+    put(rim, 4, 4, ramp[5])
+    put(rim, 11, 3, ramp[3])
+    put(rim, 12, 4, ramp[2])
+    if thick:
+        rect(mask, 9, 6, 10, 6, white)
+        hline(rim, 9, 10, 6, ramp[2])
+        vline(rim, 5, 6, 8, ramp[6])
+        hline(rim, 5, 6, 9, ramp[1])
+        vline(rim, 6, 7, 8, ramp[3])
+        put(rim, 4, 7, ramp[2])
+        put(rim, 7, 7, ramp[3])
+    else:
+        put(mask, 10, 10, white)
+        hline(rim, 4, 8, 5, ramp[2])
+        put(rim, 10, 6, ramp[6])
+        put(rim, 11, 7, ramp[2])
+        put(rim, 10, 10, ramp[3])
+    reg("item/" + name + "_bucket_mask", mask)
+    reg("item/" + name + "_bucket_rim", rim)
 
 
 def particles():
-    g, p, nit, t = R.glow, R.prop, R.nit, R.tun
-    # smoke, dust and the fireball use vanilla's soft sprites, tinted (tools/res_misc.py VANILLA_SPRITES)
-    sets = {
-        "plume_fire": [g[6], g[5], g[3]],
+    # Large smoke and dust sprites remain shared with Minecraft. These five small lights
+    # have deliberately different outlines, even at the end of their lifetimes.
+    visuals = {
+        "plume_fire": (
+            (".34.4...", ".455543.", "35565543", "45666654", "35666543", ".345543.", "..34.3..", "........"),
+            ("..3..3..", ".345543.", "..56654.", "34566654", ".456554.", ".34454..", "...3..3.", "........"),
+            ("....3...", ".3.454..", "..4554..", ".354554.", "..4544..", "..33.3..", "........", "........"),
+            ("........", "..3.....", "...34...", "..3443..", "...43...", ".....3..", "........", "........"),
+        ),
+        "shock_diamond": (
+            ("...55...", "..5665..", ".566665.", "56666665", ".566665.", "..5665..", "...55...", "........"),
+            ("........", "...44...", "..4554..", ".456654.", "..4554..", "...44...", "........", "........"),
+        ),
+        "spark": (
+            ("......5.", ".....65.", "....65..", "...64...", "..54....", ".4......", "........", "........"),
+            ("........", "........", "....5...", "...65...", "..4.....", "........", "........", "........"),
+        ),
+        "ember": (
+            ("........", "....2...", "...43...", "..3543..", "..242...", "...1....", "........", "........"),
+            ("........", "........", "........", "...43...", "...21...", "........", "........", "........"),
+        ),
+        "curing_glow": (
+            ("........", "...22...", "..3443..", ".245542.", ".245542.", "..3443..", "...22...", "........"),
+            ("........", "........", "...22...", "..2442..", "..2332..", "...22...", "........", "........"),
+        ),
     }
-    for name, cols in sets.items():
-        for f in range(4):
-            reg(f"particle/{name}_{f}", puff(3, cols, 230 if "smoke" in name or "dust" in name else 255,
-                                             hash(name) % 97, f))
-    for name, cols in (("spark", [g[6], g[5], g[4]]), ("ember", [g[5], g[3], g[1]]),
-                       ("shock_diamond", [(255, 255, 255, 255), g[6], g[5]]),
-                       ("curing_glow", [g[5], g[4], g[2]])):
-        for f in range(2):
-            img = new(8, 8)
-            s = 1 if f else 2
-            rect(img, 4 - s, 4 - s, 3 + s, 3 + s, cols[2])
-            rect(img, 3, 3, 4, 4, cols[1])
-            put(img, 3, 3, cols[0])
-            if name == "shock_diamond":
-                img = new(8, 8)
-                for i in range(4):
-                    put(img, 3 - i + 0, 3 - (3 - i), cols[2])
-                ImageDraw.Draw(img).polygon([(3.5, 0), (7, 3.5), (3.5, 7), (0, 3.5)], fill=cols[1 + f])
-                put(img, 3, 3, cols[0])
-                put(img, 4, 4, cols[0])
-            reg(f"particle/{name}_{f}", img)
+    for name, frames in visuals.items():
+        for i, shape in enumerate(frames):
+            im = new(8, 8)
+            for y, row in enumerate(shape):
+                for x, value in enumerate(row):
+                    if value != ".":
+                        c = R.glow[int(value)]
+                        a = min(255, 118 + 26*int(value)) - i*24
+                        put(im, x, y, c[:3]+(a,))
+            reg(f"particle/{name}_{i}", im)
 
 
-def gui_panel(w, h, title_h=18):
-    d, t, b = R.dur, R.tun, R.brass
-    img = new(256, 256)
-    rect(img, 0, 0, w - 1, h - 1, d[3])
-    frame(img, 0, 0, w - 1, h - 1, d[1], d[0])
-    frame(img, 1, 1, w - 2, h - 2, d[7], d[2])
-    frame(img, 2, 2, w - 3, h - 3, d[5], d[3])
-    rect(img, 3, 3, w - 4, title_h, d[4])
-    hline(img, 3, w - 4, title_h + 1, d[1])
-    for (x, y) in ((5, 5), (w - 7, 5), (5, h - 7), (w - 7, h - 7)):
-        put(img, x, y, d[8])
-        put(img, x + 1, y + 1, d[1])
-    return img
+def gui_panel(w, h, title=18, footer=None, blue=False):
+    """Create screens use flat title strips, fine bevels and one-pixel shadows."""
+    from workshop import B, D, W
+    im = new(256 if w <= 256 else 512, 256)
+    dark = (27, 21, 21, 255)
+    rect(im, 1, 1, w-2, h-2, W[1])
+    for y in range(title, h-1):
+        for x in range(2+(y%2), w-2, 2):
+            put(im, x, y, (62, 42, 23, 255))
+    frame(im, 0, 0, w-1, h-1, dark, dark)
+    frame(im, 1, 1, w-2, h-2, W[5], W[0])
+    accent = D if blue else B
+    rect(im, 1, 1, w-2, title-2, (150, 174, 192, 255) if blue else (227, 181, 101, 255))
+    frame(im, 1, 1, w-2, title-2, accent[7], accent[2])
+    hline(im, 1, w-2, title-1, dark)
+    if footer:
+        hline(im, 1, w-2, footer-1, dark)
+        rect(im, 1, footer, w-2, h-2, (195, 194, 190, 255))
+        frame(im, 1, footer, w-2, h-2, (249, 248, 241, 255), (89, 84, 79, 255))
+    return im
 
 
-def screen_area(img, x0, y0, x1, y1):
-    c, t = R.circ, R.tun
-    rect(img, x0, y0, x1, y1, c[0])
-    frame(img, x0 - 1, y0 - 1, x1 + 1, y1 + 1, t[1], R.dur[6])
-    for y in range(y0 + 1, y1, 2):  # scanlines
-        hline(img, x0, x1, y, (12, 34, 27, 255))
+def pocket(im, x0, y0, x1, y1, colour=(40, 36, 36, 255)):
+    rect(im, x0, y0, x1, y1, colour)
+    frame(im, x0-1, y0-1, x1+1, y1+1, (22, 17, 19, 255), (146, 111, 76, 255))
+
+
+def screen_area(im, x0, y0, x1, y1):
+    pocket(im, x0, y0, x1, y1, (14, 38, 31, 255))
+    for y in range(y0+1, y1, 2):
+        hline(im, x0, x1, y, (15, 45, 38, 255))
 
 
 def guis():
-    img = gui_panel(220, 166)
-    screen_area(img, 7, 21, 212, 98)
-    rect(img, 7, 104, 108, 158, R.dur[2])  # countdown box
-    frame(img, 7, 104, 108, 158, R.dur[1], R.dur[5])
-    hazard(img, 112, 103, 211, 105)
-    reg("gui/launch_controller", img)
-    img = gui_panel(256, 190)
+    from workshop import B, D, T as steel, stamp
+    im = gui_panel(220, 166)
+    screen_area(im, 7, 22, 212, 95)
+    pocket(im, 7, 99, 109, 158)
+    pocket(im, 114, 106, 210, 158, steel[3])
+    for y in (137, 142, 147):
+        hline(im, 16, 99, y, steel[0])
+        hline(im, 16, 99, y+1, steel[3])
+    reg("gui/launch_controller", im)
+
+    im = gui_panel(256, 202, 14, 176)
     for slot in range(8):
-        y = 24 + slot * 19
-        rect(img, 18, y, 247, y + 17, R.dur[2] if slot % 2 else R.dur[3])
-    screen_area(img, 6, 24, 15, 174)
-    reg("gui/targeting_computer", img)
-    img = gui_panel(256, 200)
-    screen_area(img, 8, 23, 165, 180)  # sky map
-    rect(img, 172, 23, 248, 113, R.dur[2])  # track list
-    frame(img, 171, 22, 249, 114, R.dur[1], R.dur[5])
+        y = 25 + slot * 19
+        rect(im, 20, y, 246, y + 17, steel[3] if slot % 2 else steel[2])
+    screen_area(im, 6, 25, 17, 173)
+    reg("gui/targeting_computer", im)
+
+    im = gui_panel(256, 200, 18, 183)
+    screen_area(im, 8, 23, 165, 180)
+    pocket(im, 172, 23, 248, 113)
     for row in range(1, 8):
-        hline(img, 173, 247, 23 + row * 11, R.dur[3])
-    rect(img, 191, 140, 229, 155, R.dur[2])  # zone readout
-    frame(img, 190, 139, 230, 156, R.dur[1], R.dur[5])
-    hazard(img, 172, 180, 248, 182)
-    reg("gui/air_defence_console", img)
+        hline(im, 173, 247, 23 + row * 11, steel[2])
+    pocket(im, 191, 140, 229, 155)
+    reg("gui/air_defence_console", im)
+
+    im = gui_panel(230, 150, 23, blue=True)
+    pocket(im, 8, 27, 221, 79, (33, 39, 44, 255))
+    for y in (40, 53, 66):
+        hline(im, 9, 220, y, D[1])
+    vline(im, 100, 28, 78, D[1])
+    pocket(im, 8, 83, 221, 111)
+    reg("gui/drone_dock", im)
+
+    im = gui_panel(276, 214, 23, 188, blue=True)
+    screen_area(im, 8, 59, 178, 141)
+    pocket(im, 182, 59, 267, 141, (24, 38, 36, 255))
+    # The two inner coordinate labels only have four free columns between edit boxes.
+    for x, glyph in ((16, ("6.6", "6.6", ".6.", "6.6", "6.6")),
+                     (70, ("6.6", "6.6", ".6.", ".6.", ".6.")),
+                     (120, ("666", "..6", ".6.", "6..", "666"))):
+        stamp(im, x, 173, glyph, B)
+    reg("gui/drone_tablet", im)
 
 
 def scope():
@@ -138,6 +198,14 @@ def scope():
     d = ImageDraw.Draw(img)
     d.ellipse((8, 8, 247, 247), fill=(0, 0, 0, 0))
     d.ellipse((8, 8, 247, 247), outline=(20, 24, 30, 255), width=6)
+    # Keep the existing clear aperture. Only the metal rim and its tabs are painted.
+    from workshop import B, D
+    d.arc((8, 8, 247, 247), 118, 298, fill=D[4], width=2)
+    d.arc((8, 8, 247, 247), 298, 478, fill=D[1], width=2)
+    d.ellipse((11, 11, 244, 244), outline=D[2], width=1)
+    for x, y in ((128, 10), (128, 245), (10, 128), (245, 128)):
+        d.rectangle((x-2, y-2, x+2, y+2), fill=B[2])
+        d.rectangle((x-1, y-1, x+1, y+1), fill=B[5])
     red = R.red[5]
     for (x0, y0, x1, y1) in ((127, 30, 128, 110), (127, 146, 128, 226), (30, 127, 110, 128), (146, 127, 226, 128)):
         d.rectangle((x0, y0, x1, y1), fill=(10, 10, 10, 220))
@@ -150,9 +218,11 @@ def scope():
 def logo():
     img = new(128, 128, (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    du, r, g = R.dur, R.red, R.glow
+    # Preserve the published logo independently of the in-game metal palette.
+    du = {3: "#85827b", 5: "#afaca3", 6: "#c4c1b7", 7: "#d9d6cc"}
+    r, g = R.red, R.glow
     # rocket silhouette over a launch arc
-    d.ellipse((6, 6, 121, 121), fill=R.tun[2], outline=du[6], width=4)
+    d.ellipse((6, 6, 121, 121), fill="#383233", outline=du[6], width=4)
     d.arc((18, 30, 150, 170), 200, 280, fill=R.hy[3], width=5)
     d.polygon([(64, 14), (78, 36), (50, 36)], fill=r[4])
     d.rectangle((50, 36, 78, 88), fill=du[5])
@@ -173,6 +243,8 @@ def build():
     s, f, m = fluid(R.prop, viscous=True)
     reg("block/propellant_slurry_still", s, m)
     reg("block/propellant_slurry_flow", f, m)
+    bucket("rocket_fuel", R.fuel, False)
+    bucket("propellant_slurry", R.prop, True)
     particles()
     guis()
     scope()

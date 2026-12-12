@@ -1,19 +1,21 @@
-"""Extract reference palettes from Create's textures (reference/create_assets, not committed).
+"""Measure Create palettes in the configured Gradle JAR or CB_REFERENCE/create_assets.
 
-Usage: python3 -I art/tools/extract_palettes.py <repo_root>
+Usage: python -I art/tools/extract_palettes.py [repo_root] [--check]
 Writes art/palettes/create_<group>.gpl and art/palettes/create_palettes.png.
-Only colour values are stored (no pixels of Create's textures).
+Only colour values are stored. With --check nothing is written.
 """
+import argparse
 import colorsys
 import os
 import sys
 from collections import Counter
+from io import BytesIO
+from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-ROOT = sys.argv[1] if len(sys.argv) > 1 else "."
-TEX = os.path.join(ROOT, "reference", "create_assets", "textures")
-OUT = os.path.join(ROOT, "art", "palettes")
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+from preview import archive
 
 GROUPS = {
     "andesite": ["item/andesite_alloy.png", "block/andesite_block.png"],
@@ -24,7 +26,7 @@ GROUPS = {
     "zinc": ["item/zinc_ingot.png", "block/zinc_block.png"],
     "casing_wood": ["block/andesite_casing.png", "block/brass_casing.png"],
     "railway_dark": ["block/railway_casing.png"],
-    "accent_red": ["item/electron_tube.png", "block/redstone_link.png" if os.path.exists(os.path.join(TEX, "block/redstone_link.png")) else "item/electron_tube.png"],
+    "accent_red": ["item/electron_tube.png", "block/redstone_link.png"],
     "precision": ["item/precision_mechanism.png"],
 }
 
@@ -33,22 +35,36 @@ def lum(c):
     return 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
 
 
+def source(root):
+    folder = Path(os.getenv("CB_REFERENCE", root / "reference")) / "create_assets/textures"
+    if folder.is_dir():
+        return {p.relative_to(folder).as_posix(): p for p in folder.glob("*/*.png")}
+    jar = archive("create")
+    prefix = "assets/create/textures/"
+    return {key[len(prefix):]: BytesIO(jar.read(key)) for key in jar.namelist()
+            if key.startswith((prefix + "block/", prefix + "item/")) and key.endswith(".png")
+            and key[len(prefix):].count("/") == 1}
+
+
+def pixels(path):
+    with Image.open(path) as image:
+        im = image.convert("RGBA")
+    return im.get_flattened_data() if hasattr(im, "get_flattened_data") else im.getdata()
+
+
 def colors_of(path, keep=None):
-    im = Image.open(path).convert("RGBA")
-    cnt = Counter(px[:3] for px in im.getdata() if px[3] > 0)
+    cnt = Counter(px[:3] for px in pixels(path) if px[3] > 0)
     items = cnt.most_common(keep)
     return [c for c, _ in items]
 
 
-def red_blue_accents():
+def red_blue_accents(textures):
     reds, blues = Counter(), Counter()
     for sub in ("block", "item"):
-        d = os.path.join(TEX, sub)
-        for f in os.listdir(d):
-            if not f.endswith(".png"):
+        for name, path in sorted(textures.items()):
+            if not name.startswith(sub + "/"):
                 continue
-            im = Image.open(os.path.join(d, f)).convert("RGBA")
-            for px in im.getdata():
+            for px in pixels(path):
                 if px[3] == 0:
                     continue
                 h, s, v = colorsys.rgb_to_hsv(*(x / 255 for x in px[:3]))
@@ -60,28 +76,35 @@ def red_blue_accents():
     return [c for c, _ in reds.most_common(10)], [c for c, _ in blues.most_common(10)]
 
 
-def write_gpl(name, cols):
-    cols = sorted(set(cols), key=lum)
-    with open(os.path.join(OUT, f"create_{name}.gpl"), "w") as fh:
-        fh.write(f"GIMP Palette\nName: Create reference - {name}\nColumns: 8\n#\n")
-        for c in cols:
-            fh.write(f"{c[0]:3d} {c[1]:3d} {c[2]:3d}\t#{c[0]:02x}{c[1]:02x}{c[2]:02x}\n")
-    return cols
-
-
 def main():
-    os.makedirs(OUT, exist_ok=True)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("root", nargs="?", default=Path("."), type=Path)
+    parser.add_argument("--check", action="store_true", help="Verify the GPL ramps without writing files")
+    args = parser.parse_args()
+    out = args.root / "art/palettes"
+    textures = source(args.root)
     result = {}
     for name, files in GROUPS.items():
-        cols = []
-        for f in files:
-            p = os.path.join(TEX, f)
-            if os.path.exists(p):
-                cols += colors_of(p, 12)
-        result[name] = write_gpl(name, cols)
-    reds, blues = red_blue_accents()
-    result["accent_red_all"] = write_gpl("accent_red_all", reds)
-    result["accent_blue_all"] = write_gpl("accent_blue_all", blues)
+        result[name] = [c for f in files if f in textures for c in colors_of(textures[f], 12)]
+    result["accent_red_all"], result["accent_blue_all"] = red_blue_accents(textures)
+    if not all(result.values()):
+        raise ValueError("Incomplete Create texture source")
+    if not args.check:
+        out.mkdir(parents=True, exist_ok=True)
+    for name, cols in result.items():
+        cols = result[name] = sorted(set(cols), key=lambda c: (lum(c), c))
+        content = f"GIMP Palette\nName: Create reference - {name}\nColumns: 8\n#\n"
+        content += "".join(f"{r:3d} {g:3d} {b:3d}\t#{r:02x}{g:02x}{b:02x}\n" for r, g, b in cols)
+        path = out / f"create_{name}.gpl"
+        if args.check:
+            if path.read_text(encoding="utf8") != content:
+                raise ValueError(f"Palette mismatch: {path}")
+        else:
+            path.write_text(content, encoding="utf8")
+
+    if args.check:
+        print(f"{len(result)} Create palettes match")
+        return
 
     sw = 16
     width = sw * max(len(v) for v in result.values()) + 140
@@ -91,7 +114,7 @@ def main():
         d.text((2, row * sw + 3), name, fill=(220, 220, 220))
         for i, c in enumerate(cols):
             d.rectangle([140 + i * sw, row * sw, 140 + i * sw + sw - 1, row * sw + sw - 1], fill=c)
-    img.save(os.path.join(OUT, "create_palettes.png"))
+    img.save(out / "create_palettes.png")
     for k, v in result.items():
         print(k, " ".join("#%02x%02x%02x" % c for c in v))
 

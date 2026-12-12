@@ -1,170 +1,224 @@
-"""Item sprites (16x16), modelled as small 3D objects and shaded by iso.py (see its docstring for why)."""
-import math
-import random
+"""Editable inventory art. Each character is one texel on the native 16 x 16 grid.
 
-from iso import (Scene, box, cyl, cone, sphere, plane, union, inter, diff, rot, move, render)
-from px import R, put
+Numbers are material values from shadow to reflection. The letters are hardware,
+glass, contact pads and pilot lights. Dots stay transparent, including the cut-outs.
+"""
+from px import CLEAR, R, new
+from palettes import BRASS
 
 T = {}
 
-
-def reg(name, img, mcmeta=None):
-    T[name] = (img, mcmeta)
-
-
-BRASS = R.brass[1:8]
-TUN = R.tun
-DUR = R.dur
-WOLF = R.wolf
-CIRC = R.circ
-GLASS = [(0x1d, 0x3a, 0x44, 255), (0x2a, 0x55, 0x60, 255), (0x3c, 0x76, 0x80, 255), (0x58, 0x9c, 0xa3, 255),
-         (0x8c, 0xc8, 0xc6, 255), (0xd2, 0xee, 0xe6, 255)]
-LAMP = R.red[2:] + [(0xf0, 0x9a, 0x7a, 255)]
-HEAT = R.glow[1:6]
+CONTACTS = dict(zip("abcde", [rgb + (255,) for rgb in (BRASS[i] for i in (0, 2, 4, 5, 7))]))
+GLASS = dict(zip("ijklm", [(22, 45, 56, 255), (31, 86, 101, 255), (51, 152, 165, 255),
+                          (113, 225, 211, 255), (232, 255, 226, 255)]))
+LAMP = dict(zip("rst", (R.red[1], R.red[5], (255, 161, 111, 255))))
+STEEL = dict(zip("uvwxy", (R.dur[i] for i in (0, 2, 4, 6, 8))))
 
 
-def ingot_shape(length=.6, width=.48, height=.3, taper=.1, at=(0, 0, 0)):
-    b = move(box((0, 0, 0), (length, height, width), r=.03), at)
-    cut = inter(b,
-                move(plane((1, .5, 0), length + height * .5 - taper), at),
-                move(plane((-1, .5, 0), length + height * .5 - taper), at),
-                move(plane((0, .6, 1), width + height * .6 - taper), at),
-                move(plane((0, .6, -1), width + height * .6 - taper), at))
-    return cut
+def sprite(ramp, x, y, drawing):
+    palette = {".": CLEAR, **dict(enumerate(ramp)), **CONTACTS, **GLASS, **LAMP, **STEEL}
+    im = new()
+    for row, pixels in enumerate(drawing.strip().splitlines()):
+        for col, code in enumerate(pixels.strip()):
+            if not (0 <= x + col < 16 and 0 <= y + row < 16):
+                raise ValueError(f"Out of bounds in row {row}: {pixels}")
+            im.putpixel((x + col, y + row), palette[int(code) if code.isdigit() else code])
+    return im
 
 
-CAM = dict(yaw=45, pitch=35)
-
-
-def ingot(ramp, bias=0.0, stamp=False):
-    s = Scene().add(ingot_shape(), "m")
-    if stamp:
-        # a shallow stamped bar on the top face
-        s.add(move(box((0, 0, 0), (.26, .03, .08)), (0, .29, 0)), "s")
-    return render(s, {"m": (ramp, bias), "s": (ramp, bias - .2)}, span=1.55, spec_k=.4, **CAM)
-
-
-def nugget(ramp, bias=0.0):
-    s = Scene()
-    s.add(ingot_shape(.26, .22, .16, taper=.06, at=(-.18, -.05, .12)), "m")
-    s.add(rot(ingot_shape(.2, .17, .13, taper=.05, at=(0, 0, 0)), 1, 30, ), "m") if False else None
-    s.add(move(rot(ingot_shape(.2, .17, .13, taper=.05), 1, 35), (.26, -.08, -.2)), "m")
-    return render(s, {"m": (ramp, bias)}, span=1.2, spec_k=.4, **CAM)
-
-
-def sheet(ramp):
-    s = Scene()
-    s.add(box((0, 0, 0), (.62, .06, .5), r=.02), "m")
-    # one corner curled up, like a freshly pressed plate
-    s.add(move(rot(box((0, 0, 0), (.62, .06, .1), r=.02), 0, -40), (0, .1, -.55)), "m")
-    return render(s, {"m": ramp}, span=1.6, spec_k=.4, yaw=40, pitch=32)
-
-
-def rock(seed, count=8, spread=.36, radius=(.2, .3)):
-    r = random.Random(seed)
-    s = Scene()
-    parts = [sphere((0, 0, 0), .42)]
-    for _ in range(count):
-        a, b = r.uniform(0, 6.28), r.uniform(-.5, .8)
-        c = (math.cos(a) * spread, b * spread * .7, math.sin(a) * spread)
-        parts.append(sphere(c, r.uniform(*radius)))
-    lumpy = union(*parts)
-    # facets: chip flat cuts so it reads as a mineral lump, not a ball
-    cuts = [plane((r.uniform(-1, 1), r.uniform(-.2, 1), r.uniform(-1, 1)), r.uniform(.33, .45)) for _ in range(7)]
-    s.add(inter(lumpy, *cuts), "m")
-    return s
-
-
-def raw_wolframite():
-    img = render(rock(7), {"m": (WOLF, .06)}, span=1.45, spec_k=.6, **CAM)
-    # steel-grey crystal glints on lit pixels, as on Create's raw ores
-    for (x, y) in ((6, 5), (9, 4), (5, 8), (10, 8), (8, 11)):
-        c = img.getpixel((x, y))
-        if c[3] and sum(c[:3]) > 3 * 0x60:
-            put(img, x, y, WOLF[7])
-    return img
-
-
-def crushed_wolframite():
-    s = Scene()
-    r = random.Random(3)
-    for (x, y, z, rad) in ((-.3, 0, .2, .26), (.25, -.02, -.22, .28), (.3, 0, .32, .2), (-.25, -.04, -.3, .2)):
-        chunk = inter(sphere((x, y, z), rad),
-                      *[plane((r.uniform(-1, 1), r.uniform(0, 1), r.uniform(-1, 1)), 0) for _ in range(0)],
-                      move(plane((r.uniform(-.6, .6), 1, r.uniform(-.6, .6)), rad * .45), (x, y, z)),
-                      move(plane((1, r.uniform(-.3, .3), r.uniform(-.5, .5)), rad * .7), (x, y, z)),
-                      move(plane((-.4, r.uniform(-.3, .3), 1), rad * .7), (x, y, z)))
-        s.add(chunk, "m")
-    return render(s, {"m": (WOLF, .1)}, span=1.55, spec_k=.6, **CAM)
-
-
-def nitre():
-    s = Scene()
-    for (x, z, h, rad, tilt, lean) in ((0, 0, .7, .17, 0, 0), (-.28, .14, .48, .14, -22, 8), (.28, .06, .52, .14, 20, -6),
-                                      (.06, .32, .36, .12, 10, 18), (-.08, -.28, .4, .12, -12, -16)):
-        hexp = inter(*[plane((math.cos(a), 0, math.sin(a)), rad) for a in [i * math.pi / 3 for i in range(6)]],
-                     plane((0, -1, 0), 0))
-        tip = inter(*[plane((math.cos(a), .9, math.sin(a)), rad * .5 + h * .62) for a in [i * math.pi / 3 + .5 for i in range(6)]])
-        prism = inter(hexp, tip, plane((0, 1, 0), h))
-        s.add(move(rot(rot(prism, 2, tilt), 0, lean), (x, -.35, z)), "m")
-    return render(s, {"m": (R.nit, .05)}, span=1.5, spec_k=.4, yaw=45, pitch=25)
-
-
-def nozzle_blank():
-    s = Scene()
-    s.add(cyl((0, 0, 0), .5, .36, r=.05), "m")
-    s.add(diff(cyl((0, .36, 0), .22, .03), cyl((0, .36, 0), .1, .06)), "d")
-    return render(s, {"m": (TUN, .08), "d": (TUN, -.1)}, span=1.5, spec_k=.4, **CAM)
-
-
-def nozzle():
-    s = Scene()
-    bell = diff(cone((0, -.12, 0), .6, .24, .4), cone((0, -.14, 0), .52, .17, .41))
-    s.add(bell, "m")
-    s.add(cyl((0, .4, 0), .28, .14, r=.03), "m")
-    s.add(cyl((0, .58, 0), .2, .06), "b")
-    s.add(diff(cyl((0, -.5, 0), .62, .035), cyl((0, -.5, 0), .54, .06)), "h")
-    return render(s, {"m": (TUN, .08), "b": BRASS, "h": (HEAT, .05)}, span=1.6, spec_k=.4, yaw=45, pitch=22)
-
-
-def circuit(incomplete=False):
-    s = Scene()
-    s.add(box((0, 0, 0), (.78, .05, .58), r=.02), "c")
-    s.add(box((-.15, .12, .05), (.24, .08, .2), r=.02), "k")            # main chip
-    s.add(box((.45, .1, -.25), (.12, .06, .12), r=.02), "k")
-    s.add(cyl((.4, .13, .3), .15, .07), "b")                            # brass trim pot
-    if not incomplete:
-        s.add(box((-.55, .09, -.3), (.1, .05, .1)), "b")
-        s.add(cyl((.4, .22, .3), .07, .05), "r")
-        for i in range(4):
-            s.add(box((-.38 + i * .15, .07, -.42), (.04, .03, .07)), "b")
-    return render(s, {"c": CIRC, "k": (TUN, .05), "b": BRASS, "r": LAMP}, span=1.75, spec_k=.4, yaw=45, pitch=45)
-
-
-def designator():
-    s = Scene()
-    s.add(box((0, 0, 0), (.32, .24, .22), r=.05), "t")                      # body
-    s.add(move(cyl((0, 0, 0), .17, .42, axis=0, r=.03), (.55, .08, 0)), "d")  # barrel
-    s.add(move(cyl((0, 0, 0), .2, .05, axis=0), (.98, .08, 0)), "b")        # lens ring
-    s.add(move(cyl((0, 0, 0), .13, .02, axis=0), (1.03, .08, 0)), "g")
-    s.add(move(box((0, 0, 0), (.1, .26, .09), r=.03), (-.12, -.42, 0)), "t")  # grip
-    s.add(box((.05, .3, 0), (.2, .06, .07), r=.02), "d")                    # sight rail
-    s.add(move(sphere((0, 0, 0), .06), (-.22, .1, .23)), "r")               # status lamp
-    return render(rot(s, 1, 0) if False else s, {"t": (TUN, .08), "d": DUR, "b": BRASS, "g": GLASS, "r": LAMP},
-                  span=2.0, yaw=-35, pitch=25, centre=(.38, -.08, 0), spec_k=.4)
+def circuits():
+    # The unfinished carrier has an open socket, two exposed tails and no instrument.
+    return sprite(R.circ, 1, 2, """
+        .......2222...
+        .....2256441..
+        ...2255432110.
+        ..25421...0310
+        .25410....ca20
+        24610...bda210
+        15430..aba10..
+        01354acb10.ba.
+        .00154323bda..
+        ...013221a....
+        .....00110....
+        .......00.....
+    """), sprite(R.circ, 1, 1, """
+        ........ab....
+        ......23edba..
+        ....2355ba421.
+        ...35cdeedc310
+        .235dbijjjbc30
+        254cbjmlkkib20
+        14edbjllkjiba0
+        0143cbjjiiaba0
+        .0a43dcbabca10
+        .bda54cdcc3ts0
+        ..abda54321r0.
+        ....abda1100..
+        ......ab00....
+    """)
 
 
 def build():
-    reg("item/raw_wolframite", raw_wolframite())
-    reg("item/crushed_raw_wolframite", crushed_wolframite())
-    reg("item/tungsten_ingot", ingot(TUN, .1, stamp=True))
-    reg("item/tungsten_nugget", nugget(TUN, .1))
-    reg("item/duralumin_ingot", ingot(DUR))
-    reg("item/duralumin_nugget", nugget(DUR))
-    reg("item/duralumin_sheet", sheet(DUR))
-    reg("item/nitre", nitre())
-    reg("item/rocket_nozzle_blank", nozzle_blank())
-    reg("item/rocket_nozzle", nozzle())
-    reg("item/guidance_circuit", circuit())
-    reg("item/incomplete_guidance_circuit", circuit(True))
-    reg("item/target_designator", designator())
+    incomplete, finished = circuits()
+    T["item/incomplete_guidance_circuit"] = (incomplete, None)
+    T["item/guidance_circuit"] = (finished, None)
+    for metal, ramp in (("duralumin", R.dur), ("tungsten", R.tun)):
+        T["item/" + metal + "_ingot"] = (ingot(ramp, metal == "tungsten"), None)
+        T["item/" + metal + "_nugget"] = (nugget(ramp, metal == "tungsten"), None)
+    T["item/duralumin_sheet"] = (sprite(R.dur, 1, 3, """
+        ........43....
+        .....445763...
+        ..4457788863..
+        .578887766663.
+        48877666667542
+        26766667754110
+        .25867754100..
+        ..25754100....
+        ...23100......
+        ....00........
+    """), None)
+    T["item/raw_wolframite"] = (sprite(R.wolf, 1, 2, """
+        .....3322.....
+        ...35677521...
+        ..357665541...
+        ..4665431122..
+        .244321236652.
+        34321245777521
+        25634565543210
+        14776533211310
+        .2554322454210
+        ..13214654310.
+        ...011243100..
+        ......110.....
+    """), None)
+    T["item/crushed_raw_wolframite"] = (sprite(R.wolf, 1, 4, """
+        .....321......
+        ....57652.32..
+        ..213541.3751.
+        .3763110235421
+        27752133211110
+        2452367641.32.
+        .1103675314721
+        ....2442103510
+        .....010...0..
+    """), None)
+    T["item/nitre"] = (sprite(R.nit, 1, 1, """
+        .......2......
+        ......273.....
+        .....17653....
+        ..23.27653.3..
+        .275317643375.
+        .3765275427642
+        ..275175237542
+        .225435323542.
+        2752133123420.
+        176535653110..
+        .1441764320...
+        ..01264310....
+        .....010......
+    """), None)
+    T["item/rocket_nozzle_blank"] = (sprite(R.tun, 2, 2, """
+        ...344443...
+        .3567887652.
+        467742124653
+        357631013453
+        246665555432
+        132345444311
+        236211123321
+        246333322431
+        245432222321
+        134432222210
+        .0123222110.
+        ...000000...
+    """), None)
+    T["item/rocket_nozzle"] = (sprite(R.tun, 1, 1, """
+        .....bbbb.....
+        ....cdedcc....
+        ....bdbabc....
+        ....2bccb1....
+        ....367432....
+        ...34654321...
+        ...56754321...
+        ..4587543221..
+        ..4677543221..
+        .347765432321.
+        36755433345641
+        25011111110231
+        .134555544320.
+        ...00000000...
+    """), None)
+    T["item/rocket_scrap"] = (sprite(R.tun, 1, 2, """
+        .........uv...
+        ..2uv...vxvu..
+        .4yxw0..vwvu..
+        .3xwvuuvwvuu..
+        ..vvv3wxv21...
+        .rtssrvv1acdba
+        rtssrxv2adbbcb
+        rsruxwv2ac..bb
+        .ruyxwuv3abbba
+        .14wvu3xxvu11.
+        ..011225vu0...
+        .....0000.....
+    """), None)
+    T["item/target_designator"] = (sprite(R.tun, 1, 1, """
+        ..........bbb.
+        ........4cdedb
+        .......xwblmlc
+        ......xyvblkjb
+        ....345vw4bba.
+        ...5xyv32u10..
+        ..63wx3210....
+        .4ts35410.....
+        .35r3210......
+        .124530.......
+        ..3wv1........
+        .4xw10........
+        .3510.........
+        ..00..........
+    """), None)
+
+
+def ingot(ramp, stamped):
+    # Three planes. A broken reflection follows the rolled edge, with a graphite maker's stamp.
+    art = sprite(ramp, 1, 2, """
+        ........3331..
+        ......3457652.
+        ....3456788762
+        ..346788777653
+        .4788777653331
+        36887765333231
+        25677533322221
+        14666222332210
+        1356422332100.
+        .1243232100...
+        ..0111100.....
+        ....000.......
+    """)
+    if stamped:
+        for x, y, level in ((8, 4, 4), (9, 4, 3), (7, 5, 3), (8, 5, 6), (9, 5, 7)):
+            art.putpixel((x, y), ramp[level])
+    return art
+
+
+def nugget(ramp, stamped):
+    if stamped:
+        return sprite(ramp, 4, 4, """
+            ...331..
+            .357642.
+            46875431
+            25654321
+            13542210
+            .123210.
+            ..0100..
+        """)
+    return sprite(ramp, 4, 4, """
+        ....33..
+        ..35762.
+        .4688762
+        35776542
+        24554431
+        .1334210
+        ..0210..
+        ...00...
+    """)

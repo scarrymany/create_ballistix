@@ -1,7 +1,18 @@
 {
   "variants": {
-    "": {
-      "model": "create_ballistix:block/bauxite"
-    }
+    "": [
+      {
+        "model": "create_ballistix:block/bauxite"
+      },
+      {
+        "model": "create_ballistix:block/bauxite_1"
+      },
+      {
+        "model": "create_ballistix:block/bauxite_2"
+      },
+      {
+        "model": "create_ballistix:block/bauxite_3"
+      }
+    ]
   }
 }

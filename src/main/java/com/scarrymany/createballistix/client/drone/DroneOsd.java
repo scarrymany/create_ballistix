@@ -22,7 +22,7 @@ import net.minecraft.world.phys.Vec3;
  * so it breaks up together with the picture when the signal goes.
  */
 public final class DroneOsd {
-	private static final int WHITE = 0xFFFFFFFF, WARN = 0xFFFFC040, ALERT = 0xFFFF4A3A, OK = 0xFF8CF08C;
+	private static final int WHITE = 0xFFFFF5DB, WARN = 0xFFFFC85E, ALERT = 0xFFFF7258, OK = 0xFF9DDECE;
 	private static final int MARGIN = 8, LINE = 11;
 	private static final float BATTERY_EMPTY_V = 13.2f, BATTERY_SPAN_V = 3.6f;
 	private static final float WEAK_SIGNAL = 0.35f, LOW_BATTERY = 0.2f;
@@ -49,12 +49,17 @@ public final class DroneOsd {
 		// --- top left: link
 		float signal = DroneFeed.signal();
 		int channel = drone.getChannel();
+		String mode = Component.translatable("create_ballistix.drone.mode." + drone.getMode().key()).getString()
+			.toUpperCase(Locale.ROOT);
+		plate(g, MARGIN, MARGIN, Math.max(80, font.width(mode)), 3);
+		plate(g, w / 2 - 28, MARGIN, 56, 2);
+		plate(g, MARGIN, h - MARGIN - LINE * 2, 90, 2);
+		plate(g, w - MARGIN - 72, h - MARGIN - LINE * 2, 72, 2);
 		text(g, font, DroneChannel.label(channel) + " " + DroneChannel.mhz(channel), MARGIN, MARGIN, WHITE);
 		text(g, font, String.format(Locale.ROOT, "RSSI %3d%%", Math.round(signal * 100)), MARGIN, MARGIN + LINE,
 			signal < WEAK_SIGNAL ? ALERT : WHITE);
 		bars(g, MARGIN + 64, MARGIN + LINE, signal);
-		text(g, font, Component.translatable("create_ballistix.drone.mode." + drone.getMode().key()).getString()
-			.toUpperCase(Locale.ROOT), MARGIN, MARGIN + LINE * 2, OK);
+		text(g, font, mode, MARGIN, MARGIN + LINE * 2, OK);
 
 		// --- top centre: heading and home
 		float yaw = Mth.wrapDegrees(DroneFeed.cameraYaw(partial));
@@ -69,6 +74,7 @@ public final class DroneOsd {
 
 		// --- top right: flight time and zoom
 		int seconds = (int) (DroneFeed.connectedTicks() / TICKS_PER_SECOND);
+		plate(g, w - MARGIN - 34, MARGIN, 34, DroneFeed.zoom() > 1.01f ? 2 : 1);
 		textRight(g, font, String.format(Locale.ROOT, "%02d:%02d", seconds / 60, seconds % 60), w - MARGIN, MARGIN,
 			WHITE);
 		if (DroneFeed.zoom() > 1.01f)
@@ -129,6 +135,14 @@ public final class DroneOsd {
 		g.fill(x + 3, y, x + 8, y + 1, color);
 		g.fill(x, y - 6, x + 1, y - 2, color);
 		g.fill(x, y + 3, x + 1, y + 7, color);
+	}
+
+	private static void plate(GuiGraphics g, int x, int y, int width, int rows) {
+		int bottom = y + rows * LINE;
+		g.fill(x - 3, y - 2, x + width + 3, bottom, 0xB4182426);
+		g.fill(x - 2, y - 3, x + width + 2, y - 2, 0xD04C6464);
+		g.fill(x - 2, bottom, x + width + 2, bottom + 1, 0xC018191E);
+		g.fill(x - 2, y - 3, x + 4, y - 2, 0xFFE3B86D);
 	}
 
 	/** A cell-style battery gauge: ten segments in an outlined case with a terminal nub. */

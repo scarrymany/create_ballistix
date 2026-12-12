@@ -71,7 +71,7 @@ public class LaunchControllerScreen extends Screen {
 	@Override
 	public void render(GuiGraphics g, int mouseX, int mouseY, float partialTicks) {
 		super.render(g, mouseX, mouseY, partialTicks);
-		g.drawString(font, title, left + 10, top + 8, 0xFFE8C470, false);
+		g.drawString(font, title, left + 10, top + 5, 0xFF472B1B, false);
 		List<Component> lines = be.describe();
 		int y = top + 24;
 		for (Component line : lines) {

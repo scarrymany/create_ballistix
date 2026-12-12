@@ -16,16 +16,16 @@ def ramp(*hexes):
     return [h(x) for x in hexes]
 
 
-# Pale aluminium with a faint warm cast, a little lighter and creamier than Create's andesite alloy.
-DURALUMIN = ramp("#4d4b48", "#5e5c58", "#706d68", "#85827b", "#9a978f", "#afaca3", "#c4c1b7", "#d9d6cc", "#ebe9e1")
+# Duralumin picks up blue shadows and a warm white reflection on its cut edge.
+DURALUMIN = ramp("#293542", "#3b4957", "#536273", "#687b8d", "#8699a9", "#a3b5c1", "#bfced4", "#dfe9e7", "#fffcf0")
 # Dark warm steel, close to Create's industrial iron but browner.
-TUNGSTEN = ramp("#262224", "#2f2a2b", "#383233", "#433c3c", "#4e4646", "#5a5150", "#685d5a", "#776b66", "#8a7d76")
+TUNGSTEN = ramp("#231e24", "#312931", "#413840", "#52474a", "#65575a", "#7b6a68", "#957f78", "#b69d8c", "#e4ccae")
 # Wolframite crystals: muted brown-black with grey steel glints.
-WOLFRAMITE = ramp("#2a2320", "#3a302b", "#4b3e37", "#5d4e44", "#716052", "#857565", "#9a9590", "#bdb9b2")
+WOLFRAMITE = ramp("#2c2227", "#443237", "#5b4241", "#755448", "#906e59", "#a58e74", "#b0b1a9", "#e8e7d5")
 # Bauxite: muted terracotta, between Create's crimsite and ochrum.
 BAUXITE = ramp("#5a2e24", "#6a372a", "#7a4130", "#8a4b36", "#99573e", "#a76447", "#b47252", "#c0815f", "#cb916f")
 # Nitre: cream saltpetre crystals.
-NITRE = ramp("#8c877a", "#a29d8f", "#b6b1a3", "#c7c3b5", "#d6d3c6", "#e2e0d5", "#eceae1", "#f6f5ef")
+NITRE = ramp("#735e50", "#937966", "#b09879", "#c8b594", "#ddcda9", "#ece0be", "#fbf2d7", "#fffef2")
 # Hazard stripes: a muted, brassy yellow and a warm charcoal.
 HAZARD_YELLOW = ramp("#6f4a22", "#8e6430", "#b08440", "#c9a04f", "#ddb85f", "#ecd17a")
 HAZARD_DARK = ramp("#2c2a2b", "#353233", "#3e3a3b", "#484344")
@@ -37,7 +37,7 @@ PROPELLANT = ramp("#5a5653", "#726e6a", "#8b8782", "#a4a09a", "#bdb9b3", "#d4d1c
 # Heat / glow (emissive overlays)
 GLOW = ramp("#6b1a05", "#a3300a", "#d65512", "#f5841f", "#ffb43c", "#ffdd7a", "#fff6c9")
 # Muted green for circuit boards
-CIRCUIT = ramp("#1f3a32", "#29493f", "#335a4c", "#3f6c5a", "#4d7f69", "#5f927a", "#78a88f")
+CIRCUIT = ramp("#172e32", "#214544", "#2f635c", "#418577", "#60aa8b", "#8bd8a1", "#d4ffca")
 
 ALL = {
     "duralumin": DURALUMIN, "tungsten": TUNGSTEN, "wolframite": WOLFRAMITE, "bauxite": BAUXITE,

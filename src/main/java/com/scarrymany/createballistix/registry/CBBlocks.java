@@ -4,6 +4,7 @@ import static com.scarrymany.createballistix.CreateBallistix.REGISTRATE;
 import static com.simibubi.create.foundation.data.TagGen.axeOrPickaxe;
 import static com.simibubi.create.foundation.data.TagGen.pickaxeOnly;
 
+import com.scarrymany.createballistix.client.render.LaunchPlatingCTBehaviour;
 import com.scarrymany.createballistix.content.decor.DuraluminEncasedCogwheelBlock;
 import com.scarrymany.createballistix.content.decor.DuraluminEncasedShaftBlock;
 import com.scarrymany.createballistix.content.decor.LaunchPlatingBlock;
@@ -40,7 +41,6 @@ import com.simibubi.create.content.decoration.encasing.EncasedCTBehaviour;
 import com.simibubi.create.content.decoration.encasing.EncasingRegistry;
 import com.simibubi.create.content.decoration.palettes.ConnectedGlassBlock;
 import com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedCogCTBehaviour;
-import com.simibubi.create.foundation.block.connected.RotatedPillarCTBehaviour;
 import com.simibubi.create.foundation.block.connected.SimpleCTBehaviour;
 import com.simibubi.create.foundation.data.CreateRegistrate;
 import com.simibubi.create.foundation.data.SharedProperties;
@@ -174,7 +174,7 @@ public final class CBBlocks {
 		.initialProperties(SharedProperties::netheriteMetal)
 		.properties(p -> p.mapColor(MapColor.COLOR_YELLOW).strength(6f, 600f).requiresCorrectToolForDrops())
 		.transform(pickaxeOnly())
-		.onRegister(CreateRegistrate.connectedTextures(() -> new RotatedPillarCTBehaviour(
+		.onRegister(CreateRegistrate.connectedTextures(() -> new LaunchPlatingCTBehaviour(
 			CBSpriteShifts.LAUNCH_PLATING_SIDE, CBSpriteShifts.LAUNCH_PLATING_TOP)))
 		.simpleItem()
 		.register();

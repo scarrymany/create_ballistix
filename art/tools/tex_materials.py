@@ -75,11 +75,11 @@ def frame_field(c, seed, f=None, lit_outer=.58, dark_outer=.30, lit_inner=.86, d
     return f, on
 
 
-def casing(F, inset_ramp, inset_field, seed):
+def casing(F, inset_ramp, inset_field, seed, **contrast):
     """F: stretched frame ramp. inset_field(c) -> Field for the whole tile (only d >= 2 is used)."""
 
     def tile(c):
-        ff, on = frame_field(c, seed)
+        ff, on = frame_field(c, seed, **contrast)
         img = ff.to_image(F, mask=lambda x, y: (x, y) in on)
         inner = inset_field(c)
         inner.to_image(inset_ramp, mask=lambda x, y: (x, y) not in on, img=img)
@@ -136,17 +136,17 @@ def plate_field(seed):
             if d == 2:
                 f[x, y] = .04 if side in ("down", "right") else .12
             elif d == 3:
-                f.add(x, y, .4 if side in ("up", "left") else -.12)
+                f.add(x, y, .14 if side in ("up", "left") else -.07)
         return f
     return make
 
 
 def duralumin_casing_tile():
-    return casing(DUR, WOOD, plank_field(5, horizontal=True), 1)
+    return casing(DUR, WOOD, plank_field(5, horizontal=True), 1, lit_inner=.77, dark_inner=.43)
 
 
 def tungsten_casing_tile():
-    return casing(TUN, TUN, plate_field(3), 2)
+    return casing(TUN, TUN, plate_field(3), 2, lit_inner=.91, dark_outer=.21)
 
 
 # ------------------------------------------------------------------ storage blocks
@@ -191,42 +191,63 @@ def duralumin_block():
 
 
 def tungsten_block():
-    """Heavy plate like Create's industrial iron: bevelled frame, recessed panel with sheen and two bolt rows."""
-    f = Field()
-    n = fbm(31)
-    bevel_box(f, 0, 0, 15, 15, .5, lit=.22, dark=.42)
-    for x, y in f.each():
-        if 2 <= x <= 13 and 2 <= y <= 13:
-            f[x, y] = .44 + (n[x, y] - .5) * .45 + .12 * (1 - (x + y) / 26)
-    recess(f, 2, 2, 13, 13, .22)
-    for bx in (3, 12):
-        for by in (3, 12):
-            f[bx, by] = .62
-            f.add(bx + 1, by + 1, -.1)
-    return f.to_image(TUN)
-
-
-def raw_wolframite_block():
-    """Raw ore block: densely packed lumps, each lit at the top-left, over a dark crevice base."""
-    f = Field(v=.14)
-    base = fbm(5)
-    for x, y in f.each():
-        f[x, y] = .12 + (base[x, y] - .5) * .1
-    for cx, cy, rad, px_ in blobs(9, 0, count=26, size=(2.5, 4.5)):
-        for (x, y) in px_:
-            dx, dy = (x + .5 - cx) / max(rad, .1), (y + .5 - cy) / max(rad, .1)
-            v = .45 - .5 * (dx + dy) / 2 - .12 * (dx * dx + dy * dy)
-            xx, yy = x % 16, y % 16
-            f[xx, yy] = max(f[xx, yy], v)
-    img = f.to_image(WOLF)
-    r = rng(4)
-    for _ in range(6):  # steel glints
-        x, y = r.randrange(16), r.randrange(16)
-        put(img, x, y, R.wolf[7])
+    """Broad cast faces. The open channel between slabs distinguishes stock from casing."""
+    img = new()
+    for y, v in enumerate((2, 8, 10, 8, 7, 7, 6, 4, 2, 9, 8, 7, 6, 6, 5, 1)):
+        hline(img, 1, 14, y, TUN[v])
+    for x in (2, 3, 7, 8, 9, 12):
+        for y in (2, 3, 4, 10, 11, 12):
+            if (x + y // 2) % 4 < 2:
+                put(img, x, y, TUN[9 if y < 4 else 7])
+    vline(img, 0, 0, 15, TUN[6])
+    vline(img, 15, 0, 15, TUN[2])
     return img
 
 
-# ------------------------------------------------------------------ bauxite family (busy palette stone, like crimsite)
+def metal_end(light):
+    # Rolled billet end versus the shallow ribs of the two tungsten castings.
+    r = DUR if light else TUN
+    img = new(fill=r[7])
+    if light:
+        frame(img, 0, 0, 15, 15, r[7], r[3])
+        frame(img, 1, 1, 14, 14, r[11], r[6])
+        for y in range(2, 14):
+            for x in range(2, 14):
+                put(img, x, y, r[8 + (x+y) % 12 // 5 + int(7 < x+y < 12)])
+        hline(img, 3, 6, 1, r[13])
+    else:
+        frame(img, 0, 0, 15, 15, r[5], r[2])
+        for x in (1, 9):
+            frame(img, x, 1, x+5, 14, r[10], r[4])
+            vline(img, x+1, 3, 12, r[8])
+            vline(img, x+4, 5, 13, r[6])
+        vline(img, 7, 1, 14, r[3])
+        vline(img, 8, 1, 14, r[5])
+    return img
+
+
+def raw_wolframite_block():
+    """A continuous mosaic of rough facets. Distance wraps at every edge of the tile."""
+    seeds = ((0, 2), (5, 0), (10, 2), (14, 4), (4, 5), (9, 7),
+             (1, 9), (6, 10), (13, 10), (3, 13), (10, 14), (15, 15))
+    img = new()
+    for x in range(16):
+        for y in range(16):
+            near = []
+            for i, (cx, cy) in enumerate(seeds):
+                u, v = (x-cx+8) % 16 - 8, (y-cy+8) % 16 - 8
+                near.append((u*u + v*v + abs(u+v), u, v, i))
+            d, u, v, i = min(near)
+            value = 4 + (i % 3 == 1) - (u + v + 1)//2
+            if d >= 10:
+                value -= 1
+            if d >= 14:
+                value -= 2
+            if d in (2, 4) and u+v < 0 and i % 3 != 2:
+                value = 7
+            put(img, x, y, R.wolf[max(0, min(7, value))])
+    return img
+
 
 def stone_field(seed, contrast=1.0, base=.5):
     n = fbm(seed, octaves=((4, .4), (8, .35), (16, .25)))
@@ -236,104 +257,87 @@ def stone_field(seed, contrast=1.0, base=.5):
     return f
 
 
-def bauxite():
-    f = stone_field(21)
-    r = rng(3)
-    for _ in range(5):  # darker strata cracks
-        y, x0 = r.randrange(16), r.randrange(16)
-        for i in range(r.randint(3, 6)):
-            f.add((x0 + i) % 16, (y + (i // 3)) % 16, -.18)
-    return f.to_image(BAUX, dither=.04, seed=1)
+def bauxite(variant=0):
+    """Rust-red nodules in a softer matrix. Four natural tiles break up long outcrops."""
+    f = stone_field(551 + variant, .52, .42)
+    r = rng(35 + variant)
+    for cell in range(9):
+        cx = (cell % 3)*5 + r.randrange(4)
+        cy = (cell // 3)*5 + r.randrange(4)
+        radius = r.choice((1.5, 2, 2.5))
+        for dx in range(-2, 3):
+            for dy in range(-2, 3):
+                if dx*dx + dy*dy <= radius*radius:
+                    f.add((cx+dx) % 16, (cy+dy) % 16, .21 - .075*(dx+dy))
+    return f.to_image(BAUX)
 
 
 def cut_bauxite():
-    f = stone_field(31, .5, .56)
-    bevel_box(f, 0, 0, 15, 15, 0, lit=.2, dark=.32, inner=True)
-    n = fbm(31, octaves=((4, .4), (8, .35), (16, .25)))
+    f = stone_field(31, .56, .5)
+    # A plain cut face needs to run into its neighbour without a framed edge.
     for x, y in f.each():
-        f.add(x, y, .56 + (n[x, y] - .5) * .7)
-    return f.to_image(BAUX, dither=.03, seed=2)
+        if (x - 2*y) % 16 in (4, 5) and 6 <= y < 10:
+            f.add(x, y, -.08)
+    return f.to_image(BAUX)
 
 
 def cut_bauxite_bricks():
-    n = fbm(41, octaves=((4, .4), (8, .35), (16, .25)))
-    f = Field()
-    for row, (y0, joints) in enumerate(((0, (0, 8)), (8, (4, 12)))):
-        for k, jx in enumerate(joints):
-            x0, x1 = jx, jx + 7
-            lv = .54 + (.05 if (row + k) % 2 else -.04)
-            for y in range(y0, y0 + 8):
-                for x in range(x0, x1 + 1):
-                    f[x % 16, y] = lv + (n[x % 16, y] - .5) * .55
-            for x in range(x0, x1 + 1):
-                f.add(x % 16, y0, .2)
-                f.add(x % 16, y0 + 7, -.34)
-                f.add(x % 16, y0 + 6, -.06)
-            for y in range(y0 + 1, y0 + 7):
-                f.add(x0 % 16, y, .14)
-                f.add(x1 % 16, y, -.3)
-    return f.to_image(BAUX, dither=.03, seed=3)
+    """Half-bond, two courses per block. Keep one quiet face between successive joints."""
+    f = stone_field(41, .48, .51)
+    for x, y in f.each():
+        u = (x - 8*(y//8)) % 16
+        v = y % 8
+        if u == 15 or v == 7:
+            f.add(x, y, -.31)
+        elif v == 0:
+            f.add(x, y, .16 if u not in (2, 10) else .09)
+        elif u == 0:
+            f.add(x, y, .09)
+        elif v == 6:
+            f.add(x, y, -.04)
+    return f.to_image(BAUX)
 
 
 def polished_cut_bauxite():
-    n = fbm(51)
-    f = Field()
+    f = stone_field(55, .39, .56)
     for x, y in f.each():
-        f[x, y] = .6 + (n[x, y] - .5) * .25 + .08 * (1 - (x + y) / 30)
-    bevel_box(f, 0, 0, 15, 15, 0, lit=.24, dark=.36)
-    for x, y in f.each():
-        if 0 < x < 15 and 0 < y < 15:
-            f.add(x, y, .6 + (n[x, y] - .5) * .25 + .08 * (1 - (x + y) / 30))
-    recess(f, 2, 2, 13, 13, .07)
-    return f.to_image(BAUX, dither=.02, seed=4)
+        if x == 15 or y == 15:
+            f.add(x, y, -.26)
+        elif y == 0 or x == 0:
+            f.add(x, y, .21 if x+y < 11 else .1)
+        elif x+y < 7:
+            f.add(x, y, .06)
+    return f.to_image(BAUX)
 
 
-# ------------------------------------------------------------------ ore overlays (drawn over vanilla stone)
-
-def ore_overlay(ramp, seed, count, size, glint=None, area=(1, 1, 14, 14), min_gap=3.2, base_v=.5, spread=.5):
-    """Chunky veins like Create's zinc ore: shaded lumps (lit top-left, dark rim bottom-right), kept apart."""
-    import random
-    r = random.Random(seed)
-    f = Field(v=-1)
-    placed = []
-    tries = 0
-    while len(placed) < count and tries < 500:
-        tries += 1
-        cx, cy = r.uniform(area[0], area[2]), r.uniform(area[1], area[3])
-        if any((cx - a) ** 2 + (cy - b) ** 2 < min_gap ** 2 for a, b in placed):
-            continue
-        placed.append((cx, cy))
-        rad = r.uniform(*size) / 2
-        # a lump plus one or two satellites makes a vein rather than a disc
-        parts = [(cx, cy, rad)]
-        for _ in range(r.randint(1, 2)):
-            a = r.uniform(0, 6.28)
-            parts.append((cx + math.cos(a) * rad * 1.1, cy + math.sin(a) * rad * 1.1, rad * r.uniform(.5, .75)))
-        for px0, py0, pr in parts:
-            for y in range(int(py0 - pr) - 1, int(py0 + pr) + 2):
-                for x in range(int(px0 - pr) - 1, int(px0 + pr) + 2):
-                    dx, dy = (x + .5 - px0) / pr, (y + .5 - py0) / pr
-                    if dx * dx + dy * dy > 1.0 + r.uniform(-.15, .2):
-                        continue
-                    v = base_v - spread * (dx + dy) / 2 - .15 * (dx * dx + dy * dy)
-                    if 0 <= x < 16 and 0 <= y < 16:
-                        f[x, y] = max(f[x, y], v)
-    img = f.to_image(ramp, mask=lambda x, y: f[x, y] >= 0)
-    if glint is not None:
-        for (cx, cy) in placed:
-            x, y = int(cx - .5), int(cy - .5)
-            if 0 <= x < 16 and 0 <= y < 16 and r.random() < .7:
-                put(img, x, y, glint)
+def ore_overlay(places, ramp):
+    """A few stepped, contiguous cuts. The host stone is sampled by the model in game."""
+    cuts = ((".64.", "5732", "4210", ".10."),
+            ("654", "732", "310"),
+            (".75", "542", "21."),
+            (".54.", "6742", "4310"),
+            ("642", "32."))
+    img = new()
+    for x, y, shape in places:
+        for j, row in enumerate(cuts[shape]):
+            for i, n in enumerate(row):
+                if n != ".":
+                    img.putpixel((x+i, y+j), ramp[int(n)])
     return img
 
 
-def wolframite_overlay(seed=101, deep=False):
-    return ore_overlay(WOLF, seed, 10 if not deep else 11, (2.0, 3.4), glint=R.wolf[7] if not deep else R.wolf[6],
-                       min_gap=2.9, base_v=.36 if not deep else .3, spread=.62)
+def wolframite_overlay(deep=False):
+    if deep:
+        return ore_overlay([(1, 2, 2), (6, 0, 4), (11, 1, 0), (4, 6, 3), (9, 5, 2),
+                            (0, 10, 4), (3, 12, 0), (9, 10, 1), (13, 13, 2)],
+                           [WOLF[n] for n in (1, 3, 4, 6, 7, 9, 10, 12)])
+    return ore_overlay([(0, 1, 3), (6, 1, 4), (10, 2, 0), (3, 5, 1), (8, 7, 2),
+                        (0, 9, 2), (4, 11, 0), (12, 10, 3), (10, 14, 4)], R.wolf)
 
 
 def nitre_overlay():
-    return ore_overlay(NIT, 77, 10, (2.0, 3.2), glint=R.nit[7], min_gap=2.8, base_v=.5, spread=.7)
+    return ore_overlay([(1, 1, 1), (6, 2, 4), (12, 1, 2), (9, 5, 3), (3, 7, 0),
+                        (0, 12, 4), (7, 12, 1), (12, 10, 0)], R.nit)
 
 
 # ------------------------------------------------------------------ connected tiles
@@ -344,21 +348,25 @@ def framed_glass_tile(F):
     def tile(c):
         ff, on = frame_field(c, 9, lit_outer=.5, dark_outer=.26, lit_inner=.8, dark_inner=.4)
         img = ff.to_image(stretch(F, 15), mask=lambda x, y: (x, y) in on)
-        if not (c["up"] or c["down"] or c["left"] or c["right"]):
-            for i, a in ((0, 90), (1, 120), (2, 120), (3, 90)):
-                put(img, 4 + i, 7 - i, (240, 242, 238, a))
-            for i, a in ((0, 60), (1, 80)):
-                put(img, 9 + i, 12 - i, (240, 242, 238, a))
+        # Cutout alpha is binary in the client. Reflect only at the corners of the whole pane.
+        if not c["left"] and not c["up"]:
+            for i in range(4):
+                put(img, 3+i, 6-i, R.dur[7])
+            put(img, 3, 4, R.dur[6])
+            put(img, 4, 3, R.dur[6])
+        if not c["right"] and not c["down"]:
+            for i in range(2):
+                put(img, 11+i, 12-i, R.dur[6])
         return img
     return tile
 
 
 def hazard_px(x, y, d=0):
     """Muted hazard stripe value: returns (ramp, value) for a 45 degree band pattern."""
-    k = (x + y) % 6
-    if k < 3:
-        return HY, .7 - .12 * (k == 2) + .1 * (k == 0) - d
-    return HD, .55 - .15 * (k == 5) - d
+    k = (x + y) % 8
+    if k < 4:
+        return HY, .68 - .12 * (k == 3) + .1 * (k == 0) - d
+    return HD, .55 - .15 * (k == 7) - d
 
 
 def plating_top_tile():
@@ -368,15 +376,15 @@ def plating_top_tile():
         f = Field()
         n = fbm(17)
         for x, y in f.each():
-            f[x, y] = .38 + (n[x, y] - .5) * .14
+            f[x, y] = .29 + (n[x, y] - .5) * .15
             # diamond tread: raised lozenges every 4 px, alternating direction
             cx, cy = x % 4, y % 4
             flip = ((x // 4) + (y // 4)) % 2
             on = (cx + cy == 2) if flip else (cx == cy)
             if on and 0 < cx < 3:
-                f.add(x, y, .2)
+                f.add(x, y, .14)
             elif on:
-                f.add(x, y, .08)
+                f.add(x, y, -.06)
         img = f.to_image(TUN)
         for x, y in f.each():
             d, side = edge_distance(c, x, y)
@@ -423,52 +431,34 @@ def plating_side_tile():
 
 
 def rail_tile():
-    """Launch rail truss (cutout): rounded red side rails with diagonal bracing; open ends get caps."""
-
+    """Two faces of a punched brace. Omit the end plates between connected levels."""
     def tile(c):
-        f = Field(v=-1)
-        for x0 in (1, 12):
-            for i, x in enumerate(range(x0, x0 + 3)):
-                for y in range(16):
-                    f[x, y] = (.7, .5, .22)[i] - .05 * (y % 8 == 7)
-        for i in range(8):
-            yy = 3 + i + (1 if i > 3 else 0)
-            for x in (4 + i, 11 - i):
-                f[x, yy] = .62
-                f[x, yy + 1] = .28
-        for (y, need) in ((0, "up"), (15, "down")):
-            if not c[need]:
-                for x in range(1, 15):
-                    f[x, y] = .78 if need == "up" else .15
-                    f[x, y + (1 if need == "up" else -1)] = .45
-        for y in (4, 11):
-            for x in (2, 13):
-                f[x, y] = .95
-                f[x, y + 1] = .25
-        return f.to_image(RED, mask=lambda x, y: f[x, y] >= 0)
+        im = new()
+        for i in range(10):
+            for x in (3+i, 12-i):
+                put(im, x, 2+i, R.red[6])
+                put(im, x, 3+i, R.red[4])
+                put(im, x, 4+i, R.red[2])
+        for y, name in ((0, "up"), (14, "down")):
+            if not c[name]:
+                hline(im, 3, 12, y, R.red[5])
+                hline(im, 3, 12, y+1, R.red[2])
+        return im
     return tile
 
 
 def encased_cog_side_tile():
-    """Side of a duralumin encased cogwheel: casing with a slot where the cog shows (vertical CT)."""
+    """Create's small cog parent maps y=6..9 to the moving teeth, regardless of the shaft axis."""
     base = duralumin_casing_tile()
 
     def tile(c):
-        cc = dict(NO_CT)
-        cc.update(up=c["up"], down=c["down"])
+        cc = dict(NO_CT, left=c["up"], right=c["down"])
         img = base(cc)
-        y0, y1 = (0 if c["up"] else 3), (15 if c["down"] else 12)
-        f = Field()
-        for x in range(4, 12):
-            for y in range(y0, y1 + 1):
-                f[x, y] = .1 + .06 * cyl((x - 4) / 7)
-        for y in range(y0, y1 + 1):
-            f[4, y] = .22
-            f[11, y] = .78
-        f.to_image(DUR if False else WOOD, mask=lambda x, y: 5 <= x <= 10 and y0 <= y <= y1, img=img)
-        for y in range(y0, y1 + 1):
-            put(img, 4, y, DUR[3])
-            put(img, 11, y, DUR[11])
+        rect(img, 2 if not cc["left"] else 0, 6, 13 if not cc["right"] else 15, 9, CLEAR)
+        for x in range(16):
+            if edge_distance(cc, x, 6)[0] >= 2:
+                put(img, x, 5, R.wood[0])
+                put(img, x, 10, R.wood[5])
         return img
     return tile
 
@@ -494,11 +484,15 @@ def build():
     reg("block/tungsten_block", tungsten_block())
     reg("block/raw_wolframite_block", raw_wolframite_block())
     reg("block/bauxite", bauxite())
+    for variant in range(1, 4):
+        reg(f"block/bauxite_{variant}", bauxite(variant))
+    reg("block/duralumin_end", metal_end(True))
+    reg("block/tungsten_end", metal_end(False))
     reg("block/cut_bauxite", cut_bauxite())
     reg("block/cut_bauxite_bricks", cut_bauxite_bricks())
     reg("block/polished_cut_bauxite", polished_cut_bauxite())
-    reg("block/wolframite_ore_overlay", wolframite_overlay(101))
-    reg("block/deepslate_wolframite_ore_overlay", wolframite_overlay(202, deep=True))
+    reg("block/wolframite_ore_overlay", wolframite_overlay())
+    reg("block/deepslate_wolframite_ore_overlay", wolframite_overlay(deep=True))
     reg("block/nitre_ore_overlay", nitre_overlay())
 
     for name, tile in (("duralumin_casing", duralumin_casing_tile()), ("tungsten_casing", tungsten_casing_tile())):

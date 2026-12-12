@@ -1,53 +1,49 @@
-# Create: Ballistix — style guide (derived from Create 6.0 textures)
+# Графика Create: Ballistix
 
-Measured with `art/tools/extract_palettes.py` on Create's own textures (`reference/create_assets`, git-ignored).
-Create's assets are All Rights Reserved: we store **only colour values** (`art/palettes/create_*.gpl`) and our own rules.
-Every Ballistix texture is drawn by our generators in `art/tools/` from `art/palettes/ballistix_*.gpl`.
+Рабочая памятка для Minecraft 1.21.1 и Create 6.0.10-281. [Замеры и аналоги](CREATE_STUDY.md) · [Как воспроизвести проверку](VISUAL_REVIEW.md) · [Локальная галерея](../art/qa/redesign/index.html)
 
-## Sizes
-- Blocks 16x16 (669 of Create's block textures); 32x32 sheets for multi-part Blockbench models (179); 64/128 for big models.
-- Items 16x16 (110 of 122). Omnidirectional connected textures: 128x128 (8x8 tiles). Vertical/horizontal CT: 32x32 (2x2).
-- GUI sheets 256x256.
+## От формы к пикселю
 
-## Palettes
-- 7–19 colours per 16x16 block texture, 8–9 per item. Ramps of 8–9 steps, strongly hue-shifted:
-  - Brass: `#602f24 → #fffef5` — shadows red-brown, lights pale yellow.
-  - Zinc: `#213b3f → #d6ffdc` — shadows teal, lights mint.
-  - Andesite alloy: `#2b3635 → #e6e6db`; Iron sheet: `#353535 → #ffffff` (neutral).
-  - Casing wood: `#301e0e → #82613a`; Copper: `#6d3421 → #fc9982`; Industrial iron `#2b2b2e → #989797` (warm grey).
-- Ballistix ramps (`art/tools/palettes.py`): duralumin (cold blue-grey, distinct from iron), tungsten (graphite with warm cast),
-  wolframite (brown-black + steel glints), bauxite (red-orange), nitre (warm whites), hazard yellow/dark, rocket red, fuel amber,
-  propellant grey, glow (emissive), circuit green.
+Откройте предмет в двух масштабах. В 16 × 16 должны быть видны назначение, сторона взаимодействия и главный материал. Увеличенный вид нужен для проверки стыков и UV. Отдельную движущуюся деталь оценивайте вместе с основанием. Смотрите как минимум верхний и нижний ракурсы и один кадр с соседним блоком Create.
 
-## Shading rules
-- Light comes from the **top-left**. Top and left edges take the 2nd–3rd lightest step, bottom and right edges the darkest.
-- Outline = darkest step of the material's own ramp (never pure black). Items outline only the bottom/right side fully;
-  the lit top/left outline uses a mid-dark step.
-- Soft contrast inside surfaces: neighbouring pixels differ by 1 ramp step; 2+ steps only for edges, rivets and seams.
-- Specular highlights: 1–3 near-white pixels on the top-left of convex shapes.
-- Noise is clustered (2–4 px patches), never single-pixel salt-and-pepper.
+У модели одна единица координат равна 1/16 блока. Основная сетка целочисленная. Половины подходят для кромки, крепления или центровки. В обычной проекции 16 текселей занимают один блок. Атлас 32 × 32, лист CT и лента анимации могут содержать несколько участков или кадров с этим же шагом. Проверьте, что металл на наклонной детали выглядит таким же крупным, как на её опоре.
 
-## Construction
-- **Casings**: 1 px outer frame (lit top-left, dark bottom-right) + 1 px inner frame ring of the frame material, inset panel
-  (wood planks for andesite/brass, dark metal for railway). The frame material identifies the tier. CT removes the frame on
-  connected sides and leaves inner-corner notches.
-- **Plates/sheets**: flat tilted rhombus in 3/4 view, thick bright top edge, dark 1 px underside.
-- **Ingots**: slanted bar in 3/4 view, ~11x7 px footprint, 3 visible faces (top lightest, front mid, end dark).
-- **Crushed ores**: 3–5 pebbles in a pile, each pebble with its own highlight; material colour on dark rock.
-- **Ores**: stone base + clustered blobs of 3–4 ore colours, each blob with a 1 px dark shadow below/right. We render ores as a
-  two-layer model (vanilla `minecraft:block/stone` / `deepslate` / `sandstone` referenced by ResourceLocation + our overlay),
-  so no vanilla pixels are copied either.
-- **Bolts and rivets**: 1 px light + 1 px dark diagonal pair; rivet rows every 3–4 px along seams.
-- **Seams between plates**: 1 px dark line with a 1 px light line on its lower/right side.
-- **Hazard stripes**: 45° bands, 3 px yellow / 3 px dark, yellow uses a 3-step ramp, dark uses a 2-step ramp.
+| Семейство | Крупная форма | Кромка, материал и проверка |
+|---|---|---|
+| Камень и кладка | Крупные тёплые пятна связаны через середину плитки. У кирпича поперечный шов смещён. | У шва одна тёмная строка. Блик завершается до второго угла. Проверьте на стене из нескольких рядов и внутреннем углу. У природного боксита четыре рисунка с одинаковым положением краёв. |
+| Руды | Группа из нескольких связанных светлых граней на спокойной породе. | Накладка с прозрачностью поверх `minecraft:block/stone`, сланца или песчаника. Штатные верх и низ наследуются отдельно. В обычной породе и сланце кристаллы расположены по-разному. |
+| Корпуса и стекло | Периметр удерживает вставку из досок, металла или стекла. | Две строки рамки с разным тоном, за ними собственная тень вставки. Снимайте внутреннюю рамку на общей стороне. На стекле проверьте прозрачный центр, угол и отсвет на фоне неба. |
+| Машины | Покажите место работы и непрерывную опору. Подвес, два яруса и горизонтальный станок различаются без окраски. | Вылет крышки на одну единицу и отдельная тень дают глубину. Станина ниже патрона. Примеряйте реальные предметы в рабочей зоне. При движении не должны расходиться торцы и крепления. |
+| Пульты | Разные пропорции основания, передней панели и клавиш. Круглый, наклонный и кнопочный прибор читаются со стороны игрока. | Достаточно одной шкалы или одной клавиши в фокусе. У вычислителя корпус экрана 12 × 8 × 3 с боковыми петлями. У круглого прибора отдельное стекло слота. В мире шкалу рисует клиент. |
+| Секции и площадка | Сохраните общую плоскость стыка. Различайте окно, поперечный двойной обод, вертикальные вставки и уступ. | Боковины должны различаться в сером. Проверяйте пару, повтор по высоте и полную сборку. У большой площадки центр, четыре края и четыре угла образуют общий рисунок. |
+| Дрон и док | Сначала опоры и просветы между лопастями, затем линза и края эмали. | Светлые стойки остаются видны в тени. Ширину подвеса и высоту крепления сверяйте по габаритам модели посылки. Примерьте четыре размера и пустой док. |
+| Предметы | Слиток имеет три плоскости, лист тонкий, самородок цельный. У сырья единая грань, у дроблёного материала — разрывы. | Нативная сетка 16 × 16. Блик объединяет два-три соседних пикселя. Тень подкрашена самим материалом. У незавершённой платы открытый центр, у готовой — стекло, контакт и светлая дуга. |
+| Жидкости и вёдра | Вязкая матовая поверхность отличается от блестящей полосой света и ритмом волн. | Стоячая жидкость имеет кадр 16 × 16, течение 32 × 32. Край и маска ведра находятся на предметной сетке. Проверяйте загрузчик NeoForge, поверхность в стекле и уровни потока. |
 
-## Models
-- Blockbench JSON, elements on a 0.5 px grid, `texture_size` 32 for detailed parts; frames 2 px thick; gears rotated 22.5°/45°.
-- Shared Create textures are referenced, not redrawn: `create:block/axis`, `create:block/axis_top`, `create:block/gearbox`,
-  `create:block/andesite_casing`, `create:block/brass_casing`.
-- Moving parts are separate partial models (`block/<name>/<part>.json`).
-- Item display: `gui` rotation `[30, 45, 0]`, scale `0.625` (vanilla block default) — Create uses the same.
+## Цвет и свет
 
-## QA loop
-For each key texture: `art/tools/qa_sheet.py <id>` puts our texture x8 next to 4–6 related Create textures
-(`art/qa/<id>.png`, git-ignored). Check palette, contrast, outline thickness, light direction, noise and silhouette; iterate.
+[Палитра Ballistix](../art/palettes/ballistix_palettes.png) задаёт общие оттенки. Начальные значения хранятся в [palettes.py](../art/tools/palettes.py). Экспорт создаёт `art/palettes/ballistix_*.gpl`. Наборы загружает [px.py](../art/tools/px.py). Блики на стекле и маленькие аппаратные детали уточняются в [workshop.py](../art/tools/workshop.py) и [tex_items.py](../art/tools/tex_items.py). Если поменять только GPL, следующий экспорт его перезапишет.
+
+| Материал | Тень → свет | Где виднее разница |
+|---|---|---|
+| Дюраль | `#293542 → #fffcf0` | Холодная боковина, широкий светлый срез |
+| Вольфрам | `#231e24 → #e4ccae` | Тёплый графит и короткая бежевая фаска |
+| Вольфрамит | `#2c2227 → #e8e7d5` | Коричневое основание, светлое зерно на сколе |
+| Боксит | `#5a2e24 → #cb916f` | Терракотовый массив, низкоконтрастная внутренняя фактура |
+| Зелёная плата | `#172e32 → #d4ffca` | Холодный край, просвет, контакт тёплого цвета |
+| Красная эмаль | `#4f1f1f → #cc6a57` | Окрашенный край лопасти или выступа |
+
+Свет в рисунке идёт сверху слева. Одного яркого места на небольшой детали обычно достаточно. Сравнивайте соседние плоскости, когда на них падает одинаковый игровой свет. Внутри большого материала изменения тона мягче, чем у шва. Убавляйте зерно, если на расстоянии оно спорит с рабочим узлом. Предупреждающая разметка уместна на открытом крае настила. В деревянной вставке, на камне или приборе она мешает.
+
+## Источники и сборка
+
+* [tex_items.py](../art/tools/tex_items.py) задаёт рисунки строками. Точка оставляет прозрачный пиксель, цифра выбирает тон основного материала, буквы — металл контакта, линзу, лампу и сталь. Силуэт удобно править по строкам с последующей проверкой без сглаживания. В файлах предметов также есть четыре служебные маски и края двух вёдер.
+* [tex_materials.py](../art/tools/tex_materials.py) создаёт камни, покрытия, рамы и CT. Для четырёх всесторонних листов размер 128 × 128. Ещё три направленных листа имеют 32 × 32. У малой шестерни один лист используется при двух направлениях. В сумме это семь изображений на восемь привязок.
+* Для обычной коробки и её граней используйте [mdl.py](../tools/mdl.py) и [parts.py](../tools/parts.py). В `box` южная грань называется `front`. Стандартная проекция удерживает UV в пределах 0…16. При выходе геометрии за пределы блока проверьте фрагменты вручную. Скрытую грань убирайте только при полном перекрытии соседним непрозрачным элементом. У стекла и деталей, которые расходятся при движении, нужны собственные торцы.
+* Узлы с отдельными осями принадлежат `CBPartialModels` и соответствующему рендереру. Модель слота собирается из тех же исходных деталей в выбранной позе. Оси задаёт существующий игровой код. Сверьте промежуточную фазу и положение при отключённом Flywheel. Свечение, спрайт на станке или ротор в одиночку показывают лишь часть сцены.
+* В `view` сначала выберите фронт. Поворот Y 225° подходит для ванильного блока. У южного фасада начните с 45°, затем проверьте силуэт, сдвиг и вид сверху. Модель камеры занимает два яруса и требует меньшего масштаба, чем коробка. В режиме от первого лица держите верхний край ниже линии прицела для обычных предметов. Для переносимой над головой сборки проверьте верх поля зрения, обе руки и камеру со стороны.
+* Для интерфейсов используйте размеры конкретной панели. Четыре листа имеют 256 × 256, у планшета 512 × 256. Проверьте заголовок, перенос подсказки, активную строку, светлый и тёмный фон на EN, RU и UK. Не изменяйте зоны нажатия при правке фона.
+
+## Проверка перед сборкой
+
+Сначала [обновите исходные ресурсы](VISUAL_REVIEW.md#regenerate), затем откройте [смешанную сетку](../art/qa/redesign/index.html#mix), [семейства в сером](../art/qa/redesign/index.html#blind-after-grey), [виды в мире](../art/qa/redesign/index.html#scenes) и [фазы движения](../art/qa/redesign/index.html#motion). Листы в `art/qa/` локальные. Они отражают момент съёмки. После изменения модели или текстуры переснимите соответствующий объект в клиенте.

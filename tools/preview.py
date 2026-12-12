@@ -1,42 +1,59 @@
 """Isometric preview renderer for block/item model JSON (preview only, not shipped).
 
-Resolves create_ballistix models from src/main/resources, create: models/textures from the local
-reference copy (git-ignored), vanilla parents from small built-ins and vanilla textures as flat stand-ins.
+Reads Minecraft and Create resources from local Gradle JARs or CB_REFERENCE/<namespace>_assets.
+Missing textures and dynamic items fail explicitly. This orthographic view does not apply GUI transforms,
+lighting shaders, block entity renderers or connected-texture logic. Use the client for those.
 """
-import json, math, os, random
+import json, math, os
+from functools import lru_cache
+from io import BytesIO
+from pathlib import Path
+from zipfile import ZipFile
 from PIL import Image, ImageDraw
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.join(HERE, "..")
 OURS = os.path.join(REPO, "src", "main", "resources", "assets", "create_ballistix")
-CREATE = os.path.join(REPO, "reference", "create_assets")
+REF = Path(os.getenv("CB_REFERENCE", Path(REPO) / "reference"))
 
-BUILTIN = {
-    "minecraft:block/block": {},
-    "minecraft:block/cube": {"elements": [{"from": [0, 0, 0], "to": [16, 16, 16], "faces": {
-        f: {"texture": "#" + f} for f in ("down", "up", "north", "south", "west", "east")}}]},
-    "minecraft:block/cube_all": {"parent": "minecraft:block/cube", "textures": {
-        f: "#all" for f in ("particle", "down", "up", "north", "south", "west", "east")}},
-    "minecraft:block/cube_column": {"parent": "minecraft:block/cube", "textures": {
-        "particle": "#side", "down": "#end", "up": "#end", "north": "#side", "south": "#side", "west": "#side",
-        "east": "#side"}},
-    "minecraft:item/generated": {"generated": True},
-    "minecraft:item/handheld": {"generated": True},
-    "neoforge:item/bucket": {"generated": True},
-}
-VANILLA_TINT = {"stone": (125, 125, 125), "deepslate": (77, 77, 82), "deepslate_top": (80, 80, 84),
-                "sandstone": (216, 203, 155), "sandstone_top": (222, 210, 165), "sandstone_bottom": (214, 200, 150),
-                "stripped_dark_oak_log_top": (96, 76, 49), "red_concrete": (142, 33, 33),
-                "orange_concrete": (224, 97, 1), "yellow_concrete": (241, 175, 21), "blue_concrete": (45, 47, 143),
-                "brown_concrete": (96, 60, 32), "lime_concrete": (94, 168, 24)}
+
+@lru_cache(None)
+def archive(ns):
+    cache = Path(os.getenv("GRADLE_USER_HOME", Path.home() / ".gradle")) / "caches"
+    props = dict(line.split("=", 1) for line in (Path(REPO) / "gradle.properties").read_text().splitlines()
+                 if "=" in line and not line.startswith("#"))
+    mc = props["minecraft_version"]
+    if ns == "minecraft":
+        path = cache / "neoformruntime" / "artifacts" / f"minecraft_{mc}_client.jar"
+    elif ns == "create":
+        base = cache / "modules-2/files-2.1/com.simibubi.create" / f"create-{mc}" / props["create_version"]
+        path = next(base.glob("*/*-slim.jar"), None)
+    elif ns == "neoforge":
+        base = cache / "modules-2/files-2.1/net.neoforged/neoforge" / props["neo_version"]
+        path = next(base.glob("*/*-universal.jar"), None)
+    else:
+        path = None
+    if not path or not path.is_file():
+        raise FileNotFoundError(f"Need a local {ns} JAR or CB_REFERENCE/{ns}_assets")
+    return ZipFile(path)
+
+
+def resource(ns, path):
+    folder = Path(OURS) if ns == "create_ballistix" else REF / f"{ns}_assets"
+    if (folder / path).is_file():
+        return (folder / path).read_bytes()
+    if ns == "create_ballistix":
+        raise FileNotFoundError(f"{ns}:{path}")
+    try:
+        return archive(ns).read(f"assets/{ns}/{path}")
+    except KeyError:
+        raise FileNotFoundError(f"{ns}:{path}") from None
+
+
+BUILTIN = {"minecraft:builtin/generated": {"generated": True}}
+
+
 _tex_cache = {}
-
-
-def norm(rl, kind):
-    if ":" not in rl:
-        rl = "minecraft:" + rl
-    ns, path = rl.split(":", 1)
-    return ns, path
 
 
 def load_model(rl):
@@ -45,13 +62,9 @@ def load_model(rl):
     if rl in BUILTIN:
         return dict(BUILTIN[rl])
     ns, path = rl.split(":", 1)
-    base = {"create_ballistix": OURS, "create": CREATE}.get(ns)
-    if base is None:
-        raise FileNotFoundError(rl)
-    for cand in (os.path.join(base, "models", path + ".json"),):
-        if os.path.exists(cand):
-            return json.load(open(cand))
-    raise FileNotFoundError(rl)
+    if path == "builtin/entity":
+        raise ValueError(f"{rl} needs an in-game renderer")
+    return json.loads(resource(ns, "models/" + path + ".json"))
 
 
 def resolve(rl):
@@ -61,17 +74,21 @@ def resolve(rl):
     elements = m.get("elements")
     generated = m.get("generated", False)
     parent = m.get("parent")
-    if m.get("loader") == "neoforge:fluid_container":
-        generated = True
+    seen = {rl}
+    if m.get("loader") or m.get("children"):
+        raise ValueError(f"{rl} needs an in-game renderer")
     while parent:
+        if parent in seen:
+            raise ValueError(f"Model inheritance cycle at {parent}")
+        seen.add(parent)
         pm = load_model(parent)
+        if pm.get("loader") or pm.get("children"):
+            raise ValueError(f"{parent} needs an in-game renderer")
         for k, v in pm.get("textures", {}).items():
             textures.setdefault(k, v)
         if elements is None:
             elements = pm.get("elements")
         generated = generated or pm.get("generated", False)
-        if elements is None and parent.startswith("create_ballistix:") and "elements" not in pm:
-            pass
         parent = pm.get("parent")
     return elements or [], textures, generated
 
@@ -91,23 +108,14 @@ def load_tex(rl):
     if ":" not in rl:
         rl = "minecraft:" + rl
     ns, path = rl.split(":", 1)
-    img = None
-    if ns in ("create_ballistix", "create"):
-        base = OURS if ns == "create_ballistix" else CREATE
-        p = os.path.join(base, "textures", path + ".png")
-        if os.path.exists(p):
-            img = Image.open(p).convert("RGBA")
-            if img.height > img.width:  # animated strip: first frame
-                img = img.crop((0, 0, img.width, img.width))
-    if img is None:
-        name = path.split("/")[-1]
-        c = VANILLA_TINT.get(name, (200, 0, 200))
-        rnd = random.Random(name)
-        img = Image.new("RGBA", (16, 16))
-        for y in range(16):
-            for x in range(16):
-                d = rnd.randint(-12, 12)
-                img.putpixel((x, y), tuple(max(0, min(255, ch + d)) for ch in c) + (255,))
+    img = Image.open(BytesIO(resource(ns, "textures/" + path + ".png"))).convert("RGBA")
+    if img.height > img.width:
+        try:
+            meta = json.loads(resource(ns, "textures/" + path + ".png.mcmeta"))
+        except FileNotFoundError:
+            meta = {}
+        if "animation" in meta:
+            img = img.crop((0, 0, img.width, meta["animation"].get("height", img.width)))
     _tex_cache[rl] = img
     return img
 
@@ -134,10 +142,12 @@ NORMALS = {"north": (0, 0, -1), "south": (0, 0, 1), "west": (-1, 0, 0), "east": 
 SHADE = {"up": 1.0, "down": 0.5, "north": 0.8, "south": 0.8, "east": 0.6, "west": 0.6}
 
 
-def rot_point(p, axis, ang, origin):
+def rot_point(p, axis, ang, origin, rescale=False):
     a = math.radians(ang)
     c, s = math.cos(a), math.sin(a)
     x, y, z = (p[i] - origin[i] for i in range(3))
+    if rescale:
+        x, y, z = (v if name == axis else v / c for name, v in zip("xyz", (x, y, z)))
     if axis == "x":
         y, z = y * c - z * s, y * s + z * c
     elif axis == "y":
@@ -163,15 +173,18 @@ def quads_for(rl, offset=(0, 0, 0), xr=0, yr=0, extra=None):
         f, t = e["from"], e["to"]
         r = e.get("rotation")
         for face, fd in e["faces"].items():
-            tr = tex_ref(textures, fd["texture"])
+            link = fd["texture"]
+            tr = tex_ref(textures, link) if link.startswith("#") else link
             if tr is None:
-                continue
+                raise ValueError(f"{rl} has no texture for {fd}")
             img = load_tex(tr)
             uv = fd.get("uv") or auto_uv(face, f, t)
             rotn = fd.get("rotation", 0)
             u0, v0, u1, v1 = uv
-            nu = max(1, int(round(abs(u1 - u0))))
-            nv = max(1, int(round(abs(v1 - v0))))
+            nu = max(1, int(round(abs(u1 - u0) * img.width / 16)))
+            nv = max(1, int(round(abs(v1 - v0) * img.height / 16)))
+            if rotn in (90, 270):
+                nu, nv = nv, nu
             sc = img.width / 16.0
             n = NORMALS[face]
             if r:
@@ -201,7 +214,7 @@ def quads_for(rl, offset=(0, 0, 0), xr=0, yr=0, extra=None):
                     uu = u0 + (u1 - u0) * ss
                     vv = v0 + (v1 - v0) * ww
                     px = min(img.width - 1, max(0, int(uu * sc)))
-                    py = min(img.height - 1, max(0, int(vv * sc)))
+                    py = min(img.height - 1, max(0, int(vv * img.height / 16.0)))
                     col = img.getpixel((px, py))
                     if col[3] < 128:
                         continue
@@ -209,7 +222,7 @@ def quads_for(rl, offset=(0, 0, 0), xr=0, yr=0, extra=None):
                     for (a, bb) in ((s0, w0), (s1, w0), (s1, w1), (s0, w1)):
                         p = face_point(face, f, t, a, bb)
                         if r:
-                            p = rot_point(p, r["axis"], r["angle"], r["origin"])
+                            p = rot_point(p, r["axis"], r["angle"], r["origin"], r.get("rescale", False))
                         p = state_rot(p, xr, yr)
                         p = (p[0] + offset[0] * 16, p[1] + offset[1] * 16, p[2] + offset[2] * 16)
                         pts.append(p)
@@ -234,14 +247,18 @@ def render(parts, size=256, pad=10):
         yr = part[3] if len(part) > 3 else 0
         q, generated, textures = quads_for(rl, off, xr, yr)
         if generated and not q:
-            img = load_tex(tex_ref(textures, "layer0") or "minecraft:missing").resize((size - 2 * pad,) * 2,
-                                                                                         Image.NEAREST)
+            if "layer0" not in textures:
+                raise ValueError(f"{rl} needs an in-game renderer")
             out = Image.new("RGBA", (size, size))
-            out.alpha_composite(img, (pad, pad))
+            for layer in range(5):
+                name = f"layer{layer}"
+                if name in textures:
+                    img = load_tex(tex_ref(textures, name))
+                    out.alpha_composite(img.resize((size - 2 * pad,) * 2, Image.Resampling.NEAREST), (pad, pad))
             return out
         quads += q
     if not quads:
-        return Image.new("RGBA", (size, size))
+        raise ValueError(f"No static geometry for {parts}")
     # painter's algorithm on the quad centroid along the view direction (camera at +x +y +z)
     def depth(q):
         pts = q[0]
@@ -282,3 +299,15 @@ def sheet(entries, cols=6, cell=200, title=None, bg=(38, 41, 48)):
         w = d.textlength(label, font=font)
         d.text((x + (cell - w) / 2, y + cell + 2), label, fill=(210, 210, 210), font=font)
     return out
+
+
+if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("model", help="Resource ID, e.g. create_ballistix:item/nozzle_lathe")
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--size", type=int, default=256)
+    args = parser.parse_args()
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    render([(args.model, (0, 0, 0))], args.size).save(args.output)

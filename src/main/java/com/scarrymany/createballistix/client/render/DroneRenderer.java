@@ -8,6 +8,7 @@ import com.scarrymany.createballistix.content.drone.DroneMode;
 import com.scarrymany.createballistix.content.rocket.WarheadType;
 import com.scarrymany.createballistix.registry.CBBlocks;
 import com.scarrymany.createballistix.registry.CBPartialModels;
+import com.simibubi.create.content.logistics.box.PackageItem;
 
 import net.createmod.catnip.render.CachedBuffers;
 import net.minecraft.client.Minecraft;
@@ -35,8 +36,8 @@ public class DroneRenderer extends EntityRenderer<DroneEntity> {
 	private static final float ARM_NEAR = 2.5f, ARM_FAR = 13.5f, ROTOR_Y = 8f;
 	private static final float MAX_TILT = 28, TILT_PER_SPEED = 30;
 	private static final float WARHEAD_SCALE = 0.32f;
-	/** A package hangs under the legs: its bottom sits this far below the drone's origin, in model blocks. */
-	private static final float CARGO_SCALE = 0.9f, CARGO_DROP = 0.75f * CARGO_SCALE + 0.05f;
+	/** Both attachments meet the underside of the skids at local y = 0. */
+	private static final float CARGO_SCALE = 0.9f;
 	private static final BlockState REFERENCE = Blocks.AIR.defaultBlockState();
 
 	public DroneRenderer(EntityRendererProvider.Context context) {
@@ -66,7 +67,7 @@ public class DroneRenderer extends EntityRenderer<DroneEntity> {
 		WarheadType warhead = drone.getWarhead();
 		if (warhead != null) {
 			ms.pushPose();
-			ms.translate(0.5 - WARHEAD_SCALE / 2, 0.02, 0.5 - WARHEAD_SCALE / 2);
+			ms.translate(0.5 - WARHEAD_SCALE / 2, -WARHEAD_SCALE, 0.5 - WARHEAD_SCALE / 2);
 			ms.scale(WARHEAD_SCALE, WARHEAD_SCALE, WARHEAD_SCALE);
 			Minecraft.getInstance().getBlockRenderer().renderSingleBlock(warheadState(warhead), ms, buffer, light,
 				OverlayTexture.NO_OVERLAY, ModelData.EMPTY, null);
@@ -76,7 +77,7 @@ public class DroneRenderer extends EntityRenderer<DroneEntity> {
 		ItemStack cargo = drone.getCargo();
 		if (!cargo.isEmpty()) {
 			ms.pushPose();
-			ms.translate(0.5, -CARGO_DROP, 0.5);
+			ms.translate(0.5, -PackageItem.getHeight(cargo) * CARGO_SCALE, 0.5);
 			ms.scale(CARGO_SCALE, CARGO_SCALE, CARGO_SCALE);
 			CargoDropRenderer.renderPackage(cargo, drone.level(), ms, buffer, light);
 			ms.popPose();

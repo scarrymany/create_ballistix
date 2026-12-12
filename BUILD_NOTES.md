@@ -1,5 +1,9 @@
 # Build notes for the local agent
 
+For the 1.2.1 artwork, see the [visual review and regeneration steps](docs/VISUAL_REVIEW.md),
+[object coverage](docs/visual_coverage.csv) and [technical coverage](docs/visual_technical.csv).
+The review uses Create 6.0.10-281 and includes the client and server checks from 2026-12-12.
+
 This addon was written in a sandbox that could not download Minecraft, NeoForge or Create. The first local
 build (2026-12-11) needed one compile fix and three resource fixes (see CHANGELOG.md); `build`,
 `runGameTestServer` and `runClient` now run cleanly. The notes below are kept for whoever works on it next.
@@ -14,7 +18,7 @@ What *was* run in the sandbox:
 ```
 ./gradlew --refresh-dependencies dependencies --configuration compileClasspath   # resolves the Create build
 ./gradlew build                 # compile + JUnit tests (physics)
-./gradlew runGameTestServer     # 7 GameTests in gametest/CBGameTests; exits non-zero on a failure
+./gradlew runGameTestServer     # 21 GameTests in gametest/CBGameTests; exits non-zero on a failure
 ./gradlew runClient
 ```
 There is **no `runData` step**. All resources are written by Python generators straight into
@@ -30,13 +34,15 @@ Run from the repository root. Python 3.10+ with Pillow and numpy (`pip install p
 
 | command | writes |
 |---|---|
-| `python3 art/tools/gen_textures.py` | the 148 PNG textures in `assets/create_ballistix/textures` |
+| `python -I art/tools/gen_textures.py` | 163 PNG textures under `assets/create_ballistix/textures` and the project logo |
+| `python -I tools/gen_resources.py --visual-only` | blockstates, block and item models |
+| `python -I tools/check_visuals.py` | checks asset references, registry coverage and both CSV files against the sources |
 | `python3 tools/gen_resources.py` | blockstates, block/item models, loot tables, recipes, tags, worldgen, damage types, `sounds.json`, particles, en_us/ru_ru/uk_ua lang, Ponder `.nbt` scenes and the GameTest `platform.nbt` |
 | `python3 art/tools/gen_sounds.py` | the 21 synthesised `.ogg` sounds |
 | `python3 tools/gen_recipe_docs.py` | `docs/RECIPES.md` |
 | `python3 tools/preview_sheets.py <dir>` | preview contact sheets (not part of the mod) |
 
-`gen_resources.py` regenerates its files completely and fails loudly on a missing texture or a missing
+Without `--visual-only`, `gen_resources.py` regenerates its files completely and fails loudly on a missing texture or a missing
 ru/uk translation of a Ponder line. Ponder text is written in `CBPonderScenes.java`; the lang files are built
 from it, so edit the Java and rerun the generator.
 
@@ -51,7 +57,7 @@ comparison. They are **All Rights Reserved** and must never be committed.
 | ModDevGradle | 2.0.141 |
 | Gradle | 8.14.3 |
 | Parchment | 2024.11.17 |
-| Create | 6.0.10 (`create_version=6.0.10-+`; pin the build number after the first resolve) |
+| Create | 6.0.10 (`create_version=6.0.10-281`) |
 | Ponder | 1.0.82 |
 | Flywheel | 1.0.6 |
 | Registrate | MC1.21-1.3.0+67 |
@@ -59,7 +65,7 @@ comparison. They are **All Rights Reserved** and must never be committed.
 | CC: Tweaked | 1.116.1 |
 | EMI, Jade | not verified; check maven.terraformersmc.com and Modrinth's maven |
 
-## 4. Likely compile hotspots
+## 4. Likely compile hotspots in the original sandbox
 Everything was written against the cloned sources of Create 6.0.10, Ponder, Flywheel, Registrate, NeoForge 21.1
 and EMI 1.1.22, but not compiled. In rough order of risk:
 1. **Vanilla names under Parchment**: `Level#explode` overloads, `ServerLevel#sendParticles`, the `Explosion`
@@ -75,7 +81,7 @@ and EMI 1.1.22, but not compiled. In rough order of risk:
 
 Fix forward and keep the behaviour. If a fix needs a gameplay change, record it in DECISIONS.md.
 
-## 5. Not verified here
+## 5. Checks left open in the original sandbox
 - The game itself: client start, textures and models in game, block shapes, renderers, Ponder scenes, sounds.
 - The 7 GameTests (written, not run).
 - Dedicated server start (check that no client class is touched from common code).

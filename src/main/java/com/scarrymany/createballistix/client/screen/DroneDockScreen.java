@@ -2,6 +2,7 @@ package com.scarrymany.createballistix.client.screen;
 
 import javax.annotation.Nullable;
 
+import com.scarrymany.createballistix.CreateBallistix;
 import com.scarrymany.createballistix.config.CBConfigs;
 import com.scarrymany.createballistix.config.CBServerConfig;
 import com.scarrymany.createballistix.content.drone.DroneDockBlockEntity;
@@ -13,6 +14,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -22,9 +24,9 @@ import net.neoforged.neoforge.network.PacketDistributor;
  */
 public class DroneDockScreen extends Screen {
 	private static final int W = 230, H = 150;
-	private static final int BEZEL = 0xFF1C1E21, PANEL = 0xFF14181C, FRAME = 0xFF3A3F45;
-	private static final int TEXT = 0xFFE6E6E6, DIM = 0xFF8A8A8A, ALERT = 0xFFFF6A5A, GOOD = 0xFF9EE6A0,
-		ACCENT = 0xFFE8C470;
+	private static final ResourceLocation BG = CreateBallistix.asResource("textures/gui/drone_dock.png");
+	private static final int TEXT = 0xFFE6E6E6, DIM = 0xFFB4CBD5, ALERT = 0xFFFF8970, GOOD = 0xFF9EE6A0,
+		ACCENT = 0xFF1F3042;
 	private static final double MAX_REACH_SQR = 64;
 	private static final int LINE = 13;
 	private static final String KEY = "create_ballistix.dock.";
@@ -98,15 +100,13 @@ public class DroneDockScreen extends Screen {
 	@Override
 	public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTicks) {
 		super.renderBackground(g, mouseX, mouseY, partialTicks);
-		g.fill(left - 2, top - 2, left + W + 2, top + H + 2, FRAME);
-		g.fill(left, top, left + W, top + H, BEZEL);
-		g.fill(left + 6, top + 6, left + W - 6, top + H - 6, PANEL);
+		g.blit(BG, left, top, 0, 0, W, H);
 	}
 
 	@Override
 	public void render(GuiGraphics g, int mouseX, int mouseY, float partialTicks) {
 		super.render(g, mouseX, mouseY, partialTicks);
-		g.drawString(font, title, left + 12, top + 12, ACCENT, false);
+		g.drawString(font, title, left + 12, top + 8, ACCENT, false);
 
 		DroneEntity drone = be.findDrone();
 		ItemStack cargo = be.getCargo();
@@ -126,9 +126,9 @@ public class DroneDockScreen extends Screen {
 
 		if (cfg != null) {
 			String problem = DroneDockBlockEntity.problem(drone, cargo, distance, cfg);
-			g.drawString(font, Component.translatable(KEY + (problem == null ? "ready" : problem),
+			g.drawWordWrap(font, Component.translatable(KEY + (problem == null ? "ready" : problem),
 				cfg.droneCargoRange.get(), Math.round(needed * 100)), left + 12, y + 4 * LINE + 4,
-				problem == null ? GOOD : ALERT, false);
+				W - 24, problem == null ? GOOD : ALERT);
 		}
 
 		int fieldRow = top + H - 30;
@@ -138,7 +138,7 @@ public class DroneDockScreen extends Screen {
 
 	private void row(GuiGraphics g, String key, Component value, int color, int y) {
 		g.drawString(font, Component.translatable(KEY + key), left + 12, y, DIM, false);
-		g.drawString(font, value, left + 100, y, color, false);
+		g.drawString(font, value, left + 105, y, color, false);
 	}
 
 	@Override

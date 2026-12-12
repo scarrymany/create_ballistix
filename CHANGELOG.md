@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.2.1 - 2026-12-12
+
+### Changed
+- Redesigned the workshop machines, consoles, building blocks, modular parts, drone and dock.
+- Redrew the inventory icons, fluid surfaces, bucket contents and interfaces. Manufacturing stages now have distinct silhouettes.
+- Adjusted the in-hand views and the inventory scale of assembled items.
+
+### Fixed
+- Placing Launch Plating blocks next to each other could crash the client while it connected the textures.
+- Drone cargo and suspension lines now meet the package model at each size.
+- Inventory models stay inside their slots. Long help text on the Targeting Computer stays inside its panel.
+
+This release keeps the existing block and item IDs, recipes, world data and gameplay rules. It adds no dependencies.
+
 ## 1.2.0 - 2026-12-11
 
 ### Added

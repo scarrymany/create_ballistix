@@ -1,376 +1,206 @@
-"""Rocket segment textures. Hull faces use columns 2..13 (the hull is a 12 px column)."""
-from px import *
+"""Native-scale panels for the stack. Every sprite is a separate, editable 16 px drawing."""
+from px import R, new, put, rect, hline, vline, bevel, frame
+from workshop import B, C, D, T as STEEL, E, W, L, G, stamp, turned
 
 T = {}
 
 
-def reg(name, img, mcmeta=None):
-    T[name] = (img, mcmeta)
+def reg(name, im, meta=None):
+    T["block/" + name] = (im, meta)
 
 
-import math
-
-from shade import Field, stretch, fbm, value_noise, bevel_box, recess
-
-DUR = stretch(R.dur, 15)
-TUN = stretch(R.tun, 15)
-RED = stretch(R.red, 12)
-HY = stretch(R.hy, 10)
-HD = stretch(R.hd, 7)
-GLOW = stretch(R.glow, 10)
-CIRC = stretch(R.circ, 10)
-FUEL = stretch(R.fuel, 10)
-PROP = stretch(R.prop, 10)
+def skin(r=D):
+    im = new(fill=r[4])
+    for x, i in enumerate((2, 4, 3, 5, 4, 5, 6, 5, 5, 4, 4, 3, 4, 2, 4, 2)):
+        vline(im, x, 0, 15, r[i])
+    hline(im, 2, 13, 0, r[3])
+    hline(im, 4, 11, 15, r[2])
+    return im
 
 
-def q(ramp, v):
-    return ramp[int(round(max(0.0, min(1.0, v)) * (len(ramp) - 1)))]
+def joint():
+    im = skin(STEEL)
+    for y, k in [(0, 5), (1, 2), (2, 4), (12, 6), (13, 4), (14, 2), (15, 1)]:
+        hline(im, 2, 13, y, STEEL[k])
+    hline(im, 4, 7, 0, D[6])
+    hline(im, 4, 7, 13, D[5])
+    return im
 
 
-# ------------------------------------------------------------------ hull panels
-# The hull is a 12 px square column (x 2..13 on every side face). Panels are flat plates, so the shading is a soft
-# top-to-bottom falloff, a lit left edge and a shaded right edge (the column's corners), brushed grain, one riveted
-# seam across the middle.
-
-def hull_field(seed=1, base=.6, seam=8, rivets=True, grain=.1):
-    n = fbm(seed)
-    f = Field()
-    for x, y in f.each():
-        v = base + (n[x, y] - .5) * grain + .07 * (1 - y / 15) - .03
-        if x in (2, 3):
-            v += (.1, .05)[x - 2]
-        if x in (12, 13):
-            v -= (.06, .12)[x - 12]
-        f[x, y] = v
-    if seam is not None:
-        for x in range(16):
-            f.add(x, seam, -.26)
-            f.add(x, seam + 1, .12)
-        if rivets:
-            for x in range(4, 13, 3):
-                f.add(x, seam + 2, .2)
-                f.add(x, seam + 3, -.1)
-                f.add(x, seam - 2, .2)
-                f.add(x, seam - 1, -.08)
-    return f
+def cap(r=D):
+    im = new(fill=r[2])
+    bevel(im, 2, 2, 13, 13, r, 4)
+    frame(im, 4, 4, 11, 11, r[2], r[6])
+    rect(im, 5, 5, 10, 10, STEEL[3])
+    bevel(im, 6, 6, 9, 9, STEEL, 4)
+    return im
 
 
-def hull(seed=1, ramp=None, **kw):
-    return hull_field(seed, **kw).to_image(ramp or DUR)
-
-
-def paint_band(img, f, y0, y1, ramp, base=.55):
-    """A painted band over the hull: keeps the hull's light falloff, adds a lit top lip and a dark bottom lip."""
-    for y in range(y0, y1 + 1):
-        for x in range(16):
-            v = base + (f[x, y] - .6) * .8
-            if y == y0:
-                v += .14
-            if y == y1:
-                v -= .16
-            put(img, x, y, q(ramp, v))
-
-
-def end_cap(ramp=None, centre_ramp=None):
-    """Top/bottom face: a docking plate with a recessed ring and four bolts, lit from the top-left."""
-    ramp = ramp or DUR
-    f = Field(v=.55)
-    n = fbm(5)
-    for x, y in f.each():
-        f[x, y] = .55 + (n[x, y] - .5) * .1 + .06 * (1 - (x + y) / 30)
-    bevel_box(f, 2, 2, 13, 13, .55, lit=.16, dark=.24)
-    for x, y in f.each():
-        if 2 < x < 13 and 2 < y < 13:
-            f.add(x, y, (n[x, y] - .5) * .1 + .04 * (1 - (x + y) / 30))
-    recess(f, 5, 5, 10, 10, .22)
-    for x in range(6, 10):
-        for y in range(6, 10):
-            f.add(x, y, -.12)
-    for (x, y) in ((3, 3), (12, 3), (3, 12), (12, 12)):
-        f[x, y] = .9
-    img = f.to_image(ramp)
-    return img
-
-
-def band_tex():
-    """Joint band: dark tungsten strap with a bolt every 4 px (any 1.5 px slice of it reads the same)."""
-    f = Field()
-    for x, y in f.each():
-        k = x % 4
-        v = .42 + (.05 if y % 2 else 0)
-        if k == 1:
-            v = .82
-        elif k == 2:
-            v = .2
-        f[x, y] = v
-    return f.to_image(TUN)
-
-
-def rail_tex():
-    f = Field()
-    for x, y in f.each():
-        v = (.7, .45, .55, .3)[x % 4] - .03 * (y % 4 == 3) + .06 * (y % 4 == 0)
-        f[x, y] = v
-    return f.to_image(DUR)
-
-
-def window_tex():
-    img = new()
-    f = Field()
-    for x, y in f.each():
-        f[x, y] = .25 + .06 * (1 - y / 15)
-        if 0.35 < (x + y) / 30 < .5:
-            f.add(x, y, .3)
-    glass = [(0x1d, 0x3a, 0x44, 255), (0x2a, 0x55, 0x60, 255), (0x3c, 0x76, 0x80, 255), (0x58, 0x9c, 0xa3, 255),
-             (0x8c, 0xc8, 0xc6, 255), (0xd2, 0xee, 0xe6, 255)]
-    f.to_image(stretch(glass, 10), img=img)
-    for i in range(16):  # tungsten frame on every edge (the window box is 6 px wide)
-        for (x, y, v) in ((i, 0, .7), (i, 15, .15), (0, i, .6), (15, i, .2)):
-            put(img, x, y, q(TUN, v))
-    return img
-
-
-def pipe_tex():
-    f = Field()
-    for x, y in f.each():
-        f[x, y] = (.78, .55, .3, .5)[x % 4] - (.2 if y % 8 == 0 else 0)
-    return f.to_image(stretch(R.brass[1:8], 12))
-
-
-# ------------------------------------------------------------------ segments
-
-def nose_cone():
-    """Skin of the nose panels (v 3..15 of the texture is used): red tip, white body, one red stripe."""
-    f = hull_field(11, seam=None)
-    img = f.to_image(DUR)
-    paint_band(img, f, 0, 6, RED, .6)
+def structure():
+    skin_tile = skin()
+    for x in (4, 11):
+        vline(skin_tile, x, 2, 13, D[3])
+    hline(skin_tile, 5, 10, 2, D[5])
+    hline(skin_tile, 5, 7, 2, D[7])
+    reg("rocket_hull", skin_tile)
+    reg("rocket_hull_end", cap())
+    reg("rocket_band", joint())
+    rails = turned(D)
+    for x in (3, 12):
+        vline(rails, x, 0, 15, STEEL[1])
+        vline(rails, x+1, 0, 15, D[6])
+    reg("rocket_rail", rails)
+    pipe = turned(C)
+    for x, k in ((3, 6), (4, 4), (6, 7), (10, 2), (11, 1), (12, 4)):
+        vline(pipe, x, 0, 15, C[k])
+    reg("rocket_pipe", pipe)
+    nose = skin()
+    frame(nose, 5, 3, 10, 9, D[6], D[3])
+    for y, k in ((9, 2), (10, 6), (11, 5), (12, 4), (13, 2)):
+        hline(nose, 2, 13, y, E[k])
+    hline(nose, 4, 6, 10, C[7])
+    reg("nose_cone", nose)
+    tip = turned(E)
+    bevel(tip, 6, 6, 9, 9, E, 4)
+    reg("nose_cone_tip", tip)
+    fin = skin(STEEL)
     for x in range(16):
-        put(img, x, 7, q(RED, .2))
-    paint_band(img, f, 11, 12, RED, .5)
-    return img
+        vline(fin, x, 10, 13, E[5] if x%4 else E[4])
+        put(fin, x, 9, E[6])
+        put(fin, x, 14, STEEL[1])
+    reg("fin_section_fin", fin)
+    im = skin()
+    bevel(im, 4, 3, 11, 12, STEEL, 4)
+    for y in (4, 6, 8, 10):
+        hline(im, 5, 10, y, STEEL[1])
+    reg("guidance_module", im)
+    lens = new(fill=STEEL[2])
+    bevel(lens, 4, 4, 11, 11, B, 4)
+    stamp(lens, 5, 5, ("222211", "166531", "165431", "144451", "123551", "111122"), L)
+    put(lens, 7, 6, L[6])
+    reg("rocket_window", lens)
+    joint_tile = joint()
+    for y, k in ((5, 5), (6, 3), (7, 1), (8, 1), (9, 4), (10, 2)):
+        hline(joint_tile, 1, 14, y, STEEL[k])
+    for x in (4, 10):
+        stamp(joint_tile, x, 5, ("65", "54", "22", "11", "54", "21"), B)
+    reg("stage_separator", joint_tile)
 
 
-def nose_tip():
-    f = Field()
-    for x, y in f.each():
-        f[x, y] = .6 + .2 * (1 - (x + y) / 30)
-    bevel_box(f, 0, 0, 15, 15, .55, lit=.2, dark=.3)
-    return f.to_image(RED)
+def colours():
+    # Repeated motifs distinguish the five variants at one or two blocks' distance.
+    coral = skin(E)
+    hline(coral, 2, 13, 4, E[6])
+    hline(coral, 2, 13, 11, E[1])
+    stamp(coral, 5, 5, ("..76..", ".7765.", "765554", "665544", ".5443.", "..33.."), D)
+    reg("he_warhead", coral)
+    copper = skin(C)
+    for y in (2, 6, 10):
+        hline(copper, 2, 13, y, C[6])
+        hline(copper, 4, 7, y, C[7])
+        hline(copper, 2, 13, y+1, C[4])
+        hline(copper, 2, 13, y+2, C[2])
+        hline(copper, 2, 13, y+3, STEEL[2])
+    reg("incendiary_warhead", copper)
+    blue = skin(L)
+    for x in (4, 7, 10):
+        bevel(blue, x-1, 3, x+1, 12, L, 4)
+        vline(blue, x, 4, 10, L[4])
+        put(blue, x, 4, L[6])
+    reg("cluster_warhead", blue)
+    graphite = skin(STEEL)
+    bevel(graphite, 4, 2, 11, 10, STEEL, 3)
+    vline(graphite, 7, 3, 8, STEEL[1])
+    vline(graphite, 8, 3, 8, STEEL[4])
+    for y in (4, 8):
+        hline(graphite, 5, 6, y, STEEL[6])
+        hline(graphite, 9, 10, y, STEEL[5])
+    reg("bunker_buster_warhead", graphite)
+    gold = new(fill=W[2])
+    bevel(gold, 3, 3, 12, 12, B, 5)
+    frame(gold, 4, 4, 11, 11, B[4], B[6])
+    stamp(gold, 5, 5, ("665532", "643322", "532223", "432234", "322344", "223455"), W)
+    reg("mining_charge_warhead", gold)
+    flare = skin(STEEL)
+    for x in (4, 7, 10):
+        stamp(flare, x, 4, ("65", "43", "21", "54", "32", "21", "32", "21"), C)
+    reg("decoy_dispenser", flare)
+
+def vessels():
+    im = skin()
+    bevel(im, 5, 2, 10, 13, STEEL, 3)
+    rect(im, 6, 3, 9, 12, L[1])
+    stamp(im, 6, 3, ("3521", "4211", "1112"), L)
+    stamp(im, 6, 6, ("6764", "5654", "4543", "3432", "3432", "2321", "1211"), B)
+    reg("liquid_fuel_tank", im)
+    engine = skin(STEEL)
+    bevel(engine, 4, 2, 11, 7, STEEL, 3)
+    for x in (5, 7, 9):
+        vline(engine, x, 3, 6, STEEL[1])
+        vline(engine, x+1, 3, 6, STEEL[5])
+    reg("liquid_rocket_engine", engine)
+    bell = skin(STEEL)
+    for y, k in ((9, 2), (10, 5), (11, 3), (12, 2), (13, 4), (14, 4), (15, 1)):
+        hline(bell, 2, 13, y, STEEL[k])
+    hline(bell, 5, 7, 14, STEEL[6])
+    reg("rocket_nozzle_bell", bell)
+    inside = cap(STEEL)
+    frame(inside, 4, 4, 11, 11, STEEL[6], STEEL[2])
+    frame(inside, 5, 5, 10, 10, C[1], C[4])
+    rect(inside, 6, 6, 9, 9, STEEL[0])
+    reg("rocket_nozzle_inside", inside)
+    for stage in ("empty", "uncured", "cured"):
+        stripes = skin()
+        cap_tile = cap()
+        frame(cap_tile, 4, 4, 11, 11, STEEL[1], STEEL[4])
+        rect(cap_tile, 5, 5, 10, 10, STEEL[0])
+        if stage == "empty":
+            frame(stripes, 5, 4, 10, 10, D[2], D[6])
+            rect(stripes, 6, 5, 9, 9, STEEL[2])
+            hline(stripes, 6, 9, 9, STEEL[4])
+        elif stage == "uncured":
+            for y, k in ((5, 5), (6, 4), (7, 3), (8, 4), (9, 2)):
+                hline(stripes, 2, 13, y, C[k])
+            stamp(stripes, 6, 5, ("6766", "5565", "4654", "5543", "3422"), R.nit)
+            stamp(cap_tile, 5, 5, ("445543", "566554", "655444", "554434", "443434", "333232"), R.nit)
+        else:
+            for y in (3, 9):
+                hline(stripes, 2, 13, y, STEEL[4])
+                hline(stripes, 2, 13, y+1, STEEL[2])
+                hline(stripes, 2, 13, y+2, STEEL[1])
+            stamp(stripes, 6, 6, ("...6", "6.65", ".55."), G)
+            bevel(cap_tile, 4, 4, 11, 11, STEEL, 3)
+            frame(cap_tile, 6, 6, 9, 9, STEEL[1], STEEL[5])
+        reg("solid_rocket_motor_" + stage, stripes)
+        reg("solid_rocket_motor_top_" + stage, cap_tile)
 
 
-def guidance():
-    f = hull_field(21)
-    img = f.to_image(DUR)
-    # vent grille under the seam, and a status lamp
-    for y in (11, 13):
-        for x in range(4, 12):
-            put(img, x, y, q(TUN, .2))
-            put(img, x, y + 1, q(DUR, .78))
-    put(img, 12, 3, GLOW[7])
-    put(img, 12, 4, GLOW[3])
-    put(img, 3, 3, CIRC[8])
-    return img
-
-
-def warhead(kind):
-    if kind == "bunker_buster":
-        f = hull_field(31, base=.5)
-        img = f.to_image(TUN)
-        for y in range(3, 7):
-            for x in range(16):
-                ramp, v = (HY, .7) if (x + y) % 6 < 3 else (HD, .45)
-                put(img, x, y, q(ramp, v + (.12 if y == 3 else -.15 if y == 6 else 0)))
-        paint_band(img, f, 11, 12, TUN, .3)
-        return img
-    f = hull_field(32)
-    img = f.to_image(DUR)
-    col = {"he": RED, "incendiary": GLOW, "cluster": CIRC, "mining_charge": HY}[kind]
-    paint_band(img, f, 2, 6, col, .55 if kind != "incendiary" else .5)
-    stencil = q(R.nit, 1.0) if kind != "mining_charge" else q(TUN, .2)
-    if kind == "he":
-        for x in (4, 5, 7, 9, 10, 12):
-            put(img, x, 4, stencil)
-    elif kind == "incendiary":
-        for x, h in ((4, 1), (6, 2), (8, 1), (10, 2), (12, 1)):
-            for y in range(5 - h, 6):
-                put(img, x, y, GLOW[8] if y == 5 - h else GLOW[6])
-    elif kind == "cluster":
-        for x in range(4, 13, 3):
-            put(img, x, 4, stencil)
-            put(img, x + 1, 4, stencil)
-    elif kind == "mining_charge":
-        for x in range(3, 13, 3):
-            put(img, x, 4, stencil)
-            put(img, x + 1, 5, stencil)
-            put(img, x + 2, 4, stencil)
-    paint_band(img, f, 12, 12, col, .45)
-    return img
-
-
-def fuel_tank():
-    f = hull_field(41, seam=None)
-    img = f.to_image(DUR)
-    paint_band(img, f, 6, 9, FUEL, .55)
-    for x in range(4, 13, 2):  # stencil ticks on the fuel band
-        put(img, x, 7, q(FUEL, .9))
-    for y in (2, 13):
-        for x in range(4, 13, 3):
-            put(img, x, y, q(DUR, .86))
-            put(img, x, y + 1, q(DUR, .4))
-    return img
-
-
-def engine_housing():
-    f = hull_field(51, base=.48, seam=12)
-    img = f.to_image(TUN)
-    # two turbopump feed lines in duralumin, shaded as round pipes
-    for x0 in (4, 10):
-        for y in range(1, 11):
-            put(img, x0, y, q(DUR, .78 - .02 * y))
-            put(img, x0 + 1, y, q(DUR, .5 - .02 * y))
-        put(img, x0, 5, q(DUR, .95))
-    return img
-
-
-def nozzle_bell():
-    """Bell skin: heat-darkened steel, lighter near the throat (top), a straw-to-blue heat tint near the rim."""
-    f = Field()
-    for x, y in f.each():
-        f[x, y] = .62 - .3 * (y / 15) + (.08 if x % 4 == 0 else 0) - (.06 if x % 4 == 2 else 0)
-    img = f.to_image(TUN)
-    for x in range(16):  # heat tint on the rim rows (the bell rings sample v 10..16)
-        put(img, x, 15, q(GLOW, .22))
-        put(img, x, 11, q(TUN, .2))
-    return img
-
-
-def nozzle_inside():
-    f = Field()
-    for x, y in f.each():
-        d = math.hypot(x - 7.5, y - 7.5) / 8
-        f[x, y] = .05 + .3 * d
-    img = f.to_image(TUN)
-    for x in range(6, 10):
-        for y in range(6, 10):
-            put(img, x, y, q(GLOW, .3 - .05 * math.hypot(x - 7.5, y - 7.5)))
-    return img
-
-
-def motor_side(fill):
-    f = hull_field(61, seam=None)
-    img = f.to_image(DUR)
-    paint_band(img, f, 4, 6, RED, .55)
-    if fill == "empty":
-        for x in range(4, 13, 2):
-            put(img, x, 11, q(DUR, .25))
-    else:
-        ramp = PROP if fill == "uncured" else CIRC
-        paint_band(img, f, 10, 12, ramp, .55)
-    return img
-
-
-def motor_top(fill):
-    img = end_cap()
-    f = Field()
-    if fill == "empty":
-        for x, y in f.each():
-            f[x, y] = .08 + .1 * math.hypot(x - 7.5, y - 7.5) / 4
-        f.to_image(TUN, mask=lambda x, y: 5 < x < 10 and 5 < y < 10, img=img)
-    else:
-        n = fbm(9 if fill == "uncured" else 19)
-        ramp = PROP if fill == "uncured" else stretch(R.prop[:5], 8)
-        for x, y in f.each():
-            f[x, y] = .55 + (n[x, y] - .5) * .5 + .15 * (1 - (x + y) / 30)
-        f.to_image(ramp, mask=lambda x, y: 5 < x < 10 and 5 < y < 10, img=img)
-    return img
-
-
-def fin():
-    """Fin plate: u runs along the fin's span, v down its height; a red leading edge on top, lit top-left."""
-    f = Field()
-    n = fbm(71)
-    for x, y in f.each():
-        f[x, y] = .6 + (n[x, y] - .5) * .1 + .08 * (1 - y / 15)
-    bevel_box(f, 0, 0, 15, 15, 0, lit=.15, dark=.25, inner=False)
-    for x, y in f.each():
-        if 0 < x < 15 and 0 < y < 15:
-            f.add(x, y, .6 + (n[x, y] - .5) * .1 + .08 * (1 - y / 15))
-    img = f.to_image(DUR)
-    paint_band(img, f, 0, 4, RED, .6)
-    for y in range(6, 15, 3):  # rib rivets
-        put(img, 3, y, q(DUR, .9))
-        put(img, 12, y, q(DUR, .9))
-    return img
-
-
-def separator():
-    f = hull_field(81, seam=None)
-    img = f.to_image(DUR)
-    for y in range(6, 10):
-        for x in range(16):
-            ramp, v = (HY, .7) if (x + y) % 6 < 3 else (HD, .45)
-            put(img, x, y, q(ramp, v + (.12 if y == 6 else -.18 if y == 9 else 0)))
-    return img
-
-
-def flame(core, hot, outer):
-    """Exhaust flame sheet (translucent, emissive): bright core fading downwards."""
-    img = new()
-    for y in range(16):
-        for x in range(16):
-            dx = abs(x - 7.5) / 8
-            t = y / 15
-            a = max(0.0, 1 - dx * (1.4 + t)) * (1 - 0.65 * t)
-            if a <= 0.05:
-                continue
-            c = core if dx < 0.25 and t < 0.6 else hot if dx < 0.5 else outer
-            put(img, x, y, c[:3] + (int(255 * min(1, a + 0.15)),))
-    return img
+def plume(name, cold):
+    # Two crossed, double-sided sprites. Short, staggered tongues keep the tip clear of the tile edge.
+    strip = new(16, 16*6)
+    for i in range(6):
+        im = new()
+        widths = (3, 4, 4, 5, 4, 4, 3, 3, 2, 2, 2, 1, 1, 1, 0, 0)
+        for y, width in enumerate(widths):
+            if y > 10 and i%3 == 1:
+                width = max(0, width-1)
+            mid = 8 + (0, 1, 0, 0, -1, 0)[(i+y//4)%6] * int(y>=5)
+            for x in range(mid-width, mid+width):
+                d = abs(x+.5-mid)
+                n = max(1, min(6, 7-int(d*3/width+y/3)))
+                if (x+i*2-y) % 8 == 0:
+                    n = min(6, n+1)
+                c = L[n] if cold and y < 4 and n <= 5 else R.glow[n]
+                put(im, x, y, c[:3]+(min(250, 270-13*y + (18 if d<1 else -35)),))
+        for x, y in ((5, 10), (10, 12)):
+            put(im, x, y+i%3, R.glow[4][:3]+(146-i*19,))
+        strip.paste(im, (0, i*16))
+    reg(name, strip, {"animation": {"frametime": 2, "interpolate": True}})
 
 
 def build():
-    reg("block/rocket_hull", hull())
-    reg("block/rocket_hull_end", end_cap())
-    reg("block/rocket_band", band_tex())
-    reg("block/rocket_rail", rail_tex())
-    reg("block/rocket_window", window_tex())
-    reg("block/rocket_pipe", pipe_tex())
-    reg("block/nose_cone", nose_cone())
-    reg("block/nose_cone_tip", nose_tip())
-    reg("block/guidance_module", guidance())
-    for k in ("he", "incendiary", "cluster", "bunker_buster", "mining_charge"):
-        reg(f"block/{k}_warhead", warhead(k))
-    reg("block/liquid_fuel_tank", fuel_tank())
-    reg("block/liquid_rocket_engine", engine_housing())
-    reg("block/rocket_nozzle_bell", nozzle_bell())
-    reg("block/rocket_nozzle_inside", nozzle_inside())
-    for f in ("empty", "uncured", "cured"):
-        reg(f"block/solid_rocket_motor_{f}", motor_side(f))
-        reg(f"block/solid_rocket_motor_top_{f}", motor_top(f))
-    reg("block/fin_section_fin", fin())
-    reg("block/stage_separator", separator())
-    g = R.glow
-    fl = flame(g[6], g[4], g[2])
-    frames = new(16, 64)
-    for i in range(4):  # flicker animation
-        f = fl.copy()
-        r = rng(i)
-        for _ in range(10):
-            x, y = r.randrange(16), r.randrange(16)
-            p = get(f, x, y)
-            if p[3]:
-                put(f, x, y, g[6][:3] + (p[3],) if r.random() < .5 else g[3][:3] + (p[3],))
-        frames.paste(f, (0, i * 16))
-    reg("block/engine_flame", frames, {"animation": {"frametime": 2, "interpolate": True}})
-    sf = flame(g[5], g[4], g[3])
-    frames2 = new(16, 64)
-    for i in range(4):
-        f = sf.copy()
-        r = rng(10 + i)
-        for _ in range(12):
-            x, y = r.randrange(16), r.randrange(16)
-            p = get(f, x, y)
-            if p[3]:
-                put(f, x, y, g[6][:3] + (p[3],))
-        frames2.paste(f, (0, i * 16))
-    reg("block/motor_flame", frames2, {"animation": {"frametime": 2, "interpolate": True}})
+    structure()
+    colours()
+    vessels()
+    plume("engine_flame", True)
+    plume("motor_flame", False)

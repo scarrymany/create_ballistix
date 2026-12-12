@@ -5,7 +5,7 @@
       "y": 180
     },
     "facing=north,powered=true": {
-      "model": "create_ballistix:block/launch_controller",
+      "model": "create_ballistix:block/launch_controller_powered",
       "y": 180
     },
     "facing=east,powered=false": {
@@ -13,21 +13,21 @@
       "y": 270
     },
     "facing=east,powered=true": {
-      "model": "create_ballistix:block/launch_controller",
+      "model": "create_ballistix:block/launch_controller_powered",
       "y": 270
     },
     "facing=south,powered=false": {
       "model": "create_ballistix:block/launch_controller"
     },
     "facing=south,powered=true": {
-      "model": "create_ballistix:block/launch_controller"
+      "model": "create_ballistix:block/launch_controller_powered"
     },
     "facing=west,powered=false": {
       "model": "create_ballistix:block/launch_controller",
       "y": 90
     },
     "facing=west,powered=true": {
-      "model": "create_ballistix:block/launch_controller",
+      "model": "create_ballistix:block/launch_controller_powered",
       "y": 90
     }
   }

@@ -1,6 +1,7 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/cube_column",
   "textures": {
-    "all": "create_ballistix:block/tungsten_block"
+    "end": "create_ballistix:block/tungsten_end",
+    "side": "create_ballistix:block/tungsten_block"
   }
 }

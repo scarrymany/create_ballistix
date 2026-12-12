@@ -15,22 +15,19 @@ MODULES = ["tex_materials", "tex_items", "tex_rocket", "tex_machines", "tex_laun
 def main():
     root = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
     out = os.path.join(root, "src", "main", "resources", "assets", "create_ballistix", "textures")
-    count = 0
+    sources = {}
     for m in MODULES:
-        try:
-            mod = __import__(m)
-        except ModuleNotFoundError as e:
-            if e.name == m:
-                continue
-            raise
+        mod = __import__(m)
         mod.build()
         for name, (img, meta) in mod.T.items():
+            if name in sources:
+                raise ValueError(f"{name} defined by {m} and {sources[name]}")
+            sources[name] = m
             if name == "_logo":
                 px.save(img, os.path.join(root, "src", "main", "resources", "logo.png"))
             else:
                 px.save(img, os.path.join(out, name + ".png"), meta)
-            count += 1
-    print(f"{count} textures written")
+    print(f"{len(sources)} textures generated")
 
 
 if __name__ == "__main__":

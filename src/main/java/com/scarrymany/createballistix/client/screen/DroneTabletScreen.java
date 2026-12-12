@@ -8,6 +8,7 @@ import java.util.TreeSet;
 
 import javax.annotation.Nullable;
 
+import com.scarrymany.createballistix.CreateBallistix;
 import com.scarrymany.createballistix.client.drone.DroneFeed;
 import com.scarrymany.createballistix.content.drone.DroneChannel;
 import com.scarrymany.createballistix.content.drone.DroneEntity;
@@ -28,6 +29,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -38,8 +40,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
  */
 public class DroneTabletScreen extends Screen {
 	private static final int W = 276, H = 208;
-	private static final int BEZEL = 0xFF1C1E21, SCREEN = 0xFF0B1610, FRAME = 0xFF3A3F45;
-	private static final int TEXT = 0xFFB8F5C0, DIM = 0xFF5E8A66, ALERT = 0xFFFF6A5A, ACCENT = 0xFFE8C470;
+	private static final ResourceLocation BG = CreateBallistix.asResource("textures/gui/drone_tablet.png");
+	private static final int TEXT = 0xFFB8F5C0, DIM = 0xFF9AC9B2, ALERT = 0xFFFF8970, ACCENT = 0xFF1F3042;
 	private static final int SCAN_INTERVAL = 10;
 	private static final int LINE = 11;
 
@@ -232,22 +234,21 @@ public class DroneTabletScreen extends Screen {
 	@Override
 	public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTicks) {
 		super.renderBackground(g, mouseX, mouseY, partialTicks);
-		g.fill(left - 2, top - 2, left + W + 2, top + H + 2, FRAME);
-		g.fill(left, top, left + W, top + H, BEZEL);
-		g.fill(left + 6, top + 6, left + W - 6, top + H - 6, SCREEN);
+		g.blit(BG, left, top, 0, 0, W, H + 6, 512, 256);
 	}
 
 	@Override
 	public void render(GuiGraphics g, int mouseX, int mouseY, float partialTicks) {
 		super.render(g, mouseX, mouseY, partialTicks);
-		g.drawString(font, title, left + 12, top + 11, ACCENT, false);
+		g.drawString(font, title, left + 12, top + 8, ACCENT, false);
 		String tuned = DroneChannel.label(channel) + "  " + DroneChannel.mhz(channel) + " MHz";
-		g.drawString(font, tuned, left + W - 12 - font.width(tuned), top + 11, TEXT, false);
+		g.drawString(font, tuned, left + W - 12 - font.width(tuned), top + 8, ACCENT, false);
 		g.drawString(font, Component.translatable("create_ballistix.tablet.band"), left + 12, top + 29, DIM, false);
 		g.drawString(font, Component.translatable("create_ballistix.tablet.channel"), left + 108, top + 29, DIM, false);
 
 		int y0 = top + 62;
-		g.drawString(font, Component.translatable("create_ballistix.tablet.detected"), left + 196, y0, DIM, false);
+		Component signals = Component.translatable("create_ballistix.tablet.detected");
+		g.drawString(font, signals, left + 225 - font.width(signals) / 2, y0, DIM, false);
 		if (detected.isEmpty())
 			g.drawString(font, "-", left + 196, y0 + 14, DIM, false);
 
@@ -267,11 +268,9 @@ public class DroneTabletScreen extends Screen {
 					.getString());
 		}
 
-		int strikeRow = top + H - 40;
-		g.drawString(font, "X", left + 14, strikeRow + 4, DIM, false);
-		g.drawString(font, "Y", left + 64, strikeRow + 4, DIM, false);
-		g.drawString(font, "Z", left + 114, strikeRow + 4, DIM, false);
-		g.drawString(font, Component.translatable("create_ballistix.tablet.help"), left + 12, top + H - 18, DIM, false);
+		// The coordinate labels are drawn in the four-pixel gutters of the background.
+		g.drawWordWrap(font, Component.translatable("create_ballistix.tablet.help"), left + 12, top + H - 16,
+			W - 24, 0xFF373332);
 		if (drone != null && drone.getMode() == DroneMode.STRIKE)
 			drone.getTarget().ifPresent(t -> g.drawString(font, String.format(Locale.ROOT, "%s %d %d %d",
 				Component.translatable("create_ballistix.tablet.strike_target").getString(), t.getX(), t.getY(), t.getZ()),

@@ -219,12 +219,21 @@ def scale(img, k):
 
 def save(img, path, mcmeta=None):
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    img.save(path)
+    # Different Pillow/zlib builds can encode the very same pixels differently.
+    # Leave an unchanged file byte-for-byte intact, including hand-reviewed source PNGs.
+    same = False
+    if os.path.isfile(path):
+        with Image.open(path) as old:
+            same = (old.mode == img.mode and old.size == img.size and old.tobytes() == img.tobytes())
+    if not same:
+        img.save(path)
     if mcmeta is not None:
         import json
-        with open(path + ".mcmeta", "w") as f:
-            json.dump(mcmeta, f, indent=2)
-            f.write("\n")
+        from pathlib import Path
+        meta = Path(str(path) + ".mcmeta")
+        content = json.dumps(mcmeta, indent=2) + "\n"
+        if not meta.is_file() or meta.read_text(encoding="utf-8") != content:
+            meta.write_text(content, encoding="utf-8")
 
 
 # ------------------------------------------------------------------ connected textures

@@ -1,5 +1,6 @@
 """Processing machine textures: propellant caster, curing chamber, nozzle lathe."""
 from px import *
+from workshop import C, B, D, T as STEEL, E, G, L, W, stamp, turned, metal_trim, enamel, gauge
 from tex_materials import duralumin_casing_tile, tungsten_casing_tile
 
 T = {}
@@ -34,102 +35,159 @@ def window(img, x0, y0, x1, y1, inside, frame_ramp=None):
 
 
 def caster():
-    d, t, p = R.dur, R.tun, R.prop
     side = dur_casing()
-    window(side, 5, 4, 10, 9, t[0])
-    rect(side, 5, 7, 10, 9, p[4])          # slurry level
-    hline(side, 5, 10, 7, p[6])
-    for x in (3, 12):
-        rect(side, x, 11, x, 13, d[2])
+    # Only rows 2..9 appear through the housing. A heavy copper fork surrounds smoked glass.
+    bevel(side, 1, 2, 14, 9, C, 4)
+    frame(side, 3, 2, 12, 9, C[1], C[6])
+    rect(side, 4, 3, 11, 8, L[1])
+    rect(side, 5, 4, 10, 7, L[2])
+    hline(side, 5, 10, 7, L[3])
+    stamp(side, 5, 4, ("65..5", "5..4.", "..3.."), L)
+    hline(side, 4, 11, 7, L[4])
+    hline(side, 4, 11, 8, L[2])
+    put(side, 5, 7, L[5])
+    put(side, 10, 7, L[5])
+    vline(side, 7, 3, 8, C[6])
+    vline(side, 8, 3, 8, C[2])
     reg("block/propellant_caster_side", side)
-    axis = dur_casing()
-    round_hole(axis, 8, 8, 4, d[1], t[0])
-    reg("block/propellant_caster_axis", axis)
-    top = dur_casing()
-    round_hole(top, 8, 8, 4, d[7], t[1])
-    round_hole(top, 8, 8, 2, t[2], t[0])
-    for (x, y) in ((4, 4), (11, 4), (4, 11), (11, 11)):
-        put(top, x, y, d[8])
+    axle = dur_casing()
+    frame(axle, 2, 2, 13, 10, D[5], D[2])
+    bevel(axle, 4, 4, 11, 11, STEEL, 2)
+    frame(axle, 5, 5, 10, 10, D[2], D[6])
+    rect(axle, 6, 6, 9, 9, STEEL[0])
+    reg("block/propellant_caster_axis", axle)
+    top = new(fill=C[3])
+    bevel(top, 1, 1, 14, 14, C, 4)
+    frame(top, 3, 3, 12, 12, C[2], C[6])
+    bevel(top, 5, 5, 10, 10, C, 5)
+    frame(top, 6, 6, 9, 9, C[1], C[4])
+    rect(top, 7, 7, 8, 8, STEEL[0])
     reg("block/propellant_caster_top", top)
     bottom = tun_casing()
-    round_hole(bottom, 8, 8, 4, t[1], t[0])
+    frame(bottom, 4, 4, 11, 11, STEEL[1], STEEL[5])
+    bevel(bottom, 6, 6, 9, 9, STEEL, 3)
+    rect(bottom, 7, 7, 8, 8, STEEL[0])
     reg("block/propellant_caster_bottom", bottom)
-    noz = new(fill=t[4])
-    for x in range(16):
-        vline(noz, x, 0, 15, t[[6, 6, 5, 5, 5, 4, 4, 4, 4, 4, 3, 3, 3, 2, 2, 1][x]])
-    hline(noz, 0, 15, 0, d[6])
-    hline(noz, 0, 15, 1, d[4])
-    hline(noz, 0, 15, 15, p[3])
+    noz = turned(C)
+    for y, value in ((5, 6), (6, 3), (11, 5), (12, 2)):
+        hline(noz, 4, 11, y, C[value])
+    hline(noz, 6, 7, 5, C[7])
     reg("block/propellant_caster_nozzle", noz)
 
 
+def lathe():
+    reg("block/workshop_trim", metal_trim())
+    reg("block/workshop_enamel", enamel())
+    base = dur_casing()
+    hline(base, 1, 14, 13, D[5])
+    hline(base, 2, 13, 14, STEEL[3])
+    hline(base, 3, 12, 14, W[4])
+    hline(base, 0, 15, 15, D[1])
+    reg("block/nozzle_lathe_base", base)
+    bed = dur_casing()
+    bevel(bed, 2, 2, 13, 14, STEEL, 3)
+    for x in (4, 11):
+        vline(bed, x, 4, 13, STEEL[1])
+    vline(bed, 8, 4, 13, STEEL[2])
+    reg("block/nozzle_lathe_bed", bed)
+    head = dur_casing()
+    bevel(head, 3, 3, 12, 12, D, 4)
+    frame(head, 4, 4, 11, 11, D[2], D[6])
+    rect(head, 5, 5, 10, 10, STEEL[3])
+    for x in (1, 12):
+        vline(head, x, 4, 11, D[2])
+        vline(head, x+1, 4, 11, D[6])
+    reg("block/nozzle_lathe_head", head)
+    disk = turned(STEEL)
+    bevel(disk, 5, 5, 10, 10, STEEL, 3)
+    frame(disk, 6, 6, 9, 9, D[1], D[5])
+    stamp(disk, 1, 1, ("3652", "6103", "5012", "2320"), B)
+    reg("block/nozzle_lathe_chuck", disk)
+
+
+def computer():
+    im = new(fill=STEEL[2])
+    bevel(im, 2, 2, 13, 9, B, 3)
+    rect(im, 3, 3, 12, 8, G[0])
+    stamp(im, 4, 4, ("42111112", "16654521", "23111111", "15611365"), G)
+    put(im, 10, 5, B[5])
+    put(im, 11, 5, E[5])
+    reg("block/targeting_computer_screen", im)
+    keys = new(fill=STEEL[2])
+    frame(keys, 2, 10, 13, 14, STEEL[4], STEEL[0])
+    for x in range(3, 12, 2):
+        put(keys, x, 11, D[6])
+        put(keys, x, 13, D[4])
+    hline(keys, 5, 9, 13, D[6])
+    put(keys, 11, 13, E[5])
+    reg("block/targeting_computer_keys", keys)
+    drawer = dur_casing()
+    hline(drawer, 4, 11, 12, STEEL[0])
+    hline(drawer, 6, 9, 13, B[5])
+    reg("block/computer_drawer", drawer)
+    deck = dur_casing()
+    frame(deck, 2, 2, 13, 9, STEEL[1], D[4])
+    reg("block/computer_deck", deck)
+    back = tun_casing()
+    for y in (4, 6, 8):
+        hline(back, 5, 10, y, STEEL[0])
+        hline(back, 5, 10, y+1, STEEL[4])
+    stamp(back, 0, 12, ("4553", "5712", "4122", "2321"), B)
+    reg("block/computer_back", back)
+
+
 def curing():
-    t, g = R.tun, R.glow
-    reg("block/curing_chamber_side", tun_casing())
+    # Cold enamel and lit glass occupy the same door. The light moves in three broad coils.
+    shell = turned(C)
+    bevel(shell, 1, 1, 13, 13, C, 3)
+    for x in (3, 10):
+        vline(shell, x, 2, 12, C[2])
+        vline(shell, x+1, 2, 12, C[5])
+    hline(shell, 3, 7, 1, C[7])
+    hline(shell, 1, 13, 12, C[2])
+    reg("block/curing_chamber_side", shell)
     for lit in (False, True):
-        frames = 4 if lit else 1
-        strip = new(16, 16 * frames)
-        for i in range(frames):
-            f = tun_casing()
-            window(f, 4, 3, 11, 12, t[0])
-            for y in (5, 8, 11):  # heating coils
-                hline(f, 4, 11, y, g[2] if lit else t[2])
+        n = 6 if lit else 1
+        strip = new(16, 16 * n)
+        for i in range(n):
+            f = new(fill=STEEL[2])
+            bevel(f, 2, 2, 13, 13, STEEL, 4)
+            frame(f, 3, 3, 12, 12, STEEL[1], STEEL[6])
+            rect(f, 4, 4, 11, 11, R.glow[0] if lit else L[0])
+            for y in (5, 7, 9):
                 if lit:
-                    for x in range(4, 12):
-                        if (x + i + y) % 3 == 0:
-                            put(f, x, y, g[4 + (i % 2)])
-            if lit:
-                for y in (4, 6, 7, 9, 10, 12):
-                    for x in range(4, 12):
-                        if (x * 3 + y + i) % 5 == 0:
-                            put(f, x, y, g[1])
+                    hline(f, 4, 11, y+1, R.glow[1])
+                    hline(f, 4, 11, y, R.glow[3])
+                    x = 4 + (y + i) % 6
+                    hline(f, x, x+1, y, R.glow[5])
+                    put(f, 4+(y+1)%8, y+1, R.glow[2])
+                else:
+                    hline(f, 4, 11, y, L[2])
+            if not lit:
+                stamp(f, 4, 4, ("3541..", "441..3", "31..3.", "...2.."), L)
+                hline(f, 6, 11, 11, L[3])
             strip.paste(f, (0, 16 * i))
         meta = {"animation": {"frametime": 4, "interpolate": True}} if lit else None
-        reg("block/curing_chamber_front" + ("_lit" if lit else ""), strip, meta)
-    up = tun_casing()
-    round_hole(up, 8, 7, 4, t[6], t[1])   # pressure gauge
-    put(up, 8, 5, R.red[5])
-    put(up, 7, 6, R.red[4])
-    hline(up, 4, 11, 13, t[1])
-    reg("block/curing_chamber_front_upper", up)
+        suffix = "_lit" if lit else ""
+        reg("block/curing_chamber_front" + suffix, strip, meta)
+        panel = turned(STEEL)
+        bevel(panel, 2, 5, 13, 14, STEEL, 3)
+        for y in (7, 9, 11):
+            hline(panel, 3, 12, y, STEEL[1])
+            hline(panel, 4, 11, y+1, R.glow[3] if lit else STEEL[5])
+        bevel(panel, 4, 5, 11, 12, C, 4)
+        gauge(panel, 5, 6, lit)
+        reg("block/curing_chamber_front_upper" + suffix, panel)
     top = tun_casing()
-    for y in range(4, 12, 2):
-        hline(top, 4, 11, y, t[0])
-        hline(top, 4, 11, y + 1, t[5])
+    bevel(top, 4, 4, 11, 11, STEEL, 4)
+    rect(top, 5, 5, 10, 10, STEEL[0])
+    for y in (6, 8):
+        hline(top, 5, 10, y, STEEL[4])
     reg("block/curing_chamber_top", top)
-
-
-def lathe():
-    t, d, b = R.tun, R.dur, R.brass
-    side = tungsten_casing_tile()(NO_CT)
-    reg("block/nozzle_lathe_base", side)
-    top = new(fill=t[3])
-    for y in (3, 7, 11):  # T-slots of the bed
-        hline(top, 1, 14, y, t[0])
-        hline(top, 1, 14, y + 1, t[5])
-    frame(top, 0, 0, 15, 15, t[6], t[1])
-    reg("block/nozzle_lathe_bed", top)
-    head = duralumin_casing_tile()(NO_CT)
-    round_hole(head, 5, 6, 2, d[1], b[4])  # dials
-    round_hole(head, 11, 6, 2, d[1], R.red[4])
-    rect(head, 4, 10, 11, 12, t[1])
-    hline(head, 4, 11, 10, t[3])
-    reg("block/nozzle_lathe_head", head)
-    sp = new(fill=t[5])
-    for x in range(16):
-        vline(sp, x, 0, 15, t[[7, 6, 6, 5, 5, 5, 4, 4, 4, 3, 3, 3, 2, 2, 1, 1][x]])
-    for y in (2, 7, 12):
-        hline(sp, 0, 15, y, d[6])
-        hline(sp, 0, 15, y + 1, d[3])
-    chuck = new(fill=d[4])
-    round_hole(chuck, 8, 8, 6, d[6], d[3])
-    for (x, y) in ((7, 3), (3, 7), (11, 7), (7, 11)):
-        rect(chuck, x, y, x + 1, y + 1, t[2])
-    rect(chuck, 7, 7, 8, 8, t[0])
-    reg("block/nozzle_lathe_chuck", chuck)
 
 
 def build():
     caster()
     curing()
     lathe()
+    computer()

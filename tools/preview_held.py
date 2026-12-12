@@ -69,25 +69,27 @@ def display(ctx, left=False):
 _rocket = {}
 
 
-def rocket_quads(stack=SAMPLE, full=False):
+def rocket_quads(stack=SAMPLE, full=False, gui=False):
     """Quads of the item renderer's output in its own unit-cube space: (points, rgb). In the hands (full) the
     renderer draws the rocket 1:1; elsewhere it fits it into LENGTH blocks."""
-    if full not in _rocket:
+    key = (tuple(stack), full, gui)
+    if key not in _rocket:
         up = (0, 1, 0)
         saved = dict(preview.NORMALS)
         for k in preview.NORMALS:  # keep the colours unshaded; light them after the transform
             preview.NORMALS[k] = up
         n = len(stack)
         k = 1 if full else min(1, LENGTH / n)
-        inner = chain(T(.5, .5, .5), S(k), T(0, -n / 2, 0))
+        width = min(.67, max(.54, k)) if gui else k
+        inner = chain(T(.5, .5, .5), S(width, k, width), T(0, -n / 2, 0))
         out = []
         for i, name in enumerate(stack):
             q, _, _ = preview.quads_for("create_ballistix:block/" + name, (0, i, 0))
             for pts, col in q:
                 out.append(([app(inner, (x / 16 - .5, y / 16, z / 16 - .5)) for x, y, z in pts], col[:3]))
         preview.NORMALS.update(saved)
-        _rocket[full] = out
-    return _rocket[full]
+        _rocket[key] = out
+    return _rocket[key]
 
 
 def boxes_quads(m, boxes):
@@ -149,7 +151,7 @@ def draw(quads, view, size, bg, proj, lights=(L0, L1)):
 def gui_view(ctx="gui", slots=3, px=12):
     """The slot at the centre of a slots x slots grid, 16 * px pixels each."""
     m = chain(S(1, 1, 1), display(ctx))
-    quads = [([app(m, p) for p in pts], col) for pts, col in rocket_quads()]
+    quads = [([app(m, p) for p in pts], col) for pts, col in rocket_quads(gui=ctx == "gui")]
     cell = 16 * px
     W = cell * slots
     c0 = cell * (slots // 2)
@@ -213,8 +215,6 @@ def first_person(size=(480, 270), fov=70):
     f = 1 / math.tan(math.radians(fov / 2))
     m = chain(T(.56, -.52, -.72), display("firstperson_righthand"))
     quads = [([app(m, p) for p in pts], c) for pts, c in rocket_quads(full=True)]
-    arm = chain(T(.56, -.52, -.72), T(0, -.35, .3), R("x", -20))
-    quads += boxes_quads(arm, [((-2, -2, -2, 2, 10, 2), SKIN)]) if False else []
 
     def proj(p):
         if p[2] > -0.05:
